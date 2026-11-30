@@ -16,6 +16,7 @@ kiro-overdrive/
 │  │  └─ styles.css          the app's styles
 │  └─ public/
 │     ├─ index.html          the page shell
+│     ├─ install-demo.html   animated walkthrough: installing the Intermediate package on a Mac
 │     └─ data/
 │        ├─ entries.json     the 16 directory entries, with every file's text embedded
 │        └─ packages.json    Starter / Intermediate / Advanced

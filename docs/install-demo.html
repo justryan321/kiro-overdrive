@@ -285,12 +285,12 @@ Weekly demand forecast for the distribution centres.
           <li id="c2"><i>✓</i><span>Guardian blocks <code>sudo ls</code> with a reason</span></li>
           <li id="c3"><i>✓</i><span><code>#brain-setup</code> fills in your brain</span></li>
           <li id="c4"><i>✓</i><span>Connect <code>/atlassian-setup</code> and <code>/databricks-setup</code></span></li>
-          <li id="c5"><i>✓</i><span>Commit <code>.kiro/</code> so the team gets it</span></li>
+          <li id="c5"><i>✓</i><span>Optional: commit <code>.kiro/</code> to share it with the team</span></li>
         </ol>
       </div>
 
       <div class="keys" id="keys"></div>
-      <div class="banner" id="banner">✓ Intermediate package installed<small>22 files added · Guardian commit scan on · ready for #brain-setup</small></div>
+      <div class="banner" id="banner">✓ Intermediate package installed<small>23 files added · Guardian commit scan on · ready for #brain-setup</small></div>
 
       <div class="dock" id="dock">
         <div class="ico" style="background:linear-gradient(90deg,#5ab0ff 50%,#e9f3ff 50%)"><svg viewBox="0 0 34 34"><circle cx="11" cy="13" r="2" fill="#123"/><circle cx="23" cy="13" r="2" fill="#123"/><path d="M9 22q8 6 16 0" stroke="#123" stroke-width="2" fill="none"/></svg></div>
@@ -328,9 +328,10 @@ const END = 54;
 const FILES = [
   '.kiro/steering/no-surprises.md', '.kiro/hooks/destructive-guard.json', '.kiro/hooks/guardian-scan.json', '.kiro/scripts/guardian.py',
   '.kiro/hooks/file-header-on-create.json', '.kiro/steering/standup.md', '.kiro/steering/changelog.md', '.kiro/hooks/docs-reminder-on-stop.json',
-  '.kiro/steering/sql-review.md', '.kiro/hooks/sql-check-on-save.json',
+  '.kiro/steering/meeting-notes.md',
   '~/.kiro/steering/brain-index.md', '~/.kiro/steering/brain-capture.md', '~/.kiro/steering/brain-review.md', '~/.kiro/steering/brain-prune.md',
   '~/.kiro/steering/brain-setup.md', '~/.kiro/steering/brain-new-project.md', '.kiro/steering/project-brain.md', '.kiro/steering/decisions-log.md', '.kiro/hooks/brain-capture.json',
+  '.kiro/steering/sql-review.md', '.kiro/hooks/sql-check-on-save.json',
   '.kiro/steering/databricks-setup.md', '.kiro/hooks/databricks-setup-nudge.json', '.kiro/steering/atlassian-setup.md'
 ];
 // Hook names and triggers from pack/hooks/*.json, in file-name order as Kiro's panel lists them.
@@ -353,7 +354,7 @@ const PASTE = [
   ['---', 'dim'], ['inclusion: always', 'dim'], ['---', 'dim'], ['# No surprises …', 'dim'],
   ['KIRO_EOF', ''],
   ['echo "Added: $f"; fi', ''],
-  ['…  21 more files, same pattern  …', 'dim'],
+  ['…  22 more files, same pattern  …', 'dim'],
   ['', ''],
   [": 'Guardian: one more step'", 'cm'],
   ['python3 .kiro/scripts/guardian.py install-git-hook', '']
@@ -485,12 +486,12 @@ t = chatSend(t + .9, '/atlassian-setup', 'Signed in to Atlassian with OAuth. <co
 at(t + .2, () => { const k = $('kmcp'); const w = document.createElement('div'); w.innerHTML = kItem('', '›', 'power-atlassian-atlassian', '', '<span class="ok">✓</span>'); const n = w.firstElementChild; k.append(n); requestAnimationFrame(() => n.classList.add('in')); n.classList.add('in'); });
 tick(t + .6, 4);
 
-capT = t + 1; cap('Commit <code>.kiro/</code> so everyone on the team gets the same setup. Guardian scans the commit for secrets.');
+capT = t + 1; cap('Optional: commit <code>.kiro/</code> if you want the whole team to get the same setup. Guardian scans the commit for secrets.');
 const t5 = t + 1;
 at(t5, () => { $('caret') && $('caret').remove(); });
 const ce = typeAt(t5 + .1, 'cmd', 'git add .kiro && git commit -m "Add Kiro Overdrive Intermediate"', 22);
 at(ce + .3, () => line('Guardian: commit scan passed, no secrets found.', 'ok'));
-at(ce + .6, () => { line('[main 3f2c1a9] Add Kiro Overdrive Intermediate'); line(' 16 files changed, 1204 insertions(+)', 'dim'); });
+at(ce + .6, () => { line('[main 3f2c1a9] Add Kiro Overdrive Intermediate'); line(' 17 files changed, 1347 insertions(+)', 'dim'); });
 tick(ce + 1, 5);
 capT = ce + 1.6; cap('Done. Moving up to Advanced later? Run that package\'s command: it only adds what\'s new.');
 at(ce + 1.8, () => { $('card').classList.remove('show'); $('banner').classList.add('show'); });

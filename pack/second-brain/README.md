@@ -2,7 +2,7 @@
 
 A memory system built only from steering files and one hook. You get one **global brain** for yourself, plus a **project brain** in each repo. A capture hook writes new knowledge into the project's inbox, and short agent-led interviews set up, promote, correct and prune that knowledge.
 
-The installer adds the second brain automatically with the `intermediate`, `advanced` and `all` packages. The manual steps below are for installing it on its own.
+The installer adds the second brain automatically with every package, starting with `starter`. The manual steps below are for installing it on its own.
 
 ## Layout
 

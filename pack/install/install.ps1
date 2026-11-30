@@ -13,7 +13,7 @@
 
 .NOTES
   Packages are cumulative: intermediate includes starter, advanced includes intermediate.
-  Intermediate and up include the second brain (repo brain + your global brain).
+  Every package includes the second brain (repo brain + your global brain).
   "all" = advanced + personal files (explain-mode, brief-mode).
   Also adds Guardian's git pre-commit secret scan to the repo, unless -NoGitHook.
   Existing files are skipped unless -Force. Files that hold your notes
@@ -121,8 +121,8 @@ else {
   finally { Pop-Location }
 }
 
-# --- Second brain (intermediate and up) ------------------------------------
-if ($Level -ge 2) {
+# --- Second brain (every package) ------------------------------------------
+if ($Level -ge 1) {
   Write-Host "`nSecond brain -> $repoKiro and $GlobalKiro"
   Copy-Pack -Files (Get-Files 'second-brain\project\steering' '*.md') -Dest (Join-Path $repoKiro 'steering')
   Copy-Pack -Files (Get-Files 'second-brain\project\hooks' '*.json') -Dest (Join-Path $repoKiro 'hooks')
@@ -138,7 +138,7 @@ if ($Personal) {
 Write-Host "`nDone: $script:copied $(if ($DryRun) { 'would be copied' } else { 'copied' }), $script:skipped skipped."
 Write-Host 'Next:'
 Write-Host '  1. Open the repo in Kiro and check the Hooks panel lists the new hooks, all turned on.'
-if ($Level -ge 2) { Write-Host '  2. In a new chat, type #brain-setup to fill in your brain.' }
+Write-Host '  2. In a new chat, type #brain-setup to fill in your brain.'
 if ($Level -ge 3) { Write-Host '  3. Type #steering-doctor to check everything loaded cleanly.' }
 Write-Host '  Teammates who clone the repo run "python .kiro\scripts\guardian.py install-git-hook" once (Kiro reminds them).'
 Write-Host '  4. Commit .kiro/ in the repo so the whole team gets the pack. Your global files stay personal.'

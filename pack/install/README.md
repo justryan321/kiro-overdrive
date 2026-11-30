@@ -8,8 +8,8 @@ Packages are cumulative: each one includes everything in the one before it.
 
 | Package | Adds | Total |
 |---|---|---|
-| `starter` | Guardian (`no-surprises.md` + `destructive-guard.json` + `guardian-scan.json` + `scripts/guardian.py`, plus a git pre-commit hook), `file-header-on-create.json`, `standup.md`, `meeting-notes.md`, Changelog and Docs (`changelog.md` + `docs-reminder-on-stop.json`) | 5 items, 9 files |
-| `intermediate` | SQL Review (`sql-review.md` + `sql-check-on-save.json`), Second Brain, Databricks Setup (`databricks-setup.md` + `databricks-setup-nudge.json`), Atlassian Setup (`atlassian-setup.md`) | 9 items |
+| `starter` | Guardian (`no-surprises.md` + `destructive-guard.json` + `guardian-scan.json` + `scripts/guardian.py`, plus a git pre-commit hook), `file-header-on-create.json`, `standup.md`, `meeting-notes.md`, Second Brain, Changelog and Docs (`changelog.md` + `docs-reminder-on-stop.json`) | 6 items, 18 files |
+| `intermediate` | SQL Review (`sql-review.md` + `sql-check-on-save.json`), Databricks Setup (`databricks-setup.md` + `databricks-setup-nudge.json`), Atlassian Setup (`atlassian-setup.md`) | 9 items |
 | `advanced` | `steering-doctor.md`, `handoff.md`, `metric-align.md`, `future-purge.md` | 13 items |
 | `all` (default) | Advanced + personal files: `explain-mode.md`, `brief-mode.md` | 15 items |
 
@@ -28,7 +28,7 @@ The Kiro Overdrive directory app shows the same packages with a reason for each 
 | Skill | What it does | Needs |
 |---|---|---|
 | `#standup` | Three-line standup from your commits, decisions log, specs and Jira. | git; Atlassian MCP optional |
-| `#meeting-notes <file>` | Teams or Slack transcript → to-dos, decisions, project- and global-brain entries in `meeting-notes/`, with the original kept in `meeting-notes/original-meeting-notes/`. | none; Second Brain optional |
+| `#meeting-notes <file>` | Teams or Slack transcript → to-dos, decisions, project- and global-brain entries in `meeting-notes/`, with the original kept in `meeting-notes/original-meeting-notes/`. | Second Brain (in Starter) |
 | `#ticket-to-spec PROJ-123` | Jira issue → Kiro spec, each requirement traced to an acceptance criterion. | Atlassian MCP |
 | `#sql-review` | Correctness-first SQL review with rewrites and read-only verification queries. | none |
 | `#handoff` | State-of-the-work doc before PTO or reassignment. | git; Atlassian MCP optional |
@@ -75,7 +75,7 @@ Where files go:
 
 ## After installing
 1. Open the repo in Kiro and check that the Hooks panel lists the new hooks.
-2. From Intermediate up, type `#brain-setup` in a new chat.
+2. Type `#brain-setup` in a new chat.
 3. Type `#steering-doctor` once to confirm everything parsed and nothing conflicts.
 4. Commit `<repo>/.kiro/` so teammates get the pack on their next pull.
 5. Optional: type `#metric-align` once to create `.kiro/metric-sources.md` (the repos, catalogs, Confluence spaces and Excel folders it searches), and commit it.
@@ -97,4 +97,4 @@ Where files go:
 - **Something broke after `#future-purge`.** That file was used after all. Type `#future-purge restore <path>`, and `#future-purge keep <path>` if it should never be flagged again.
 
 ## Keep it small
-Always-on files load into every request: `no-surprises.md` (~3 KB) and, from Intermediate up, `brain-index.md` and `project-brain.md` (~2 KB each). Keep the total under about 8 KB; `#steering-doctor` warns when you go over.
+Always-on files load into every request: `no-surprises.md` (~3 KB) and `brain-index.md` and `project-brain.md` (~2 KB each). Keep the total under about 8 KB; `#steering-doctor` warns when you go over.

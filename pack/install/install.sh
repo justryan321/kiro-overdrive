@@ -6,7 +6,7 @@
 #   ./install/install.sh --repo ~/code/dc-forecast --package starter --dry-run
 #
 # Packages are cumulative: intermediate includes starter, advanced includes intermediate.
-# Intermediate and up include the second brain. "all" = advanced + personal files.
+# Every package includes the second brain. "all" = advanced + personal files.
 # Existing files are skipped unless --force. Files that hold your notes
 # (project-brain.md, decisions-log.md, brain-index.md) are never overwritten.
 set -euo pipefail
@@ -95,7 +95,7 @@ else
   (cd "$REPO" && "$PY" "$REPO_KIRO/scripts/guardian.py" install-git-hook) | sed 's/^/  /'
 fi
 
-if (( LEVEL >= 2 )); then
+if (( LEVEL >= 1 )); then
   echo; echo "Second brain -> $REPO_KIRO and $GLOBAL_KIRO"
   mapfile -t bs < <(files_in second-brain/project/steering '*.md')
   mapfile -t bh < <(files_in second-brain/project/hooks '*.json')
@@ -114,7 +114,7 @@ fi
 echo; if [[ $DRY -eq 1 ]]; then echo "Done: $COPIED would be copied, $SKIPPED skipped."; else echo "Done: $COPIED copied, $SKIPPED skipped."; fi
 echo "Next:"
 echo "  1. Open the repo in Kiro and check the Hooks panel lists the new hooks, all turned on."
-(( LEVEL >= 2 )) && echo "  2. In a new chat, type #brain-setup to fill in your brain."
+echo "  2. In a new chat, type #brain-setup to fill in your brain."
 (( LEVEL >= 3 )) && echo "  3. Type #steering-doctor to check everything loaded cleanly."
 echo "  Teammates who clone the repo run 'python3 .kiro/scripts/guardian.py install-git-hook' once (Kiro reminds them)."
 echo "  4. Commit .kiro/ in the repo so the whole team gets the pack. Your global files stay personal."

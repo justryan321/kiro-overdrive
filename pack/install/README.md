@@ -8,10 +8,10 @@ Packages are cumulative: each one includes everything in the one before it.
 
 | Package | Adds | Total |
 |---|---|---|
-| `starter` | Guardian (`no-surprises.md` + `destructive-guard.json` + `guardian-scan.json` + `scripts/guardian.py`, plus a git pre-commit hook), `file-header-on-create.json`, `standup.md`, Changelog and Docs (`changelog.md` + `docs-reminder-on-stop.json`) | 4 items, 8 files |
-| `intermediate` | SQL Review (`sql-review.md` + `sql-check-on-save.json`), Second Brain, Databricks Setup (`databricks-setup.md` + `databricks-setup-nudge.json`), Atlassian Setup (`atlassian-setup.md`) | 8 items |
-| `advanced` | `steering-doctor.md`, `handoff.md`, `metric-align.md`, `future-purge.md` | 12 items |
-| `all` (default) | Advanced + personal files: `explain-mode.md`, `brief-mode.md` | 14 items |
+| `starter` | Guardian (`no-surprises.md` + `destructive-guard.json` + `guardian-scan.json` + `scripts/guardian.py`, plus a git pre-commit hook), `file-header-on-create.json`, `standup.md`, `meeting-notes.md`, Changelog and Docs (`changelog.md` + `docs-reminder-on-stop.json`) | 5 items, 9 files |
+| `intermediate` | SQL Review (`sql-review.md` + `sql-check-on-save.json`), Second Brain, Databricks Setup (`databricks-setup.md` + `databricks-setup-nudge.json`), Atlassian Setup (`atlassian-setup.md`) | 9 items |
+| `advanced` | `steering-doctor.md`, `handoff.md`, `metric-align.md`, `future-purge.md` | 13 items |
+| `all` (default) | Advanced + personal files: `explain-mode.md`, `brief-mode.md` | 15 items |
 
 The Kiro Overdrive directory app shows the same packages with a reason for each item, and an install command for each package.
 
@@ -28,6 +28,7 @@ The Kiro Overdrive directory app shows the same packages with a reason for each 
 | Skill | What it does | Needs |
 |---|---|---|
 | `#standup` | Three-line standup from your commits, decisions log, specs and Jira. | git; Atlassian MCP optional |
+| `#meeting-notes <file>` | Teams or Slack transcript → to-dos, decisions, project- and global-brain entries in `meeting-notes/`, with the original kept in `meeting-notes/original-meeting-notes/`. | none; Second Brain optional |
 | `#ticket-to-spec PROJ-123` | Jira issue → Kiro spec, each requirement traced to an acceptance criterion. | Atlassian MCP |
 | `#sql-review` | Correctness-first SQL review with rewrites and read-only verification queries. | none |
 | `#handoff` | State-of-the-work doc before PTO or reassignment. | git; Atlassian MCP optional |

@@ -11,7 +11,7 @@ pack/
 │  ├─ install.sh           macOS / Linux installer
 │  └─ README.md            reference: every file, flag and troubleshooting tip
 ├─ steering/               rules (no-surprises, explain-mode)
-├─ skills/                 #commands (standup, sql-review, ticket-to-spec, handoff, …)
+├─ skills/                 #commands (standup, meeting-notes, sql-review, ticket-to-spec, handoff, …)
 ├─ hooks/                  automatic checks (destructive guard, Guardian scan, SQL check, file header, docs reminder)
 ├─ scripts/                guardian.py, the secret and command scanner
 └─ second-brain/           memory: your global brain + a brain per repo
@@ -91,6 +91,7 @@ Most of the value is in what you already know about your work. Move it in delibe
 | When | Run | What it does |
 |---|---|---|
 | Start of day | `#standup` | Paste-ready Yesterday / Today / Blockers |
+| After a meeting | `#meeting-notes <file>` | To-dos, decisions and brain entries from a Teams or Slack transcript, original kept |
 | New Jira ticket | `#ticket-to-spec PROJ-123` | A Kiro spec traced to the acceptance criteria |
 | Before you trust a query | `#sql-review` | Fan-outs, NULL traps, date bugs, rewrites |
 | After a merge | `#changelog` | Plain-English release notes + Teams post |

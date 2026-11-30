@@ -2,7 +2,7 @@
 
 A memory system built only from steering files and one hook. You get one **global brain** for yourself, plus a **project brain** in each repo. A capture hook writes new knowledge into the project's inbox, and short agent-led interviews set up, promote, correct and prune that knowledge.
 
-The installer adds the second brain automatically with the `intermediate`, `advanced` and `all` packages. The manual steps below are for installing it on its own.
+The installer adds the second brain automatically with every package, starting with `starter`. The manual steps below are for installing it on its own.
 
 ## Layout
 
@@ -42,6 +42,7 @@ Writes go to the open workspace by default. The hook lives in the repo and uses 
 | New project | Once per new repo | `#brain-new-project` | Agent creates the repo's brain files, then runs setup |
 | Capture | Every spec task | Hook appends dated one-liners to `decisions-log.md` | Automatic |
 | Capture (manual) | End of a non-spec session | `#brain-capture` | Agent drafts, you confirm |
+| Capture (meetings) | After a meeting | `#meeting-notes <file>` | Agent sorts the transcript, you approve; global items only by number |
 | Review + promote | Weekly, ~10 min | `#brain-review` | Agent pre-sorts, interviews you on borderline items, proposes diffs |
 | Prune | Monthly | `#brain-prune` | Agent audits, you confirm removals |
 

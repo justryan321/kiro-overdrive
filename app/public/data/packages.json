@@ -22,6 +22,14 @@
       {
         "id": "changelog-docs-kit",
         "why": "Flags docs your changes made stale, and writes plain-English release notes and a Teams post after a merge."
+      },
+      {
+        "id": "meeting-notes",
+        "why": "Turn a Teams or Slack transcript into to-dos, decisions and brain entries in one pass, with the original notes kept alongside."
+      },
+      {
+        "id": "second-brain-kit",
+        "why": "Kiro remembers your projects, conventions and decisions across sessions, and Meeting Notes needs it to log project learnings and write approved items to your global brain."
       }
     ],
     "addons": [
@@ -30,7 +38,7 @@
         "why": "Turn it on when you're new to a codebase or to SQL and Python: it explains every change it makes."
       }
     ],
-    "updatedAt": 1795545623332
+    "updatedAt": 1796057778500
   },
   {
     "id": "intermediate",
@@ -43,10 +51,6 @@
       {
         "id": "sql-review-kit",
         "why": "Catches fan-out joins, NULL traps and date bugs before wrong numbers ship, on demand and on every save."
-      },
-      {
-        "id": "second-brain-kit",
-        "why": "Kiro remembers your projects, conventions and decisions across sessions, so you stop re-explaining the same things."
       },
       {
         "id": "databricks-setup-kit",
@@ -67,7 +71,7 @@
         "why": "For when you know the repo and want speed: answer-first replies, no narration."
       }
     ],
-    "updatedAt": 1795545623332
+    "updatedAt": 1796057778500
   },
   {
     "id": "advanced",
@@ -100,6 +104,6 @@
         "why": "Short, answer-first replies for people who review a lot of changes. Safety confirmations stay complete."
       }
     ],
-    "updatedAt": 1795545623332
+    "updatedAt": 1796057778500
   }
 ]

@@ -127,7 +127,7 @@ Then:
 - If the file exists, append one line per approved Project brain item at the end of `## Entries`, in the log's format, with the meeting date and this source:
   `- YYYY-MM-DD | <type> | <note> (because …) | meeting YYYY-MM-DD <slug>`
 - Append only. Never edit or reorder existing lines.
-- If the file doesn't exist, skip this step. Don't create `.kiro/steering/`. The items stay in the meeting summary, marked "not logged". In step 5, say that the second brain (Intermediate package, or `#brain-new-project`) adds a project brain.
+- If the file doesn't exist, skip this step. Don't create `.kiro/steering/`. The items stay in the meeting summary, marked "not logged". In step 5, say that `#brain-new-project` adds a project brain to this repo (the second brain comes with every package).
 
 ### 4e. Global brain: only the items I approved in step 3
 - Global steering lives in `~/.kiro/steering/` on Mac and `%USERPROFILE%\.kiro\steering\` on Windows. If `brain-index.md` isn't there, skip this step and say so. The items stay in the meeting summary, marked "pending".

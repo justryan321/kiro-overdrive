@@ -38,8 +38,8 @@ Pick a package. Each one includes the one before it, so you can start small and 
 
 | Package | What you get | Best for |
 |---|---|---|
-| `starter` | Guardian (safety rules, destructive guard, secret scanner and commit scan), Standard File Header, Standup, Changelog and Docs | Your first week in Kiro |
-| `intermediate` | Starter + SQL Review, Second Brain, Databricks Setup, Atlassian Setup | Shipping SQL and working Jira tickets weekly |
+| `starter` | Guardian (safety rules, destructive guard, secret scanner and commit scan), Standard File Header, Standup, Meeting Notes, Second Brain, Changelog and Docs | Your first week in Kiro |
+| `intermediate` | Starter + SQL Review, Databricks Setup, Atlassian Setup | Shipping SQL and working Jira tickets weekly |
 | `advanced` | Intermediate + Steering Doctor, Handoff, Metric Align, Future Purge | Leads and power users |
 | `all` (default) | Advanced + your personal files: Explain Mode, Brief Mode | Migrating everything at once |
 
@@ -69,10 +69,10 @@ Existing files are skipped unless you add `-Force`. Your brain notes (`project-b
 
 Open the repo in Kiro and work through these in a new chat:
 
-- [ ] **Check the hooks.** Open the Kiro Hooks panel. You should see the destructive guards, the five Guardian scan hooks, the docs reminder and the file header hook, plus the SQL check and Brain capture from Intermediate up. Turn on any that are off.
+- [ ] **Check the hooks.** Open the Kiro Hooks panel. You should see the destructive guards, the five Guardian scan hooks, the docs reminder and the file header hook, the Brain capture hook, plus the SQL check from Intermediate up. Turn on any that are off.
 - [ ] **Check Guardian.** Ask Kiro to "run sudo ls". It should be blocked with a reason.
 - [ ] **`/atlassian-setup`** and **`/databricks-setup`** (Intermediate and up), if you haven't connected them yet.
-- [ ] **`#brain-setup`** (Intermediate and up). It reads the repo for the stack, commands and layout, then asks you the rest: your role, working style, active projects, and rules that already matter here.
+- [ ] **`#brain-setup`** (every package). It reads the repo for the stack, commands and layout, then asks you the rest: your role, working style, active projects, and rules that already matter here.
 - [ ] **`#steering-doctor`** (Advanced). Confirms every file loaded, flags conflicts, and catches any hook trigger your Kiro version doesn't recognise.
 
 ## Step 4: Bring your existing knowledge across

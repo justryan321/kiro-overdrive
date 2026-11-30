@@ -42,6 +42,7 @@ code { font-family: var(--mono); font-size: 12.5px; background: var(--subtle); b
 .btn.primary:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
 .btn.sm { height: 28px; padding: 0 10px; font-size: 13px; }
 .btn[hidden] { display: none; }
+a.btn, a.btn:hover { color: var(--ink); text-decoration: none; }
 .icon-btn { width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--muted); display: inline-grid; place-items: center; cursor: pointer; flex: none; }
 .icon-btn:hover { background: var(--subtle); color: var(--ink); }
 

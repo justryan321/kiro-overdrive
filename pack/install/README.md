@@ -69,8 +69,8 @@ Your global brain (`brain-index.md` plus five `#brain-*` routines) and a brain p
 | `-NoGitHook` / `--no-git-hook` | Don't add Guardian's git pre-commit secret scan to `<repo>/.git/hooks/`. |
 
 Where files go:
-- Repo files → `<repo>/.kiro/steering/` and `<repo>/.kiro/hooks/`. Commit these.
-- Guardian's scanner → `<repo>/.kiro/scripts/guardian.py`. Commit it. Its git pre-commit hook goes in `<repo>/.git/hooks/pre-commit`, which git never commits, so each clone installs it once: `python3 .kiro/scripts/guardian.py install-git-hook` (Windows: `python …`). An existing pre-commit hook is never overwritten; you get the line to add instead.
+- Repo files → `<repo>/.kiro/steering/` and `<repo>/.kiro/hooks/`. Committing them is optional; it lets teammates skip the install.
+- Guardian's scanner → `<repo>/.kiro/scripts/guardian.py`. The installer also adds its git pre-commit hook in `<repo>/.git/hooks/pre-commit`. Git never commits hooks, so if you share `.kiro/` by committing it, each teammate's clone needs the hook once: `python3 .kiro/scripts/guardian.py install-git-hook` (Windows: `python …`). An existing pre-commit hook is never overwritten; you get the line to add instead.
 - Global brain and personal files → `%USERPROFILE%\.kiro\steering\` (Windows) or `~/.kiro/steering/` (macOS/Linux). These stay personal.
 
 ## After installing

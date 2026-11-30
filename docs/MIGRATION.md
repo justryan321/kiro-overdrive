@@ -102,9 +102,9 @@ Most of the value is in what you already know about your work. Move it in delibe
 
 ## Step 6: Share it with the team
 
-- Commit the repo's `.kiro/` folder so everyone gets the same rules, skills and hooks on their next pull. Your global files (`~/.kiro/steering/`) stay personal.
-- Review changes to `.kiro/` in pull requests like code. `#brain-review` and `#steering-doctor` already put their changes on a branch.
-- New teammates: clone and open in Kiro; the committed `.kiro/` gives them the same setup. They run `python3 .kiro/scripts/guardian.py install-git-hook` once (Kiro reminds them), plus `/atlassian-setup` and `/databricks-setup` on their own machine.
+- Optional: commit the repo's `.kiro/` folder so everyone gets the same rules, skills and hooks on their next pull. You don't have to; each person can install the same packages themselves. Your global files (`~/.kiro/steering/`) stay personal.
+- If you commit it, review changes to `.kiro/` in pull requests like code. `#brain-review` and `#steering-doctor` already put their changes on a branch.
+- New teammates: if `.kiro/` is committed, they clone and open in Kiro and get the same setup. They still run `python3 .kiro/scripts/guardian.py install-git-hook` once (Kiro reminds them), plus `/atlassian-setup` and `/databricks-setup` on their own machine.
 
 ## Per-repo checklist
 

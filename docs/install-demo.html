@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Intermediate Install Demo</title>
+<style>
+/* VOICE everyday how-to, calm and exact
+   IDEA a screen recording of a teammate installing the pack on their Mac
+   PICTURE a 16:9 macOS desktop: Dock, Kiro window, terminal, chat and hooks panel, playing itself
+   COLOUR page: near-white / ink with the directory's teal #0F766E; stage: dusk wallpaper, dark IDE
+   TYPE system UI (SF on a Mac) + system mono for the terminal
+   LAYOUT title, then the stage full width, then controls and the caption; phone: same order, stage scales down */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbfa,#0e1113);--ink:light-dark(#14181a,#e8ecec);--muted:light-dark(#5b6467,#9aa5a8);--line:light-dark(#e2e5e4,#262c2f);--panel:light-dark(#ffffff,#161b1e);--accent:light-dark(#0F766E,#2dd4bf);--accent-soft:light-dark(#e6f4f2,#123330)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 20px;max-width:62ch}
+.frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 12px 40px -18px rgba(0,0,0,.45);background:#1b2030}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:14px}
+.btn{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:light-dark(#fff,#04201d);font-weight:600;min-width:96px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:13px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:5px 11px;cursor:pointer}
+.chip[aria-current=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink);font-weight:600}
+.prog{flex:1 1 160px;height:6px;border-radius:3px;background:var(--line);cursor:pointer;position:relative}
+.prog i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:3px;width:0}
+.cap{margin:14px 0 0;font-size:clamp(17px,2vw,20px);min-height:2.6em}
+.cap b{color:var(--accent)}
+.note{color:var(--muted);font-size:14px;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+code{font:13.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--accent-soft);border-radius:4px;padding:1px 5px}
+
+/* ---------- the stage: fixed 1280x720, scaled to the frame ---------- */
+.stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#e7e9ee;user-select:none}
+.stage.instant *,.stage.instant{transition:none!important;animation:none!important}
+.wall{position:absolute;inset:0}
+.menubar{position:absolute;inset:0 0 auto 0;height:26px;display:flex;align-items:center;gap:18px;padding:0 16px;background:rgba(20,22,34,.42);backdrop-filter:blur(12px);font-size:13px;color:#f2f3f7}
+.menubar b{font-weight:700}
+.menubar .r{margin-left:auto;display:flex;gap:16px;align-items:center}
+.dock{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:10px;padding:8px 10px;border-radius:20px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(16px)}
+.ico{position:relative;width:54px;height:54px;border-radius:13px;display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.25)}
+.ico svg{width:34px;height:34px}
+.ico.run::after{content:"";position:absolute;bottom:-7px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#fff}
+.ico.bounce{animation:bounce .55s ease-in-out 3}
+@keyframes bounce{50%{transform:translateY(-18px)}}
+.win{position:absolute;left:70px;top:40px;width:1140px;height:572px;border-radius:12px;background:#15171c;border:1px solid #2b2f38;box-shadow:0 30px 70px rgba(0,0,0,.55);overflow:hidden;opacity:0;transform:scale(.6) translateY(220px);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.win.show{opacity:1;transform:none}
+.tbar{height:34px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#1d2027;border-bottom:1px solid #2b2f38}
+.tbar i{width:12px;height:12px;border-radius:50%;display:block}
+.tbar span{flex:1;text-align:center;color:#a9afbb;margin-right:52px}
+.wb{display:grid;grid-template-columns:44px 220px 1fr 300px;height:calc(100% - 34px)}
+.act{background:#111318;border-right:1px solid #262a33;display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:12px}
+.act u{width:20px;height:20px;border:2px solid #5d6472;border-radius:5px;display:block}
+.act u.on{border-color:#5eead4}
+.exp{background:#17191f;border-right:1px solid #262a33;padding:10px 0;overflow:hidden}
+.exp h4,.side h4{margin:0 12px 8px;font-size:11px;font-weight:600;color:#8b92a0;letter-spacing:.02em}
+.row{padding:3px 12px;white-space:nowrap;color:#cfd3db;display:flex;gap:6px;align-items:center;transition:background .6s}
+.row.d1{padding-left:26px}.row.d2{padding-left:40px}
+.row.k{color:#5eead4}
+.row.hl{background:rgba(45,212,191,.18)}
+.row em{font-style:normal;margin-left:auto;font-size:11px;color:#8b92a0}
+.main{position:relative;background:#15171c;overflow:hidden}
+.tabs{height:32px;display:flex;background:#121419;border-bottom:1px solid #262a33}
+.tabs span{padding:7px 14px;border-right:1px solid #262a33;color:#c9ced6;background:#15171c}
+.ed{padding:14px 18px;font:12.5px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;color:#9aa3b2;white-space:pre}
+.ed b{color:#e9edf3;font-weight:600}
+.term{position:absolute;left:0;right:0;bottom:0;height:0;background:#0d0f13;border-top:1px solid #2b2f38;transition:height .45s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.term.open{height:330px}
+.term.tall{height:500px}
+.term.mid{height:225px}
+.th{display:flex;gap:18px;padding:6px 14px;border-bottom:1px solid #22262e;font-size:11px;color:#8b92a0;flex:none}
+.th b{color:#e7e9ee;border-bottom:1px solid #5eead4;padding-bottom:3px;font-weight:600}
+.tout{flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:6px 14px 10px;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:#d4d8e0;white-space:pre-wrap;overflow-wrap:anywhere}
+.tout div{min-height:1.55em;flex:none}
+.p{color:#5eead4}.dim{color:#6b7280}.ok{color:#86efac}.cm{color:#a5b4fc}
+.caret{display:inline-block;width:7px;height:14px;background:#d4d8e0;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.side{background:#17191f;border-left:1px solid #262a33;display:flex;flex-direction:column;padding-top:8px}
+.stabs{display:flex;gap:4px;margin:0 10px 10px}
+.stabs span{padding:5px 10px;border-radius:6px;color:#9aa1ad}
+.stabs span.on{background:#262b34;color:#fff}
+.chat{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:0 12px 10px;overflow:hidden}
+.msg{max-width:92%;padding:8px 11px;border-radius:10px;background:#232831;line-height:1.45}
+.msg code{background:#323844;color:#e7e9ee;border-radius:4px;padding:0 4px;font:11.5px ui-monospace,Menlo,monospace}
+.msg.me{align-self:flex-end;background:#0f766e;color:#fff;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.msg.warn{border-left:3px solid #f87171}
+.msg.good{border-left:3px solid #5eead4}
+.cin{margin:0 12px 12px;border:1px solid #343a45;border-radius:9px;padding:9px 11px;min-height:40px;color:#e7e9ee;font:12.5px ui-monospace,Menlo,monospace}
+.cin .ph{color:#6b7280;font-family:-apple-system,sans-serif}
+.hooks{flex:1;padding:0 10px;display:none}
+.hooks.show{display:block}
+.chatv.hide{display:none}
+.chatv{flex:1;display:flex;flex-direction:column}
+.hk{display:flex;align-items:center;gap:8px;padding:6px 6px;border-bottom:1px solid #22262e;font-size:12px;color:#cfd3db}
+.hk span{flex:1}
+.tog{width:30px;height:17px;border-radius:9px;background:#3a404b;position:relative;transition:background .3s;flex:none}
+.tog::after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:left .3s}
+.tog.on{background:#0f9488}
+.tog.on::after{left:15px}
+.keys{position:absolute;left:50%;top:250px;transform:translate(-50%,10px) scale(.95);display:flex;gap:10px;align-items:center;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
+.keys.show{opacity:1;transform:translate(-50%,0)}
+.keys kbd{font:600 30px/1 -apple-system,sans-serif;color:#111;background:linear-gradient(#fff,#e6e8ec);border-radius:12px;padding:16px 22px;min-width:74px;text-align:center;box-shadow:0 4px 0 #b8bcc6,0 14px 30px rgba(0,0,0,.45)}
+.keys i{font:600 26px -apple-system,sans-serif;color:#fff;font-style:normal;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.card{position:absolute;left:330px;top:80px;width:430px;background:rgba(250,250,249,.97);color:#14181a;border-radius:14px;padding:18px 20px;box-shadow:0 24px 60px rgba(0,0,0,.5);opacity:0;transform:translateY(16px);transition:opacity .4s,transform .4s}
+.card.show{opacity:1;transform:none}
+.card h3{margin:0 0 4px;font-size:19px;letter-spacing:-.01em}
+.card p{margin:0 0 12px;color:#5b6467;font-size:13px}
+.card ol{list-style:none;margin:0;padding:0}
+.card li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid #e5e7e6;font-size:14px;color:#5b6467;transition:color .3s}
+.card li i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #c9cfcd;display:grid;place-items:center;font-style:normal;font-size:12px;color:transparent;transition:all .3s;margin-top:1px}
+.card li.now{color:#14181a;font-weight:600}
+.card li.done{color:#14181a}
+.card li.done i{background:#0f766e;border-color:#0f766e;color:#fff}
+.card code{background:#e6f4f2;font-size:12.5px}
+.banner{position:absolute;left:50%;top:150px;transform:translate(-50%,0) scale(.9);background:#0f766e;color:#fff;font:700 30px/1.2 -apple-system,sans-serif;letter-spacing:-.01em;padding:22px 34px;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.5);opacity:0;transition:opacity .4s,transform .4s;text-align:center}
+.banner small{display:block;font:500 15px -apple-system,sans-serif;opacity:.9;margin-top:6px}
+.banner.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.cursor{position:absolute;left:640px;top:420px;width:22px;height:30px;transition:left 1.1s cubic-bezier(.45,.05,.3,1),top 1.1s cubic-bezier(.45,.05,.3,1),transform .12s;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));z-index:9}
+.cursor.down{transform:scale(.82)}
+@media(max-width:600px){.bar{gap:10px}.prog{flex-basis:100%;order:-1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Install the Intermediate package</h1>
+  <p class="sub">A one-minute walkthrough on a Mac: open your repo in Kiro, paste the package command into the terminal, then run the post-install checks.</p>
+
+  <div class="frame" id="frame">
+    <div class="stage" id="stage">
+      <svg class="wall" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f6b"/><stop offset=".55" stop-color="#7a4f8f"/><stop offset="1" stop-color="#e59a7a"/></linearGradient>
+          <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b3b72"/><stop offset="1" stop-color="#2a2348"/></linearGradient>
+          <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2650"/><stop offset="1" stop-color="#17142c"/></linearGradient>
+        </defs>
+        <rect width="1280" height="720" fill="url(#sky)"/>
+        <circle cx="900" cy="430" r="70" fill="#f6c39a" opacity=".85"/>
+        <path d="M0 470 C200 380 340 430 520 400 S860 330 1040 400 1220 380 1280 360 V720 H0Z" fill="url(#h1)"/>
+        <path d="M0 560 C180 500 360 540 560 505 S900 470 1100 520 1240 510 1280 500 V720 H0Z" fill="url(#h2)"/>
+      </svg>
+
+      <div class="menubar">
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="#f2f3f7"/></svg>
+        <b id="appname">Finder</b><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span>
+        <div class="r"><span>⌁</span><span>◔</span><span>Mon 9:41 AM</span></div>
+      </div>
+
+      <div class="win" id="win">
+        <div class="tbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>dc-forecast — Kiro</span></div>
+        <div class="wb">
+          <div class="act"><u class="on"></u><u></u><u></u><u></u></div>
+          <div class="exp">
+            <h4>EXPLORER</h4>
+            <div class="row">▾ dc-forecast</div>
+            <div class="row d1 k" id="tk" hidden>▾ .kiro</div>
+            <div class="row d2 k" id="tk-hooks" hidden>▸ hooks <em id="n-hooks"></em></div>
+            <div class="row d2 k" id="tk-scripts" hidden>▸ scripts <em id="n-scripts"></em></div>
+            <div class="row d2 k" id="tk-steering" hidden>▸ steering <em id="n-steering"></em></div>
+            <div class="row d1">▸ notebooks</div>
+            <div class="row d1">▸ sql</div>
+            <div class="row d1">▸ src</div>
+            <div class="row d1">.gitignore</div>
+            <div class="row d1">README.md</div>
+            <div class="row d1">requirements.txt</div>
+          </div>
+          <div class="main">
+            <div class="tabs"><span>README.md</span></div>
+            <div class="ed"><b># dc-forecast</b>
+
+Weekly demand forecast for the distribution centres.
+
+<b>## Run it</b>
+  pip install -r requirements.txt
+  python -m src.forecast --weeks 12
+
+<b>## Layout</b>
+  sql/        curated views and checks
+  src/        forecast model and loaders
+  notebooks/  exploration only</div>
+            <div class="term" id="term">
+              <div class="th"><span>PROBLEMS</span><span>OUTPUT</span><b>TERMINAL</b><span style="margin-left:auto">zsh</span></div>
+              <div class="tout" id="tout"></div>
+            </div>
+          </div>
+          <div class="side">
+            <div class="stabs"><span class="on" id="tab-chat">Chat</span><span id="tab-hooks">Agent hooks</span></div>
+            <div class="chatv" id="chatv">
+              <div class="chat" id="chat"><div class="msg">Hi! Ask me anything about <b>dc-forecast</b>.</div></div>
+              <div class="cin" id="cin"><span class="ph">Ask Kiro, or type # or / …</span></div>
+            </div>
+            <div class="hooks" id="hooks">
+              <div class="hk"><span>Destructive command guard (shell)</span><i class="tog"></i></div>
+              <div class="hk"><span>Destructive SQL guard (MCP)</span><i class="tog"></i></div>
+              <div class="hk"><span>Guardian scan: before every tool call</span><i class="tog"></i></div>
+              <div class="hk"><span>Guardian scan: after every tool call</span><i class="tog"></i></div>
+              <div class="hk"><span>Guardian scan: end of turn</span><i class="tog"></i></div>
+              <div class="hk"><span>Guardian scan: after each spec task</span><i class="tog"></i></div>
+              <div class="hk"><span>Guardian: commit scan check</span><i class="tog"></i></div>
+              <div class="hk"><span>Standard header on new code files</span><i class="tog"></i></div>
+              <div class="hk"><span>Docs and contract reminder</span><i class="tog"></i></div>
+              <div class="hk"><span>SQL quick check on save</span><i class="tog"></i></div>
+              <div class="hk"><span>Databricks setup nudge on SQL save</span><i class="tog"></i></div>
+              <div class="hk"><span>Brain capture</span><i class="tog"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="card">
+        <h3>Post-install checks</h3>
+        <p>From the package's "Required after installing" list.</p>
+        <ol>
+          <li id="c1"><i>✓</i><span>Hooks panel lists the new hooks, all on</span></li>
+          <li id="c2"><i>✓</i><span>Guardian blocks <code>sudo ls</code> with a reason</span></li>
+          <li id="c3"><i>✓</i><span><code>#brain-setup</code> fills in your brain</span></li>
+          <li id="c4"><i>✓</i><span>Connect <code>/atlassian-setup</code> and <code>/databricks-setup</code></span></li>
+          <li id="c5"><i>✓</i><span>Commit <code>.kiro/</code> so the team gets it</span></li>
+        </ol>
+      </div>
+
+      <div class="keys" id="keys"></div>
+      <div class="banner" id="banner">✓ Intermediate package installed<small>22 files added · Guardian commit scan on · ready for #brain-setup</small></div>
+
+      <div class="dock" id="dock">
+        <div class="ico" style="background:linear-gradient(90deg,#5ab0ff 50%,#e9f3ff 50%)"><svg viewBox="0 0 34 34"><circle cx="11" cy="13" r="2" fill="#123"/><circle cx="23" cy="13" r="2" fill="#123"/><path d="M9 22q8 6 16 0" stroke="#123" stroke-width="2" fill="none"/></svg></div>
+        <div class="ico" style="background:linear-gradient(#f5f7fb,#dfe5ee)"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="13" fill="#3b82f6"/><path d="M17 7l4 10-4 10-4-10z" fill="#fff"/><path d="M17 17l4 0-4 10z" fill="#ef4444"/></svg></div>
+        <div class="ico" style="background:linear-gradient(#fff6c7,#ffd84a)"><svg viewBox="0 0 34 34"><path d="M8 11h18M8 17h18M8 23h12" stroke="#8a6d00" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+        <div class="ico run" style="background:linear-gradient(#26313a,#0c1114)"><svg viewBox="0 0 34 34"><path d="M7 10l6 6-6 6M15 24h11" stroke="#e5e7eb" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="ico" id="kiroIco" style="background:linear-gradient(#14b8a6,#0f766e)"><svg viewBox="0 0 34 34"><path d="M17 5c-6 0-10 4.6-10 10.5V27l3.3-2.4L13.6 27 17 24.6 20.4 27l3.3-2.4L27 27V15.5C27 9.6 23 5 17 5z" fill="#fff"/><circle cx="13.5" cy="15" r="2" fill="#0f766e"/><circle cx="20.5" cy="15" r="2" fill="#0f766e"/></svg></div>
+        <div class="ico" style="background:linear-gradient(#c7ccd4,#8d949e)"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="9" fill="none" stroke="#3b4048" stroke-width="5" stroke-dasharray="4 3"/><circle cx="17" cy="17" r="4" fill="#3b4048"/></svg></div>
+      </div>
+
+      <svg class="cursor" id="cursor" viewBox="0 0 22 30" aria-hidden="true"><path d="M2 2v22l6-6 4 9 4-2-4-9h8z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
+
+  <div class="bar">
+    <button class="btn primary" id="play" type="button">Pause</button>
+    <button class="btn" id="restart" type="button">Restart</button>
+    <div class="prog" id="prog" role="slider" aria-label="Demo progress" aria-valuemin="0" aria-valuemax="100" tabindex="0"><i id="progi"></i></div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <p class="cap" id="cap" aria-live="polite"></p>
+
+  <p class="note">The command shown is the one the directory's Intermediate package generates under <b>Install all → Mac</b>, shortened on screen. It's safe to re-run: files you already have are kept. Windows uses the PowerShell version of the same command.</p>
+</div>
+
+<script>
+{
+const stage = document.getElementById('stage'), frame = document.getElementById('frame');
+const $ = id => document.getElementById(id);
+const INIT = stage.innerHTML;
+const END = 54;
+
+// Files the Intermediate package adds, in the order buildPackageCommand writes them
+// (app/public/data/packages.json starter + intermediate items, paths from entries.json).
+const FILES = [
+  '.kiro/steering/no-surprises.md', '.kiro/hooks/destructive-guard.json', '.kiro/hooks/guardian-scan.json', '.kiro/scripts/guardian.py',
+  '.kiro/hooks/file-header-on-create.json', '.kiro/steering/standup.md', '.kiro/steering/changelog.md', '.kiro/hooks/docs-reminder-on-stop.json',
+  '.kiro/steering/sql-review.md', '.kiro/hooks/sql-check-on-save.json',
+  '~/.kiro/steering/brain-index.md', '~/.kiro/steering/brain-capture.md', '~/.kiro/steering/brain-review.md', '~/.kiro/steering/brain-prune.md',
+  '~/.kiro/steering/brain-setup.md', '~/.kiro/steering/brain-new-project.md', '.kiro/steering/project-brain.md', '.kiro/steering/decisions-log.md', '.kiro/hooks/brain-capture.json',
+  '.kiro/steering/databricks-setup.md', '.kiro/hooks/databricks-setup-nudge.json', '.kiro/steering/atlassian-setup.md'
+];
+const PASTE = [
+  [": 'Intermediate package: adds every file you don'\\''t have yet. Files you already have are kept. Run from your repo'\\''s root folder.'", 'cm'],
+  ['', ''],
+  [": 'Guardian (4 files)'", 'cm'],
+  ['dir=".kiro/steering"; f="$dir/no-surprises.md"', ''],
+  ['if [ -e "$f" ]; then echo "Kept (already there): $f"; else', ''],
+  ['mkdir -p "$dir"', ''],
+  ["cat > \"$f\" <<'KIRO_EOF'", ''],
+  ['---', 'dim'], ['inclusion: always', 'dim'], ['---', 'dim'], ['# No surprises …', 'dim'],
+  ['KIRO_EOF', ''],
+  ['echo "Added: $f"; fi', ''],
+  ['…  21 more files, same pattern  …', 'dim'],
+  ['', ''],
+  [": 'Guardian: one more step'", 'cm'],
+  ['python3 .kiro/scripts/guardian.py install-git-hook', '']
+];
+
+const acts = [];
+const at = (t, fn) => acts.push({ t, d: 0, fn });
+const tw = (t, d, fn) => acts.push({ t, d, fn });
+const PROMPT = 'you@mac dc-forecast % ';
+
+// helpers (look elements up each time: reset() rebuilds the stage)
+function cap(html) { at(capT, () => { $('cap').innerHTML = html; }); }
+let capT = 0;
+function line(text, cls) { const d = document.createElement('div'); d.textContent = text; if (cls) d.className = cls; const o = $('tout'); o.append(d); while (o.children.length > 40) o.firstChild.remove(); return d; }
+function promptLine() { const d = line(''); const p = document.createElement('span'); p.className = 'p'; p.textContent = PROMPT; const s = document.createElement('span'); s.id = 'cmd'; const c = document.createElement('span'); c.className = 'caret'; c.id = 'caret'; d.append(p, s, c); }
+function typeAt(t, id, text, cps) { const d = text.length / (cps || 16); tw(t, d, p => { const e = $(id); if (e) e.textContent = text.slice(0, Math.ceil(p * text.length)); }); return t + d; }
+function pos(el) { let x = 0, y = 0; while (el && el !== stage) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return [x, y]; }
+function cursorTo(t, id, dx, dy) { at(t, () => { const [x, y] = pos($(id)); const c = $('cursor'); c.style.left = (x + dx) + 'px'; c.style.top = (y + dy) + 'px'; }); }
+function click(t) { at(t, () => $('cursor').classList.add('down')); at(t + .15, () => $('cursor').classList.remove('down')); }
+function keys(t, list, dur) { at(t, () => { $('keys').innerHTML = list.map(k => k === '+' ? '<i>+</i>' : '<kbd>' + k + '</kbd>').join(''); $('keys').classList.add('show'); }); at(t + dur, () => $('keys').classList.remove('show')); }
+function chatSend(t, text, reply, cls, replyDelay) {
+  at(t, () => { $('cin').innerHTML = '<span id="cint"></span><span class="caret"></span>'; });
+  const e = typeAt(t + .1, 'cint', text, 14);
+  at(e + .3, () => { const m = document.createElement('div'); m.className = 'msg me'; m.textContent = text; $('chat').append(m); $('cin').innerHTML = '<span class="ph">Ask Kiro, or type # or / …</span>'; });
+  at(e + .3 + (replyDelay || .8), () => { const m = document.createElement('div'); m.className = 'msg ' + (cls || ''); m.innerHTML = reply; const c = $('chat'); c.append(m); while (c.children.length > 5) c.firstChild.remove(); });
+  return e + .3 + (replyDelay || .8);
+}
+function tick(t, n) { at(t, () => { $('c' + n).classList.remove('now'); $('c' + n).classList.add('done'); const nx = $('c' + (n + 1)); if (nx) nx.classList.add('now'); }); }
+
+// ---------- timeline ----------
+const SCENES = [['Desktop', 0], ['Open Kiro', 3.4], ['Terminal', 7.5], ['Paste', 11], ['Install', 16], ['Checks', 27]];
+
+capT = 0; cap('Start on your Mac with the repo you want to set up, here <b>dc-forecast</b>.');
+cursorTo(.8, 'kiroIco', 30, 30);
+click(2.2);
+at(2.3, () => $('kiroIco').classList.add('bounce', 'run'));
+capT = 3.4; cap('<b>1.</b> Open the repo in Kiro.');
+at(3.6, () => { $('win').classList.add('show'); $('appname').textContent = 'Kiro'; $('kiroIco').classList.remove('bounce'); });
+at(4.4, () => { const c = $('cursor'); c.style.left = '700px'; c.style.top = '300px'; });
+
+capT = 7.5; cap('<b>2.</b> Open a terminal in Kiro: <code>⌃ Control</code> + <code>`</code>.');
+keys(7.7, ['⌃', '+', '`'], 1.4);
+at(8.6, () => { $('term').classList.add('open'); line('Last login: Mon Nov 30 09:38 on ttys001', 'dim'); promptLine(); });
+
+capT = 11; cap('<b>3.</b> Copy the command from the directory\'s <b>Intermediate → Install all → Mac</b> tab, paste it with <code>⌘ V</code>…');
+keys(11.3, ['⌘', '+', 'V'], 1.2);
+tw(12.2, 2.2, p => {
+  const n = Math.ceil(p * PASTE.length), o = $('tout'); let have = o.querySelectorAll('.pl').length;
+  if (have === 0 && n > 0) { $('caret').remove(); $('cmd').textContent = PASTE[0][0]; const c = $('cmd'); c.className = 'cm pl'; c.removeAttribute('id'); have = 1; }
+  for (let i = have; i < n; i++) { const d = line(PASTE[i][0], PASTE[i][1]); d.classList.add('pl'); }
+});
+at(12.3, () => $('term').classList.add('tall'));
+capT = 14.6; cap('…and press <code>Return</code>.');
+keys(14.6, ['Return ⏎'], 1.1);
+
+capT = 16; cap('<b>4.</b> Watch it run. <code>Added:</code> marks each new file. <code>Kept:</code> would mark a file you already had, left untouched.');
+FILES.forEach((f, i) => {
+  at(16.2 + i * .38, () => {
+    line('Added: ' + f.replace('~', '/Users/you'), 'ok');
+    if (f.startsWith('.kiro/')) {
+      const dir = f.split('/')[1]; $('tk').hidden = false; const r = $('tk-' + dir); r.hidden = false;
+      const n = $('n-' + dir); n.textContent = String((+n.textContent || 0) + 1);
+      document.querySelectorAll('.row.hl').forEach(x => x.classList.remove('hl')); r.classList.add('hl');
+    }
+  });
+});
+const tDone = 16.2 + FILES.length * .38;
+at(tDone + .2, () => { line('Guardian: pre-commit hook installed (.git/hooks/pre-commit). Every commit in this clone is now scanned for secrets.', 'ok'); document.querySelectorAll('.row.hl').forEach(x => x.classList.remove('hl')); });
+at(tDone + .6, () => promptLine());
+
+capT = 27; cap('<b>5.</b> Post-install checks. First, the <b>Agent hooks</b> panel: every new hook is listed and turned on.');
+at(27.2, () => { $('term').classList.remove('tall'); $('term').classList.add('mid'); $('card').classList.add('show'); $('c1').classList.add('now'); });
+cursorTo(28.2, 'tab-hooks', 40, 22);
+click(29.4);
+at(29.5, () => { $('tab-hooks').classList.add('on'); $('tab-chat').classList.remove('on'); $('hooks').classList.add('show'); $('chatv').classList.add('hide'); });
+for (let i = 0; i < 12; i++) at(30 + i * .22, () => document.querySelectorAll('.tog')[i].classList.add('on'));
+tick(33, 1);
+
+capT = 33.4; cap('Test Guardian: ask Kiro to <code>run sudo ls</code>. It should be blocked with a reason.');
+cursorTo(33.4, 'tab-chat', 30, 22);
+click(34.4);
+at(34.5, () => { $('tab-chat').classList.add('on'); $('tab-hooks').classList.remove('on'); $('hooks').classList.remove('show'); $('chatv').classList.remove('hide'); });
+let t = chatSend(34.8, 'run sudo ls', '<b>Blocked by Guardian:</b> runs with sudo or elevated rights. I won\'t run this without your OK.', 'warn');
+tick(t + .5, 2);
+
+capT = t + .9; cap('Fill in your second brain: type <code>#brain-setup</code> in a new chat.');
+t = chatSend(t + .9, '#brain-setup', 'Read the repo: Python 3.11, pytest, <code>sql/</code> curated views. Three quick questions for the rest. First: what\'s your role?', 'good', 1);
+tick(t + .5, 3);
+
+capT = t + .9; cap('Connect Jira and Confluence with <code>/atlassian-setup</code>, then Databricks with <code>/databricks-setup</code>. Both sign in with OAuth in your browser.');
+t = chatSend(t + .9, '/atlassian-setup', 'Opening the Atlassian sign-in in your browser. Read tools are auto-approved; anything that writes asks first.', 'good');
+tick(t + .6, 4);
+
+capT = t + 1; cap('Commit <code>.kiro/</code> so everyone on the team gets the same setup. Guardian scans the commit for secrets.');
+const t5 = t + 1;
+at(t5, () => { $('caret') && $('caret').remove(); });
+const ce = typeAt(t5 + .1, 'cmd', 'git add .kiro && git commit -m "Add Kiro Overdrive Intermediate"', 22);
+at(ce + .3, () => line('Guardian: commit scan passed, no secrets found.', 'ok'));
+at(ce + .6, () => { line('[main 3f2c1a9] Add Kiro Overdrive Intermediate'); line(' 16 files changed, 1204 insertions(+)', 'dim'); });
+tick(ce + 1, 5);
+capT = ce + 1.6; cap('Done. Moving up to Advanced later? Run that package\'s command: it only adds what\'s new.');
+at(ce + 1.8, () => { $('card').classList.remove('show'); $('banner').classList.add('show'); });
+
+acts.sort((a, b) => a.t - b.t);
+const LAST = Math.max(END, ce + 6);
+
+// ---------- player ----------
+let el = 0, playing = true, last = performance.now();
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (reduce) stage.classList.add('instant');
+function apply(time) {
+  for (const a of acts) {
+    if (a.done || time < a.t) continue;
+    if (a.d === 0) { a.fn(); a.done = true; }
+    else { const p = Math.min(1, (time - a.t) / a.d); a.fn(p); if (p >= 1) a.done = true; }
+  }
+}
+function reset() { stage.innerHTML = INIT; acts.forEach(a => a.done = false); }
+function seek(time) {
+  stage.classList.add('instant'); reset(); el = time; apply(time); paint();
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (!reduce) stage.classList.remove('instant'); }));
+}
+const chips = $('chips');
+chips.innerHTML = SCENES.map(([n, s], i) => `<button class="chip" type="button" data-i="${i}">${n}</button>`).join('');
+chips.onclick = e => { const b = e.target.closest('.chip'); if (b) seek(SCENES[+b.dataset.i][1] + .01); };
+function paint() {
+  $('progi').style.width = (100 * el / LAST) + '%';
+  $('prog').setAttribute('aria-valuenow', String(Math.round(100 * el / LAST)));
+  let cur = 0; SCENES.forEach(([, s], i) => { if (el >= s) cur = i; });
+  chips.querySelectorAll('.chip').forEach((c, i) => c.setAttribute('aria-current', String(i === cur)));
+}
+function setPlaying(v) { playing = v; $('play').textContent = v ? 'Pause' : 'Play'; last = performance.now(); }
+$('play').onclick = () => { if (el >= LAST) seek(0); setPlaying(!playing); };
+$('restart').onclick = () => { seek(0); setPlaying(true); };
+$('prog').onclick = e => { const r = $('prog').getBoundingClientRect(); seek(LAST * Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))); };
+$('prog').onkeydown = e => { if (e.key === 'ArrowRight') seek(Math.min(LAST, el + 3)); if (e.key === 'ArrowLeft') seek(Math.max(0, el - 3)); };
+function frameLoop(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (playing) {
+    el += dt; apply(el); paint();
+    if (el >= LAST) seek(0);
+  }
+  requestAnimationFrame(frameLoop);
+}
+const fit = () => { stage.style.transform = `scale(${frame.clientWidth / 1280})`; };
+const ro = new ResizeObserver(fit); ro.observe(frame); fit();
+apply(0); paint();
+requestAnimationFrame(frameLoop);
+}
+</script>
+</body>
+</html>

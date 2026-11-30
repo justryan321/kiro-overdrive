@@ -17,11 +17,11 @@ kiro-overdrive/
 │  └─ public/
 │     ├─ index.html          the page shell
 │     └─ data/
-│        ├─ entries.json     the 15 directory entries, with every file's text embedded
+│        ├─ entries.json     the 16 directory entries, with every file's text embedded
 │        └─ packages.json    Starter / Intermediate / Advanced
 ├─ pack/                     the Kiro files themselves
 │  ├─ steering/              rules: no-surprises, explain-mode
-│  ├─ skills/                #commands: standup, sql-review, ticket-to-spec, handoff, …
+│  ├─ skills/                #commands: standup, meeting-notes, sql-review, ticket-to-spec, handoff, …
 │  ├─ hooks/                 automatic checks
 │  ├─ scripts/               guardian.py, the secret and command scanner Guardian's hooks run (Python 3.8+)
 │  ├─ second-brain/          memory system (global brain + repo brain)

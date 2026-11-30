@@ -17,6 +17,7 @@ kiro-overdrive/
 │  └─ public/
 │     ├─ index.html          the page shell
 │     ├─ install-demo.html   animated walkthrough: installing the Intermediate package on a Mac
+│     ├─ install-demo.mp4    the same walkthrough as a 49-second video, re-record it if the demo changes
 │     └─ data/
 │        ├─ entries.json     the 16 directory entries, with every file's text embedded
 │        └─ packages.json    Starter / Intermediate / Advanced

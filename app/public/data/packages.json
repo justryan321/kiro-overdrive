@@ -49,14 +49,11 @@
         ]
       },
       {
-        "id": "hooks",
-        "title": "Check the Kiro Hooks panel",
-        "body": "Guardian’s seven hooks, **Docs and contract reminder**, the file header hook, **Meeting knowledge** and **Brain capture** should all be listed and turned on.",
+        "id": "kiro-chat",
+        "title": "Open the repo in Kiro and start a new chat",
+        "body": "Guardian’s hooks run when a chat starts. The check looks for that, so its Guardian line says PENDING until you’ve done it once.",
         "entries": [
-          "safety-rails",
-          "changelog-docs-kit",
-          "file-header-on-create",
-          "meeting-notes"
+          "safety-rails"
         ]
       }
     ]
@@ -90,14 +87,6 @@
     ],
     "updatedAt": 1796200932184,
     "setup": [
-      {
-        "id": "sql-hooks",
-        "title": "Check the new hook",
-        "body": "**SQL quick check on save** should be in the Kiro Hooks panel and turned on. It also suggests `/databricks-setup` once per chat until Databricks is set up.",
-        "entries": [
-          "sql-review-kit"
-        ]
-      },
       {
         "id": "atlassian",
         "title": "Run `/atlassian-setup` in a Kiro chat",

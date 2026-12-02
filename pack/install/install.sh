@@ -4,19 +4,21 @@
 # Usage:
 #   ./install/install.sh --repo ~/code/dc-forecast                       # everything
 #   ./install/install.sh --repo ~/code/dc-forecast --package starter --dry-run
+#   Options: --personal  --force  --dry-run  --no-git-hook  --no-check
 #
 # Packages are cumulative: intermediate includes starter, advanced includes intermediate.
 # Every package includes the second brain. "all" = advanced + personal files.
 # Existing files are skipped unless --force. Files that hold your notes
 # (project-brain.md, decisions-log.md, brain-index.md) are never overwritten.
+# Ends with a setup check of everything it installed (skip with --no-check).
 set -euo pipefail
 
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 GLOBAL_KIRO="$HOME/.kiro"
-REPO="" PACKAGE="all" PERSONAL=0 FORCE=0 DRY=0 GITHOOK=1
+REPO="" PACKAGE="all" PERSONAL=0 FORCE=0 DRY=0 GITHOOK=1 CHECK=1
 COPIED=0 SKIPPED=0
 
-usage() { sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+usage() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -26,6 +28,7 @@ while [[ $# -gt 0 ]]; do
     --force) FORCE=1; shift ;;
     --dry-run) DRY=1; shift ;;
     --no-git-hook) GITHOOK=0; shift ;;
+    --no-check) CHECK=0; shift ;;
     -h|--help) usage ;;
     *) echo "Unknown option: $1"; usage ;;
   esac
@@ -92,7 +95,8 @@ for r in "${rel[@]}"; do
   case "$r" in hooks/*) hks+=("$SRC/$r") ;; scripts/*) scr+=("$SRC/$r") ;; *) steer+=("$SRC/$r") ;; esac
 done
 
-echo "${PACKAGE^} package -> $REPO_KIRO"
+LABEL="$(printf '%s' "${PACKAGE:0:1}" | tr '[:lower:]' '[:upper:]')${PACKAGE:1}"
+echo "$LABEL package -> $REPO_KIRO"
 copy_pack "$REPO_KIRO/steering" "${steer[@]}"
 copy_pack "$REPO_KIRO/hooks" "${hks[@]}"
 copy_pack "$REPO_KIRO/scripts" "${scr[@]}"
@@ -116,12 +120,10 @@ fi
 
 if (( LEVEL >= 1 )); then
   echo; echo "Second brain -> $REPO_KIRO and $GLOBAL_KIRO"
-  mapfile -t bs < <(files_in second-brain/project/steering '*.md')
-  mapfile -t bh < <(files_in second-brain/project/hooks '*.json')
-  mapfile -t gs < <(files_in second-brain/global/steering '*.md')
-  copy_pack "$REPO_KIRO/steering" "${bs[@]}"
-  copy_pack "$REPO_KIRO/hooks" "${bh[@]}"
-  copy_pack "$GLOBAL_KIRO/steering" "${gs[@]}"
+  # Pack file names have no spaces, so word splitting is safe (and works on macOS's bash 3.2, which has no mapfile).
+  copy_pack "$REPO_KIRO/steering" $(files_in second-brain/project/steering '*.md')
+  copy_pack "$REPO_KIRO/hooks" $(files_in second-brain/project/hooks '*.json')
+  copy_pack "$GLOBAL_KIRO/steering" $(files_in second-brain/global/steering '*.md')
 fi
 
 if [[ $PERSONAL -eq 1 ]]; then
@@ -134,10 +136,23 @@ retire_old
 
 RM=""; (( REMOVED )) && RM=", $REMOVED $([[ $DRY -eq 1 ]] && echo "would be removed" || echo removed)"
 echo; if [[ $DRY -eq 1 ]]; then echo "Done: $COPIED would be copied, $SKIPPED skipped$RM."; else echo "Done: $COPIED copied, $SKIPPED skipped$RM."; fi
+
+# Setup check: confirm everything this package installed works. Copied fresh each run (it's generated, not yours to edit).
+CHECK_RC=0
+if [[ $DRY -eq 1 ]]; then
+  echo; echo "Setup check: would copy scripts/overdrive-check.sh to $REPO_KIRO/scripts and run it."
+else
+  mkdir -p "$REPO_KIRO/scripts" && cp "$SRC/scripts/overdrive-check.sh" "$REPO_KIRO/scripts/overdrive-check.sh"
+fi
+if [[ $DRY -eq 0 && $CHECK -eq 1 ]]; then
+  EXTRA=""; [[ $PERSONAL -eq 1 && "$PACKAGE" != all ]] && EXTRA="response-style"
+  bash "$REPO_KIRO/scripts/overdrive-check.sh" --repo "$REPO_ROOT" --package "$PACKAGE" ${EXTRA:+--expect "$EXTRA"} || CHECK_RC=$?
+fi
+echo
 echo "Next:"
-echo "  1. Open the repo in Kiro and check the Hooks panel lists the new hooks, all turned on."
-echo "  2. In a new chat, type #brain-setup to fill in your brain."
-(( LEVEL >= 3 )) && echo "  3. Type #steering-doctor to check everything loaded cleanly."
+echo "  - Do any PENDING steps above in Kiro (for example #brain-setup in a new chat), then re-check from the repo root:"
+echo "    bash .kiro/scripts/overdrive-check.sh"
+(( LEVEL >= 3 )) && echo "  - Type #steering-doctor to check nothing conflicts."
 echo "  Optional: commit .kiro/ if others work in this repo too. Your global files stay personal."
 echo "  Anyone who clones it runs 'python3 .kiro/scripts/guardian.py install-git-hook' once (Kiro reminds them)."
-exit 0
+exit $CHECK_RC

@@ -1,13 +1,14 @@
-/* Get started: hero, package choice, and the three-step wizard (Install, Finish setup, Try it). */
-import { el, icon, seg, inlineMd, copyText, termKeys, purposeOf, TINT, PKG_TINT } from './ui.js';
+/* Get started: hero, package choice, and the three-step wizard (Install, Check setup, Try it). */
+import { el, icon, seg, inlineMd, copyText, termKeys, purposeOf, codeBlock, TINT, PKG_TINT } from './ui.js';
 import { buildPackageCommand, pkgItems, requiredSteps } from './commands.js';
+import { describeChecks, rerunCommand } from './checks.js';
 
 const SETUP_GUIDE = 'https://github.com/justryan321/kiro-overdrive/blob/main/docs/SETUP.md';
 const CHOICE = {
   starter: { title: 'I’m just getting started', body: 'The essentials for every project. You can add more any time.' },
   intermediate: { title: 'I write SQL or work from Jira', body: 'Starter plus SQL Review, Databricks setup and Atlassian setup.' },
 };
-const STEPS = ['Install', 'Finish setup', 'Try it'];
+const STEPS = ['Install', 'Check setup', 'Try it'];
 
 let ctx, root, parts = {}, lastStep = null, showFull = false, openDetails = new Set(), copyTimer = null;
 
@@ -75,7 +76,7 @@ function renderPicks() {
     return el('button', {
       type: 'button', className: 'pick' + (on ? ' on' : ''), style: '--h:' + (PKG_TINT[p.id] || TINT.other),
       attrs: { 'aria-pressed': String(on) },
-      onClick: () => { if (s.pkg === p.id) return; Object.assign(s, { pkg: p.id, step: 0, installed: false, checks: {}, done: false }); ctx.saveStart(); updateStart(); }
+      onClick: () => { if (s.pkg === p.id) return; Object.assign(s, { pkg: p.id, step: 0, installed: false, done: false }); ctx.saveStart(); updateStart(); }
     }, [
       el('span', { className: 'pick-top' }, [
         el('span', { className: 'pick-eyebrow', textContent: `${p.name} · ${n} tools` }),
@@ -132,8 +133,7 @@ function renderWizard() {
   card.replaceChildren();
   if (!p) { card.append(el('p', { className: 'muted', textContent: ctx.state.failed ? 'The setup steps couldn’t load.' : 'No packages yet.' })); return; }
   const setup = setupItems(p);
-  const required = setup.filter(it => !it.optional);
-  const doneArr = [s.installed, required.length > 0 && required.every(it => s.checks[it.id]), s.done];
+  const doneArr = [s.installed, s.step > 1, s.done];
 
   const ol = el('ol', { className: 'stepper' });
   STEPS.forEach((label, i) => {
@@ -152,13 +152,13 @@ function renderWizard() {
   lastStep = s.step;
   const body = el('div', { className: 'step-body' + (animate ? ' step-in' : '') });
   if (s.step === 0) body.append(...stepInstall(p));
-  else if (s.step === 1) body.append(...stepSetup(setup));
+  else if (s.step === 1) body.append(...stepCheck(p, setup));
   else if (s.step === 2) body.append(...stepTry());
   else body.append(...stepDone(p));
   card.append(body);
 
   if (s.step < 3) {
-    const nextLabel = ['Next: finish setup', 'Next: try it', 'It worked · Finish'][s.step];
+    const nextLabel = ['Next: check setup', 'Next: try it', 'It worked · Finish'][s.step];
     card.append(el('div', { className: 'wizard-nav' }, [
       el('button', { type: 'button', className: 'btn ghost', disabled: s.step === 0, onClick: () => goStep(s.step - 1) }, [icon('back', 16), 'Back']),
       el('button', { type: 'button', className: 'btn primary lg', onClick: () => { if (s.step === 2) { s.done = true; } goStep(s.step + 1); } }, [nextLabel, s.step < 2 ? icon('arrow', 16) : null])
@@ -174,7 +174,7 @@ function goStep(i) {
 
 function stepInstall(p) {
   const s = ctx.state.start;
-  const cmd = buildPackageCommand(p, ctx.pkgEntries(p), ctx.opts());
+  const cmd = buildPackageCommand(p, ctx.pkgEntries(p), ctx.opts(), { entries: ctx.state.entries, packages: ctx.state.packages });
   const lines = cmd.split('\n');
   const mac = ctx.state.os === 'mac';
   const preview = showFull ? cmd : lines.slice(0, 7).join('\n') + (lines.length > 7 ? '\n…' : '');
@@ -200,35 +200,56 @@ function stepInstall(p) {
     el('div', { className: 'step-actions' }, [copyBtn]),
     el('ul', { className: 'step-notes' }, [
       el('li', {}, ['You’ll see ', el('code', { textContent: 'Added:' }), ' for each new file and ', el('code', { textContent: 'Kept:' }), ' for files you already had. Nothing of yours is overwritten.']),
+      el('li', {}, ['It ends with a setup check: one ', el('code', { textContent: 'PASS' }), ' line for each thing that’s confirmed working. More on that in the next step.']),
       el('li', { textContent: 'Safe to re-run. Moving up a package later? Run the bigger package’s command: it only adds what’s new.' }),
       el('li', {}, ['Prefer the installer script? ', el('a', { href: SETUP_GUIDE, target: '_blank', rel: 'noopener', textContent: 'Follow the setup guide' }), '.'])
     ])
   ];
 }
 
-function stepSetup(setup) {
-  const s = ctx.state.start;
-  const list = el('div', { className: 'checks' });
-  setup.forEach(it => {
-    const on = !!s.checks[it.id];
+const VERDICTS = [
+  ['PASS', 'ok', 'Confirmed working. Nothing to do.'],
+  ['PENDING', 'wait', 'A step only you can do in Kiro. It’s listed below and turns to PASS once done.'],
+  ['FAIL', 'bad', 'Something’s missing or broken. The line ends with the fix after ->.'],
+];
+function stepCheck(p, setup) {
+  const o = ctx.opts();
+  const mac = ctx.state.os === 'mac';
+  const entries = ctx.pkgEntries(p);
+  const groups = entries.map(e => ({ e, list: describeChecks(e, ctx.state.entries) }));
+  const total = groups.reduce((n, g) => n + g.list.filter(c => c.kind !== 'info').length, 0);
+  const todo = el('ol', { className: 'todo' }, setup.map(it => {
     const open = openDetails.has(it.id);
-    const row = el('div', { className: 'check' + (on ? ' on' : '') }, [
-      el('button', { type: 'button', className: 'check-main', attrs: { 'aria-pressed': String(on) }, onClick: () => { s.checks = { ...s.checks, [it.id]: !on }; ctx.saveStart(); renderWizard(); } }, [
-        el('span', { className: 'check-box' }, on ? [icon('check', 16, { stroke: 3.5, className: 'bounce' })] : []),
-        el('span', { className: 'check-text' }, [
-          el('span', { className: 'check-title' }, [...inlineMd(it.title), it.optional ? el('span', { className: 'tag-opt', textContent: 'Optional' }) : null]),
-          el('span', { className: 'check-body' }, inlineMd(it.body))
-        ])
-      ]),
-      it.details && it.details.length ? el('button', { type: 'button', className: 'link-btn sm check-more', attrs: { 'aria-expanded': String(open) }, textContent: open ? 'Hide details' : 'Show details', onClick: () => { open ? openDetails.delete(it.id) : openDetails.add(it.id); renderWizard(); } }) : null,
+    return el('li', { className: 'todo-item' }, [
+      el('span', { className: 'todo-title' }, [...inlineMd(it.title), it.optional ? el('span', { className: 'tag-opt', textContent: 'Optional' }) : null]),
+      el('span', { className: 'todo-body' }, inlineMd(it.body)),
+      it.details && it.details.length ? el('button', { type: 'button', className: 'link-btn sm', attrs: { 'aria-expanded': String(open) }, textContent: open ? 'Hide details' : 'Show details', onClick: () => { open ? openDetails.delete(it.id) : openDetails.add(it.id); renderWizard(); } }) : null,
       open ? el('ul', { className: 'check-details fade' }, it.details.map(r => el('li', {}, [el('b', { textContent: r.entry.title + ': ' }), ...inlineMd(r.text)]))) : null
     ]);
-    list.append(row);
-  });
+  }));
+  const wasOpen = parts.wizard.querySelector('details.covers')?.open;
+  const covers = el('details', { className: 'covers', open: !!wasOpen }, [
+    el('summary', {}, [el('span', { textContent: `Everything the check covers (${total} checks)` }), icon('chevron', 18, { className: 'inc-chev' })]),
+    el('div', { className: 'covers-body' }, groups.map(g => el('div', { className: 'covers-group' }, [
+      el('h4', { textContent: g.e.title }),
+      el('ul', {}, g.list.map(c => el('li', { className: 'cv k-' + c.kind }, [
+        el('span', { className: 'cv-tag', textContent: c.kind === 'pending' ? 'Kiro step' : c.kind === 'info' ? 'Optional' : 'Check' }),
+        el('span', {}, inlineMd(c.text))
+      ])))
+    ])))
+  ]);
   return [
-    el('h2', { className: 'step-title', textContent: 'Finish the setup' }),
-    el('p', { className: 'step-lead', textContent: 'A few things only you can do. Tick them off as you go.' }),
-    list
+    el('h2', { className: 'step-title', textContent: 'Check your setup' }),
+    el('p', { className: 'step-lead', textContent: 'The install command ended with a setup check that confirms each tool works: files in place, hooks valid and switched on, Guardian’s scanner blocking a test secret. No need to check anything by hand.' }),
+    el('ul', { className: 'verdicts' }, VERDICTS.map(([word, cls, text]) => el('li', {}, [el('code', { className: 'verdict ' + cls, textContent: word }), el('span', { textContent: text })]))),
+    el('h3', { className: 'sec-title sub', textContent: 'Steps to do in Kiro' }),
+    el('p', { className: 'step-lead sm', textContent: 'These show as PENDING until you’ve done them. The check notices on its own; just run it again.' }),
+    todo,
+    el('h3', { className: 'sec-title sub', textContent: 'Run the check again' }),
+    el('p', { className: 'step-lead sm' }, ['From your repo’s root folder, in the Kiro terminal (', ...termKeys(), '). Setup is complete when it says ', el('code', { textContent: 'Setup complete: all checks passed' }), '.']),
+    el('div', { className: 'cmd-head' }, [seg([['mac', 'Mac'], ['win', 'Windows']], ctx.state.os, v => ctx.setPref('os', v), 'Operating system', 'pill')]),
+    codeBlock(mac ? 'Terminal · bash / zsh' : 'PowerShell', rerunCommand(p, o), 'Copy', { toast: 'Command copied. Paste it in the Kiro terminal.' }),
+    covers
   ];
 }
 
@@ -263,7 +284,7 @@ function stepDone(p) {
       el('p', { className: 'done-sub', textContent: `${n} tools installed. ${more} more in Explore when you want them.` }),
       el('div', { className: 'done-actions' }, [
         el('button', { type: 'button', className: 'btn primary lg', onClick: () => ctx.navigate('explore') }, ['Explore more tools', icon('arrow', 16)]),
-        el('button', { type: 'button', className: 'link-btn', textContent: 'Set up another project', onClick: () => { Object.assign(s, { step: 0, installed: false, checks: {}, done: false }); ctx.saveStart(); renderWizard(); } })
+        el('button', { type: 'button', className: 'link-btn', textContent: 'Set up another project', onClick: () => { Object.assign(s, { step: 0, installed: false, done: false }); ctx.saveStart(); renderWizard(); } })
       ])
     ])
   ];

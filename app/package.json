@@ -10,9 +10,10 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "check": "node --check server.js && node --check src/main.js && node --check src/ui.js && node --check src/commands.js && node --check src/start.js && node --check src/explore.js && node --check src/details.js && node --check src/about.js",
-    "build": "npm run check && npm run sync:check && node ../tools/build_pages.mjs",
+    "check": "node --check server.js && node --check src/main.js && node --check src/ui.js && node --check src/commands.js && node --check src/start.js && node --check src/explore.js && node --check src/details.js && node --check src/about.js && node --check src/checks.js",
+    "build": "npm run check && npm run sync:check && npm test && node ../tools/build_pages.mjs",
     "sync": "node ../tools/sync_entries.mjs",
-    "sync:check": "node ../tools/sync_entries.mjs --check"
+    "sync:check": "node ../tools/sync_entries.mjs --check",
+    "test": "node ../tools/tests/run.mjs"
   }
 }

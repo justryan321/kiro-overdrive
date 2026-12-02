@@ -67,9 +67,9 @@ export const PURPOSES = [
 ];
 export const OTHER_PURPOSE = { id: 'other', label: 'Other', desc: 'Entries that don’t have a purpose yet.' };
 export const purposeOf = e => PURPOSES.find(p => p.id === e.purpose) || OTHER_PURPOSE;
-/* Background tints (text on them stays ink, so contrast holds). */
-export const TINT = { safety: '#EDE9FE', style: '#FCE7F3', plan: '#E0F2FE', quality: '#D1FAE5', comms: '#FFEDD5', onboard: '#FEF9C3', other: '#F4F4F5' };
-export const PKG_TINT = { starter: '#D1FAE5', intermediate: '#E0F2FE', advanced: '#FFEDD5' };
+/* Purpose and package colours. Set as --h on tiles; styles.css turns them into glows, borders and icon colour. */
+export const TINT = { safety: '#A78BFA', style: '#F472B6', plan: '#38BDF8', quality: '#34D399', comms: '#FB923C', onboard: '#FACC15', other: '#9AA0C3' };
+export const PKG_TINT = { starter: '#34D399', intermediate: '#38BDF8', advanced: '#FB923C' };
 export const isHashName = t => /^#/.test((t || '').trim());
 /* The command people type for an entry, e.g. "#standup" or "/atlassian-setup". */
 export function commandOf(e) {

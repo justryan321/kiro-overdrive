@@ -73,7 +73,7 @@ function renderPicks() {
     const n = pkgItems(p, ctx.state.packages).length;
     const copy = CHOICE[p.id] || { title: p.name, body: p.tagline || '' };
     return el('button', {
-      type: 'button', className: 'pick' + (on ? ' on' : ''), style: 'background:' + (PKG_TINT[p.id] || '#F4F4F5'),
+      type: 'button', className: 'pick' + (on ? ' on' : ''), style: '--h:' + (PKG_TINT[p.id] || TINT.other),
       attrs: { 'aria-pressed': String(on) },
       onClick: () => { if (s.pkg === p.id) return; Object.assign(s, { pkg: p.id, step: 0, installed: false, checks: {}, done: false }); ctx.saveStart(); updateStart(); }
     }, [
@@ -91,7 +91,7 @@ function renderPicks() {
 function itemRow(entry, why, own) {
   const p = purposeOf(entry);
   return el('li', {}, [el('button', { type: 'button', className: 'inc-row' + (own === false ? ' inherited' : ''), onClick: () => ctx.openDetail(entry.id) }, [
-    el('span', { className: 'inc-icon', style: 'background:' + (TINT[p.id] || TINT.other) }, [icon(p.id, 18)]),
+    el('span', { className: 'inc-icon', style: '--h:' + (TINT[p.id] || TINT.other) }, [icon(p.id, 18)]),
     el('span', { className: 'inc-text' }, [el('span', { className: 'inc-title', textContent: entry.title }), why ? el('span', { className: 'inc-why', textContent: why }) : null]),
     icon('arrow', 16, { className: 'inc-go' })
   ])]);

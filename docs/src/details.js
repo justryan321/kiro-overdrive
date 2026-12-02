@@ -66,7 +66,7 @@ function entrySheet(e) {
   const p = purposeOf(e);
   const tier = ctx.tierOf(e.id);
   const inc = shortInclusion(e);
-  const head = el('div', { className: 'sheet-head', style: 'background:' + (TINT[p.id] || TINT.other) }, [
+  const head = el('div', { className: 'sheet-head', style: '--h:' + (TINT[p.id] || TINT.other) }, [
     el('div', { className: 'sheet-head-top' }, [el('span', { className: 'sheet-icon' }, [icon(p.id, 26)]), closeBtn('Close details')]),
     el('div', { className: 'eyebrow', textContent: [p.label, catOf(e.category).label, inc && inc !== 'Kit' ? inc : ''].filter(Boolean).join(' · ') }),
     el('h2', { id: 'sheet-title', className: 'sheet-title' + (isHashName(e.title) ? ' mono' : ''), textContent: e.title || 'Untitled' }),
@@ -299,7 +299,7 @@ function pkgRow(x, entry) {
   if (!entry) return el('li', { className: 'inc-row missing' }, [el('span', { className: 'inc-text' }, [el('span', { className: 'inc-title', textContent: x.id }), el('span', { className: 'inc-why', textContent: 'No longer in the directory.' })])]);
   const p = purposeOf(entry);
   return el('li', {}, [el('button', { type: 'button', className: 'inc-row' + (x.own === false ? ' inherited' : ''), onClick: () => ctx.openDetail(entry.id) }, [
-    el('span', { className: 'inc-icon', style: 'background:' + (TINT[p.id] || TINT.other) }, [icon(p.id, 18)]),
+    el('span', { className: 'inc-icon', style: '--h:' + (TINT[p.id] || TINT.other) }, [icon(p.id, 18)]),
     el('span', { className: 'inc-text' }, [el('span', { className: 'inc-title' + (isHashName(entry.title) ? ' mono' : ''), textContent: entry.title || 'Untitled' }), x.why ? el('span', { className: 'inc-why', textContent: x.why }) : null]),
     el('span', { className: 'badge light', textContent: catOf(entry.category).label })
   ])]);
@@ -310,7 +310,7 @@ function packageSheet(p) {
   const items = pkgItems(p, s.packages);
   const entries = items.map(x => ctx.entry(x.id)).filter(Boolean);
   const parent = p.extends ? ctx.pkg(p.extends) : null;
-  const head = el('div', { className: 'sheet-head', style: 'background:' + (PKG_TINT[p.id] || '#F4F4F5') }, [
+  const head = el('div', { className: 'sheet-head', style: '--h:' + (PKG_TINT[p.id] || TINT.other) }, [
     el('div', { className: 'sheet-head-top' }, [el('span', { className: 'sheet-icon' }, [icon('box', 26)]), closeBtn('Close package')]),
     el('div', { className: 'eyebrow', textContent: 'Package · Level ' + (p.level || 1) }),
     el('h2', { id: 'sheet-title', className: 'sheet-title', textContent: p.name || 'Package' })

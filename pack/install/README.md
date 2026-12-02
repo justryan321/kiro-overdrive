@@ -1,6 +1,6 @@
 # Kiro Overdrive: install reference
 
-A steering, skills and hooks pack that makes Kiro safer, more consistent and faster for the whole team. New here? Start with [`docs/MIGRATION.md`](../../docs/MIGRATION.md).
+A steering, skills and hooks pack that makes Kiro safer, more consistent and faster in any project. New here? Start with [`docs/SETUP.md`](../../docs/SETUP.md).
 
 ## Packages
 
@@ -47,7 +47,7 @@ The Kiro Overdrive directory app shows the same packages with a reason for each 
 | `hooks/guardian-scan.json` | Pre Tool Use, Post Tool Use (all tools), Stop, Post Task Execution, Session Start | Runs `scripts/guardian.py`. Before a tool call it hard-blocks (exit 2) secrets in any input, opening secret files, catastrophic or hook-skipping shell commands, and commits or pushes that carry secrets. After a tool call, at the end of a turn and after spec tasks it reports secrets in touched files, output and uncommitted changes. At session start it reminds you if the commit scan isn't installed. Needs Python 3.8+. |
 | `hooks/sql-check-on-save.json` | File save, `*.sql` | Quick high-severity SQL check; silent when clean. |
 | `hooks/databricks-setup-nudge.json` | File save, `*.sql` | If Databricks isn't set up for Kiro, suggests `/databricks-setup`; silent otherwise. |
-| `hooks/file-header-on-create.json` | File create, `*.py`, `*.sql`, `*.ipynb` | Adds the team header (purpose, owner, inputs, outputs, ticket). |
+| `hooks/file-header-on-create.json` | File create, `*.py`, `*.sql`, `*.ipynb` | Adds a standard header (purpose, owner, inputs, outputs, ticket). |
 | `hooks/meeting-knowledge-on-create.json` | File create, `meeting-notes/YYYY-MM-DD-*.md` | Merges the new meeting summary into `meeting-notes/knowledge.md` (newest meeting wins; superseded decisions and answered questions move to their own sections). |
 | `hooks/docs-reminder-on-stop.json` | Agent stop | Flags docs the changes made stale; suggests `#changelog` after a merge. |
 
@@ -71,15 +71,15 @@ Your global brain (`brain-index.md` plus five `#brain-*` routines) and a brain p
 | `-NoGitHook` / `--no-git-hook` | Don't add Guardian's git pre-commit secret scan to `<repo>/.git/hooks/`. |
 
 Where files go:
-- Repo files → `<repo>/.kiro/steering/` and `<repo>/.kiro/hooks/`. Committing them is optional; it lets teammates skip the install.
-- Guardian's scanner → `<repo>/.kiro/scripts/guardian.py`. The installer also adds its git pre-commit hook in `<repo>/.git/hooks/pre-commit`. Git never commits hooks, so if you share `.kiro/` by committing it, each teammate's clone needs the hook once: `python3 .kiro/scripts/guardian.py install-git-hook` (Windows: `python …`). An existing pre-commit hook is never overwritten; you get the line to add instead.
+- Repo files → `<repo>/.kiro/steering/` and `<repo>/.kiro/hooks/`. Committing them is optional; it lets anyone else who works in the repo skip the install.
+- Guardian's scanner → `<repo>/.kiro/scripts/guardian.py`. The installer also adds its git pre-commit hook in `<repo>/.git/hooks/pre-commit`. Git never commits hooks, so if you share `.kiro/` by committing it, each other clone needs the hook once: `python3 .kiro/scripts/guardian.py install-git-hook` (Windows: `python …`). An existing pre-commit hook is never overwritten; you get the line to add instead.
 - Global brain and personal files → `%USERPROFILE%\.kiro\steering\` (Windows) or `~/.kiro/steering/` (macOS/Linux). These stay personal.
 
 ## After installing
 1. Open the repo in Kiro and check that the Hooks panel lists the new hooks.
 2. Type `#brain-setup` in a new chat.
 3. Type `#steering-doctor` once to confirm everything parsed and nothing conflicts.
-4. Commit `<repo>/.kiro/` so teammates get the pack on their next pull.
+4. Optional: if others work in this repo too, commit `<repo>/.kiro/` so they get the pack on their next pull.
 5. Optional: type `#metric-align` once to create `.kiro/metric-sources.md` (the repos, catalogs, Confluence spaces and Excel folders it searches), and commit it.
 
 ## Routines

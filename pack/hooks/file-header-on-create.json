@@ -3,7 +3,7 @@
   "hooks": [
     {
       "name": "Standard header on new code files",
-      "description": "When the agent creates a Python, SQL or notebook file, add the team header block.",
+      "description": "When the agent creates a Python, SQL or notebook file, add the standard header block.",
       "trigger": "PostFileCreate",
       "matcher": "\\.(py|sql|ipynb)$",
       "enabled": true,

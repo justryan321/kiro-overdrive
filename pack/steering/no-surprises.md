@@ -1,7 +1,7 @@
 ---
 inclusion: always
 name: no-surprises
-description: Hard safety rails for the team. Things the agent never does without explicit confirmation.
+description: Hard safety rails for this project. Things the agent never does without explicit confirmation.
 ---
 
 # No surprises

@@ -140,5 +140,5 @@ Write-Host 'Next:'
 Write-Host '  1. Open the repo in Kiro and check the Hooks panel lists the new hooks, all turned on.'
 Write-Host '  2. In a new chat, type #brain-setup to fill in your brain.'
 if ($Level -ge 3) { Write-Host '  3. Type #steering-doctor to check everything loaded cleanly.' }
-Write-Host '  Teammates who clone the repo run "python .kiro\scripts\guardian.py install-git-hook" once (Kiro reminds them).'
-Write-Host '  4. Commit .kiro/ in the repo so the whole team gets the pack. Your global files stay personal.'
+Write-Host '  Optional: commit .kiro/ if others work in this repo too. Your global files stay personal.'
+Write-Host '  Anyone who clones it runs "python .kiro\scripts\guardian.py install-git-hook" once (Kiro reminds them).'

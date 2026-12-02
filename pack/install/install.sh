@@ -116,6 +116,6 @@ echo "Next:"
 echo "  1. Open the repo in Kiro and check the Hooks panel lists the new hooks, all turned on."
 echo "  2. In a new chat, type #brain-setup to fill in your brain."
 (( LEVEL >= 3 )) && echo "  3. Type #steering-doctor to check everything loaded cleanly."
-echo "  Teammates who clone the repo run 'python3 .kiro/scripts/guardian.py install-git-hook' once (Kiro reminds them)."
-echo "  4. Commit .kiro/ in the repo so the whole team gets the pack. Your global files stay personal."
+echo "  Optional: commit .kiro/ if others work in this repo too. Your global files stay personal."
+echo "  Anyone who clones it runs 'python3 .kiro/scripts/guardian.py install-git-hook' once (Kiro reminds them)."
 exit 0

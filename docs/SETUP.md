@@ -1,6 +1,6 @@
-# Migrating your work to Kiro with Kiro Overdrive
+# Setting up your projects with Kiro Overdrive
 
-This is the guide for teammates rolling the pack out to their own repos. The pack lives in `pack/`: every steering file, skill and hook, the second brain, and an installer. Follow the steps below once per machine, then once per repo. Budget about 30 minutes for the first repo and 5 for each one after.
+This guide sets up Kiro Overdrive in your own projects with the installer script. The quickest route is the Get started page on the site, which gives you one command to paste; use this guide if you'd rather run the script, or want the full picture. The pack lives in `pack/`: every steering file, skill and hook, the second brain, and an installer. Follow the steps below once per machine, then once per repo. Budget about 30 minutes for the first repo and 5 for each one after.
 
 ## What's in this folder
 
@@ -20,7 +20,7 @@ pack/
 ## Step 1: Get your machine ready (once)
 
 - [ ] Install Kiro and sign in.
-- [ ] Install git, and make sure you can clone the team's GitHub repos.
+- [ ] Install git, and make sure you can clone your repos.
 - [ ] Install Python 3.8 or later (`python3 --version`, or `python --version` on Windows). Guardian's scanner and commit scan need it. No packages required.
 - [ ] Optional, but some skills get better with them:
   - GitHub CLI (`gh`), signed in: `#changelog` reads PR descriptions; `#metric-align` searches code across the org.
@@ -100,15 +100,15 @@ Most of the value is in what you already know about your work. Move it in delibe
 | Monthly | `#brain-prune`, `#steering-doctor` | Keep the brain and steering small and true |
 | Before PTO | `#handoff` | A state-of-the-work doc for whoever covers |
 
-## Step 6: Share it with the team
+## Step 6 (optional): If others work in the repo too
 
-- Optional: commit the repo's `.kiro/` folder so everyone gets the same rules, skills and hooks on their next pull. You don't have to; each person can install the same packages themselves. Your global files (`~/.kiro/steering/`) stay personal.
+- You can commit the repo's `.kiro/` folder so everyone who works in it gets the same rules, skills and hooks on their next pull. You don't have to; each person can install the same packages themselves. Your global files (`~/.kiro/steering/`) stay personal.
 - If you commit it, review changes to `.kiro/` in pull requests like code. `#brain-review` and `#steering-doctor` already put their changes on a branch.
-- New teammates: if `.kiro/` is committed, they clone and open in Kiro and get the same setup. They still run `python3 .kiro/scripts/guardian.py install-git-hook` once (Kiro reminds them), plus `/atlassian-setup` and `/databricks-setup` on their own machine.
+- Anyone new to the repo: if `.kiro/` is committed, they clone and open in Kiro and get the same setup. They still run `python3 .kiro/scripts/guardian.py install-git-hook` once (Kiro reminds them), plus `/atlassian-setup` and `/databricks-setup` on their own machine.
 
 ## Per-repo checklist
 
-Copy this into each repo's migration ticket:
+Use this for each repo you set up:
 
 - [ ] Installer run (package: ______)
 - [ ] Hooks visible and on in the Kiro Hooks panel
@@ -116,4 +116,4 @@ Copy this into each repo's migration ticket:
 - [ ] `#brain-setup` done, no `<placeholders>` left
 - [ ] `#steering-doctor` clean
 - [ ] Key metrics checked with `#metric-align`
-- [ ] `.kiro/` committed and pushed
+- [ ] Optional: `.kiro/` committed and pushed

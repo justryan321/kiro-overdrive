@@ -3,12 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Read-only directory of the team's Kiro steering files, skills and hooks.",
-  "engines": { "node": ">=20" },
+  "description": "Kiro Overdrive: get any project development-ready in Kiro, with a directory of steering files, skills and hooks.",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "check": "node --check server.js && node --check src/main.js && node --check src/tutorial.js",
+    "check": "node --check server.js && node --check src/main.js && node --check src/ui.js && node --check src/commands.js && node --check src/start.js && node --check src/explore.js && node --check src/details.js && node --check src/about.js",
     "build": "npm run check && npm run sync:check && node ../tools/build_pages.mjs",
     "sync": "node ../tools/sync_entries.mjs",
     "sync:check": "node ../tools/sync_entries.mjs --check"

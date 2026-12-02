@@ -7,7 +7,7 @@ inclusion: always
 This is the always-loaded summary of this repo. Keep it under about 2 KB, and put details in this repo's topic files.
 
 ## What this is
-The team's Kiro setup: a pack of steering files, skills and hooks, plus a directory web app that shows teammates what each one does and how to install it.
+A Kiro starter kit that gets any project development-ready in minutes: a pack of steering files, skills and hooks, plus a web app (Get started, Explore, About) that shows what each one does and how to install it.
 
 ## Stack and commands
 - Stack: Node.js 20+ (no npm dependencies), plain ES-module front end, run locally
@@ -19,7 +19,7 @@ The team's Kiro setup: a pack of steering files, skills and hooks, plus a direct
 ## Layout
 - `app/`: the directory app (`server.js`, `src/` code and styles, `public/` page and data)
 - `pack/`: the Kiro files themselves (steering, skills, hooks, second-brain, install)
-- `docs/`: published Pages site (generated) plus `MIGRATION.md` rollout guide
+- `docs/`: published Pages site (generated) plus the hand-written `SETUP.md` guide
 - `tools/`: `sync_entries.mjs`, `build_pages.mjs`
 
 ## Topic files (load with #name)

@@ -41,5 +41,5 @@ I'll answer by number. Also let me overrule anything in the keep and drop bucket
 - After I approve, apply the edits and remove the processed entries from `decisions-log.md`, both the promoted and the dropped ones. Leave any entries I deferred.
 - If `brain-index.md` or `project-brain.md` would go over about 2 KB, say so and suggest what to move into a topic file.
 
-## Team mode
-If this repo is shared, apply the project-level changes on a new branch (`brain/review-YYYY-MM-DD`) and give me a PR summary. Never push without my OK.
+## Shared repos
+If other people also work in this repo, apply the project-level changes on a new branch (`brain/review-YYYY-MM-DD`) and give me a PR summary. Never push without my OK.

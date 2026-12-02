@@ -15,7 +15,7 @@ Sub-commands:
 - `#future-purge keep <path>`: restore it and add it to the keep list so it's never flagged again.
 
 ## The holding folder
-- Parked files live in `future_purge/` at the repo root, mirroring their original paths (`src/etl/old_load.py` → `future_purge/src/etl/old_load.py`). Commit the folder so the whole team sees what's parked.
+- Parked files live in `future_purge/` at the repo root, mirroring their original paths (`src/etl/old_load.py` → `future_purge/src/etl/old_load.py`). Commit the folder so what's parked stays visible in the repo, to you and anyone else who works in it.
 - `future_purge/MANIFEST.md` is the source of truth. One row per item:
 
 | Original path | Parked on | Expires on | Reason | Parked by | Status |
@@ -79,6 +79,6 @@ Wait for approval by number, for example "delete all, restore 2, park 1-5".
 - Park: run `git mv` into `future_purge/`, add a manifest row with Expires on = today + 14 days.
 - Restore: run `git mv` back and set the row to `restored`.
 - Delete: run `git rm` and set the row to `deleted`.
-- Update `future_purge/MANIFEST.md`, then draft a commit message and a short PR summary that lists every move, with a line telling teammates how to restore something: `#future-purge restore <path>`. Don't commit or push unless I ask.
+- Update `future_purge/MANIFEST.md`, then draft a commit message and a short PR summary that lists every move, with a line saying how to restore something: `#future-purge restore <path>`. Don't commit or push unless I ask.
 
 Moving a file that turns out to be used will break the import, job or notebook that needs it. That's intended: it's how parking finds hidden use. When a break names a parked file, restore it right away and add it to `KEEP.md` if it's essential.

@@ -382,7 +382,8 @@ kbd { font-family: var(--mono); font-size: 13px; padding: 1px 7px; border: 1px s
   .stepper-btn.cur .stepper-label { display: inline; }
   .step-title { font-size: 28px; }
   .ex-title, .about-title { font-size: 40px; }
-  .toolbar { top: 128px; }
+  .top { position: static; }
+  .toolbar { position: static; padding: 0; }
   .sheet { border-radius: 0; width: 100%; }
   .sheet-head { padding: 18px 18px 22px; }
   .sheet-body { padding: 20px 18px 32px; }

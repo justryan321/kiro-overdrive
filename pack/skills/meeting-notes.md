@@ -29,7 +29,7 @@ Go through the working copy and put every useful item in exactly one group. Each
 | **Others' to-dos** | Things someone else will do | owner, task, due date, ref. Mark it **waiting on** if my work depends on it |
 | **Decisions** | Choices the meeting made, with the reason | decision, because, ref |
 | **Project brain** | Facts true only in this repo: a decision, a convention to repeat, a gotcha, or what a term or metric means here | type (`decision`, `convention`, `gotcha`, `definition`), note with "because …", ref |
-| **Global brain** | Facts that would still be true in a different repo: how I like to work, cross-project conventions, definitions used across teams | note, proposed topic file, ref |
+| **Global brain** | Facts that would still be true in a different repo: how I like to work, cross-project conventions, definitions shared across projects | note, proposed topic file, ref |
 | **Open questions and risks** | Raised but not settled | question or risk, who raised it, ref |
 | **Dropped** | Small talk, personal chat, status already in Jira, anything still undecided, anything already in the code | count only |
 

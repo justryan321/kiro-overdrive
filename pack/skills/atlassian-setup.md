@@ -78,12 +78,12 @@ Propose an `autoApprove` list with only the **read and search** tools from step 
 - Never auto-approve tools that create, edit, comment, transition, move, delete, upload or post. `no-surprises.md` already makes you ask before posting; keeping writes out of `autoApprove` makes Kiro ask too.
 - Offer read-only mode: put the write tools in `"disabledTools"`. Recommend it for anyone who only reads tickets.
 
-## 6. Save team defaults (optional)
-Ask for our usual Jira project key and Confluence space key. If `.kiro/steering/project-brain.md` exists, offer to add one line under Rules: `Jira project <KEY>, Confluence space <KEY>; cap Atlassian searches at 10 results.` Show it and wait for yes. This cuts lookup calls and keeps answers on topic.
+## 6. Save project defaults (optional)
+Ask for my usual Jira project key and Confluence space key. If `.kiro/steering/project-brain.md` exists, offer to add one line under Rules: `Jira project <KEY>, Confluence space <KEY>; cap Atlassian searches at 10 results.` Show it and wait for yes. This cuts lookup calls and keeps answers on topic.
 
 ## 7. Wrap up
 Report in a short list: site, server URL, connection method (native or mcp-remote), signed-in user, test results, auto-approved tools, read-only or not. Then say:
-- Each teammate runs `/atlassian-setup` once on their own machine. Nothing here goes in git.
+- `/atlassian-setup` runs once per machine. Nothing here goes in git.
 - The agent acts with **my** Jira and Confluence permissions, so it can see and change what I can. It still asks before posting anything.
 
 **Remove (only if I ask):** show the edit that deletes the `atlassian` entry from `~/.kiro/settings/mcp.json`, wait for yes, then make it. Tell me I can also revoke the app's access in my Atlassian account settings, under connected apps.
@@ -104,7 +104,7 @@ For machines with no browser. An org admin must first turn on API token authenti
 ```
 
 ## Data Center option (only if I ask)
-The official server is Cloud only. The community `mcp-atlassian` server supports Data Center with a personal access token, and runs in Docker or with `uvx`. It isn't made by Atlassian: tell me to check with our security team before installing it, point me to its README, and keep the token in an environment variable, never in `mcp.json`.
+The official server is Cloud only. The community `mcp-atlassian` server supports Data Center with a personal access token, and runs in Docker or with `uvx`. It isn't made by Atlassian: tell me to check with my organisation's security team before installing it, point me to its README, and keep the token in an environment variable, never in `mcp.json`.
 
 ## Troubleshooting
 - **401, or the server keeps asking me to sign in:** sign-in didn't finish. Reconnect `atlassian` in the MCP Servers view and complete the browser step.

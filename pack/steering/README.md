@@ -1,6 +1,6 @@
 # Steering files
 
-> The full pack, with packages and the installer, is described in [`install/README.md`](../install/README.md). Rolling it out? See [`docs/MIGRATION.md`](../../docs/MIGRATION.md).
+> The full pack, with packages and the installer, is described in [`install/README.md`](../install/README.md). Setting it up? See [`docs/SETUP.md`](../../docs/SETUP.md).
 
 | File | Loads | Scope | What it does |
 |---|---|---|---|

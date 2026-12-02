@@ -35,7 +35,7 @@ Build a term list and show it before searching:
 - Likely column aliases and CTE names.
 - **Formula shapes**, since many copies aren't named after the metric. For MAPE, look for `ABS(actual - forecast) / actual` and its variants; for a rate, look for the numerator and denominator columns.
 
-Ask me for synonyms the team uses. Add them to the term list.
+Ask me for any other names the metric goes by. Add them to the term list.
 
 ## 2. Find every definition
 - **Repos:** `.sql`, `.py`, `.ipynb`, dbt models, DAX or `.pbix` exports if present. For GitHub, use `gh search code` scoped to the org.

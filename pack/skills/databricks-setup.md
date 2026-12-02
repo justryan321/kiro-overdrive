@@ -74,7 +74,7 @@ The `destructive-guard` hook still asks before anything that writes or drops. Do
 
 ## 7. Wrap up
 Report in a short list: profile and host, CLI version, skills installed (yes/no), MCP server path and connection status, warehouse used, smoke test result. Then say:
-- Commit `.kiro/settings/mcp.json` only if it has no machine-specific absolute paths that others can't use. It usually does, so suggest adding it to `.gitignore` and having each teammate run `/databricks-setup`.
+- Commit `.kiro/settings/mcp.json` only if it has no machine-specific absolute paths that others can't use. It usually does, so suggest adding it to `.gitignore`; if others work in the repo too, each person runs `/databricks-setup` on their own machine.
 - Never commit `~/.databrickscfg`.
 
 ## 8. Uninstall (only if I ask)

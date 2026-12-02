@@ -63,7 +63,7 @@ To route a promoted entry:
 
 Always drop debugging stories, anything already in the code or its comments, anything a repo search would turn up, and sprint-only context.
 
-A quick gut check: would you tell a new teammate this on day one? If yes, promote it. If you'd only mention it when they hit the problem, use a `fileMatch` topic file or leave it in the log.
+A quick gut check: would you tell someone new to this repo on day one? If yes, promote it. If you'd only mention it when they hit the problem, use a `fileMatch` topic file or leave it in the log.
 
 ## Install by hand
 
@@ -75,10 +75,10 @@ A quick gut check: would you tell a new teammate this on day one? If yes, promot
 
 For each new project after that, skip step 2: open the repo in Kiro and type `#brain-new-project`.
 
-## Team mode
+## Shared repos (optional)
 
 - Personal global brains stay personal. Project brains are committed with the repo.
-- For a shared repo, `#brain-review` drafts its promotions on a branch and you open a PR. Teammates review steering changes like code.
+- For a shared repo, `#brain-review` drafts its promotions on a branch and you open a PR. Anyone else working in the repo reviews steering changes like code.
 - Custom agents don't load steering automatically. Add `"resources": ["file://.kiro/steering/**/*.md"]` to the agent config.
 
 ## Keep it small

@@ -34,11 +34,11 @@
     ],
     "addons": [
       {
-        "id": "explain-mode",
-        "why": "Turn it on when you're new to a codebase or to SQL and Python: it explains every change it makes."
+        "id": "response-style",
+        "why": "Turn on `#explain-mode` when you're new to a codebase or to SQL and Python, and `#brief-mode` when you want speed. Both are off until you ask."
       }
     ],
-    "updatedAt": 1796057778500,
+    "updatedAt": 1796200932184,
     "setup": [
       {
         "id": "brain-setup",
@@ -74,7 +74,7 @@
         "why": "Catches fan-out joins, NULL traps and date bugs before wrong numbers ship, on demand and on every save."
       },
       {
-        "id": "databricks-setup-kit",
+        "id": "databricks-setup",
         "why": "Type /databricks-setup to install the Databricks AI Dev Kit, sign in with OAuth and run SQL from Kiro chat, with your OK on every command."
       },
       {
@@ -84,23 +84,18 @@
     ],
     "addons": [
       {
-        "id": "explain-mode",
-        "why": "Useful when you pick up an unfamiliar repo: it explains every change it makes."
-      },
-      {
-        "id": "brief-mode",
-        "why": "For when you know the repo and want speed: answer-first replies, no narration."
+        "id": "response-style",
+        "why": "`#explain-mode` for an unfamiliar repo, `#brief-mode` for answer-first replies once you know it."
       }
     ],
-    "updatedAt": 1796057778500,
+    "updatedAt": 1796200932184,
     "setup": [
       {
         "id": "sql-hooks",
-        "title": "Check the two new hooks",
-        "body": "**SQL quick check on save** and **Databricks setup nudge on SQL save** should be in the Kiro Hooks panel and turned on.",
+        "title": "Check the new hook",
+        "body": "**SQL quick check on save** should be in the Kiro Hooks panel and turned on. It also suggests `/databricks-setup` once per chat until Databricks is set up.",
         "entries": [
-          "sql-review-kit",
-          "databricks-setup-kit"
+          "sql-review-kit"
         ]
       },
       {
@@ -129,8 +124,8 @@
     "extends": "intermediate",
     "items": [
       {
-        "id": "steering-doctor",
-        "why": "Finds conflicting, stale or broken steering files and hooks once you have more than a few."
+        "id": "repo-hygiene",
+        "why": "Finds broken or conflicting steering files and hooks, and clears out dead files safely with a 14-day holding period that catches anything still in use."
       },
       {
         "id": "handoff",
@@ -139,18 +134,14 @@
       {
         "id": "metric-align",
         "why": "Finds every version of a metric across repos, Databricks, Confluence and Excel, and shows where they disagree."
-      },
-      {
-        "id": "future-purge",
-        "why": "Clears out dead files safely, with a 14-day holding period that catches anything still in use."
       }
     ],
     "addons": [
       {
-        "id": "brief-mode",
-        "why": "Short, answer-first replies for people who review a lot of changes. Safety confirmations stay complete."
+        "id": "response-style",
+        "why": "`#brief-mode` gives short, answer-first replies for people who review a lot of changes. Safety confirmations stay complete."
       }
     ],
-    "updatedAt": 1796057778500
+    "updatedAt": 1796200932184
   }
 ]

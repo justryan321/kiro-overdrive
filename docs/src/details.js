@@ -1,6 +1,6 @@
 /* The details panel: one tool (Overview / Install / Test / File) or one package (What's included / Install all). */
 import { $, el, icon, seg, inlineMd, codeBlock, copyText, termKeys, kbd, purposeOf, catOf, TINT, PKG_TINT, isHashName, fmtDate } from './ui.js';
-import { isKit, kitFiles, fileName, target, displayDir, buildCommand, buildUpdateCommand, buildPackageCommand, pkgItems, requiredSteps, isHomePath } from './commands.js';
+import { isKit, kitFiles, fileName, target, displayDir, buildCommand, buildUpdateCommand, buildPackageCommand, pkgItems, requiredSteps, isHomePath, retiredFiles } from './commands.js';
 
 const PKG_PREFIX = 'pkg-';
 const TIER_LABEL = { starter: 'In Starter', intermediate: 'In Intermediate', advanced: 'In Advanced', addon: 'Optional add-on' };
@@ -55,9 +55,11 @@ function shortInclusion(e) {
   return (e.inclusion || '').split('·')[0].trim();
 }
 function scopeLabel(e) {
-  if (isKit(e)) return 'Repo + your global folder';
+  if (isKit(e)) {
+    const home = kitFiles(e).filter(f => isHomePath(f.path)).length, n = kitFiles(e).length;
+    return home === n ? 'Personal (all your projects)' : home ? 'Repo + your global folder' : 'This repo';
+  }
   if (isHomePath(e.path) || e.scope === 'global') return 'Personal (all your projects)';
-  if (e.category === 'mcp') return 'MCP config';
   return 'This repo';
 }
 
@@ -108,8 +110,6 @@ function loadInfo(e) {
   const name = (e.inclusion || '').match(/#[\w-]+/)?.[0] || (e.path ? '#' + e.path.split(/[\\/]/).pop().replace(/\.md$/, '') : '');
   const code = t => el('code', { textContent: t });
   if (e.category === 'hook') return ['trigger', ['Runs by itself when its trigger fires', e.inclusion ? [' (', code(e.inclusion), ')'] : '', '. File hooks fire on the agent’s edits, not on edits you type yourself.'].flat()];
-  if (e.category === 'mcp') return ['tools', ['Once the server is added to ', code('.kiro/settings/mcp.json'), ', its tools are available to the agent.']];
-  if (e.category === 'agent') return ['select', ['Pick this agent in Kiro to use its prompt, tools and resources.']];
   if (inc.includes('always')) return ['always', ['Loaded into every Kiro chat automatically.']];
   if (inc.includes('manual')) return ['manual', ['Off until you ask for it. Type ', code(name || '#name'), ' in the chat box or pick it from the ', code('/'), ' menu, and it applies to that conversation.']];
   if (inc.includes('filematch')) return ['fileMatch', ['Loads automatically when you work on files matching its ', code('fileMatchPattern'), '.']];
@@ -178,13 +178,23 @@ function renderOverview(e) {
       userText ? el('div', { className: 'bubble me', textContent: userText }) : null,
       e.exampleReply ? el('div', { className: 'bubble kiro' }, [el('span', { className: 'kiro-tag', textContent: 'Kiro' }), el('pre', { textContent: e.exampleReply })]) : null
     ])));
-  } else if (e.category !== 'guide') {
+  } else {
     box.append(el('p', { className: 'muted-box', textContent: 'No example for this tool yet.' }));
   }
   return box;
 }
 
 /* ---------- install ---------- */
+/* Old files the command retires, listed before anyone runs it. */
+function retiredNote(entries, manual) {
+  const list = retiredFiles(entries);
+  if (!list.length) return null;
+  return el('div', { className: 'note amber' }, [
+    el('h4', { textContent: manual ? 'Also delete these old files if you have them' : 'This command also removes old files' }),
+    el('ul', {}, list.map(r => el('li', {}, [el('code', { textContent: r.path }), ': ', ...inlineMd(r.why)]))),
+    manual ? null : el('p', { className: 'muted sm', textContent: 'Only if you have them. Each is renamed to .bak, so Kiro stops loading it and you keep a copy. The terminal shows a Removed: line for each one.' })
+  ]);
+}
 function renderInstall(e) {
   const s = ctx.state, o = ctx.opts();
   const box = el('div', { className: 'tab-panel' });
@@ -197,7 +207,7 @@ function renderInstall(e) {
 
   const controls = el('div', { className: 'inst-controls' }, [
     seg([['mac', 'Mac'], ['win', 'Windows']], s.os, v => ctx.setPref('os', v), 'Operating system', 'pill'),
-    !fixedScope && e.category !== 'mcp' ? seg([['project', 'This repo'], ['global', 'All my projects']], s.scope, v => ctx.setPref('scope', v), 'Install for', 'pill') : null,
+    !fixedScope ? seg([['project', 'This repo'], ['global', 'All my projects']], s.scope, v => ctx.setPref('scope', v), 'Install for', 'pill') : null,
     canRun ? seg(kit ? [['terminal', 'Install'], ['update', 'Update'], ['manual', 'Manual']] : [['terminal', 'Terminal'], ['manual', 'Manual']], method, v => ctx.setPref('method', v), 'Install method', 'pill') : null
   ]);
   box.append(controls);
@@ -236,18 +246,13 @@ function renderInstall(e) {
         el('li', {}, [el('span', {}, ['Choose ', el('b', { textContent: 'Copy file' }), ' above.'])]),
         el('li', {}, [el('span', {}, ['Create the folder ', el('code', { textContent: displayDir(t, o) }), t.global ? '' : ' in your repo root', '.'])]),
         el('li', {}, [el('span', {}, ['Save it there as ', el('code', { textContent: t.file }), '.'])]));
-    } else if (e.category === 'mcp') {
-      const cfg = s.os === 'win' ? '.kiro\\settings\\mcp.json' : '.kiro/settings/mcp.json';
-      ol.append(
-        el('li', {}, [el('span', {}, ['Choose ', el('b', { textContent: 'Copy file' }), ' above.'])]),
-        el('li', {}, [el('span', {}, ['Open ', el('code', { textContent: cfg }), ' (Command Palette → ', el('b', { textContent: 'Kiro: Open MCP Config' }), ').'])]),
-        el('li', {}, [el('span', {}, ['Paste the server block inside ', el('code', { textContent: '"mcpServers"' }), ' and save. Keep API keys local; never commit them.'])]));
     } else {
       ol.append(el('li', {}, [el('span', {}, ['Choose ', el('b', { textContent: 'Copy file' }), ' above and save it where the summary says.'])]));
     }
     box.append(ol);
   }
 
+  const retired = retiredNote([e], method === 'manual'); if (retired) box.append(retired);
   if (e.installSteps) {
     const lines = e.installSteps.split('\n').map(x => x.trim()).filter(Boolean);
     const req = lines.filter(x => /^required:/i.test(x)).map(x => x.replace(/^required:\s*/i, ''));
@@ -268,7 +273,6 @@ function defaultTest(e) {
       'Give it a small real task in your repo and watch how it works.',
       `Pass: the agent names \`${fileName(e).replace(/\.md$/, '')}\` and behaves like the Overview example.`].join('\n');
     case 'hook': return ['Do the thing that triggers the hook (for example, have the agent save a matching file).', 'Watch the Kiro chat or the hook’s run log.', 'Pass: the hook runs once and does what its summary says.'].join('\n');
-    case 'mcp': return ['Open a new Kiro chat.', 'Ask: "What tools do you have from this MCP server?"', 'Ask it to run one read-only tool call.', 'Pass: it lists the server’s tools and the call returns real data.'].join('\n');
     default: return ['Open a new Kiro chat and give it a task this tool is meant for.', 'Pass: the result matches the Overview example.'].join('\n');
   }
 }
@@ -338,6 +342,7 @@ function packageSheet(p) {
     ]));
     box.append(el('p', { className: 'muted sm', textContent: 'Safe to re-run. Moving up a level later? Run the bigger package’s command: it only adds what’s new.' }));
     box.append(codeBlock(s.os === 'mac' ? 'Terminal (bash / zsh)' : 'PowerShell', buildPackageCommand(p, entries, o), 'Copy command', { toast: 'Command copied' }));
+    const retired = retiredNote(entries, false); if (retired) box.append(retired);
     const req = requiredSteps(entries);
     if (req.length) box.append(el('div', { className: 'note amber' }, [el('h4', { textContent: 'Required after installing' }), el('ul', {}, req.map(r => el('li', {}, [el('b', { textContent: r.entry.title + ': ' }), ...inlineMd(r.text)])))]));
     body.append(box);

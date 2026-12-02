@@ -9,9 +9,9 @@ Packages are cumulative: each one includes everything in the one before it.
 | Package | Adds | Total |
 |---|---|---|
 | `starter` | Guardian (`no-surprises.md` + `destructive-guard.json` + `guardian-scan.json` + `scripts/guardian.py`, plus a git pre-commit hook), `file-header-on-create.json`, `standup.md`, Meeting Notes (`meeting-notes.md` + `meeting-knowledge.md` + `meeting-knowledge-on-create.json`), Second Brain, Changelog and Docs (`changelog.md` + `docs-reminder-on-stop.json`) | 6 items, 20 files |
-| `intermediate` | SQL Review (`sql-review.md` + `sql-check-on-save.json`), Databricks Setup (`databricks-setup.md` + `databricks-setup-nudge.json`), Atlassian Setup (`atlassian-setup.md`) | 9 items |
-| `advanced` | `steering-doctor.md`, `handoff.md`, `metric-align.md`, `future-purge.md` | 13 items |
-| `all` (default) | Advanced + personal files: `explain-mode.md`, `brief-mode.md` | 15 items |
+| `intermediate` | SQL Review (`sql-review.md` + `sql-check-on-save.json`), Databricks Setup (`databricks-setup.md`), Atlassian Setup (`atlassian-setup.md`) | 9 items |
+| `advanced` | Repo Hygiene (`steering-doctor.md` + `future-purge.md`), `handoff.md`, `metric-align.md` | 12 items |
+| `all` (default) | Advanced + Response Style, your personal files: `explain-mode.md`, `brief-mode.md` | 13 items |
 
 The Kiro Overdrive directory app shows the same packages with a reason for each item, and an install command for each package.
 
@@ -45,8 +45,7 @@ The Kiro Overdrive directory app shows the same packages with a reason for each 
 |---|---|---|
 | `hooks/destructive-guard.json` | Pre Tool Use (shell, MCP SQL tools) | Stops before destructive commands or SQL writes and asks you. |
 | `hooks/guardian-scan.json` | Pre Tool Use, Post Tool Use (all tools), Stop, Post Task Execution, Session Start | Runs `scripts/guardian.py`. Before a tool call it hard-blocks (exit 2) secrets in any input, opening secret files, catastrophic or hook-skipping shell commands, and commits or pushes that carry secrets. After a tool call, at the end of a turn and after spec tasks it reports secrets in touched files, output and uncommitted changes. At session start it reminds you if the commit scan isn't installed. Needs Python 3.8+. |
-| `hooks/sql-check-on-save.json` | File save, `*.sql` | Quick high-severity SQL check; silent when clean. |
-| `hooks/databricks-setup-nudge.json` | File save, `*.sql` | If Databricks isn't set up for Kiro, suggests `/databricks-setup`; silent otherwise. |
+| `hooks/sql-check-on-save.json` | File save, `*.sql` | Quick high-severity SQL check. If `databricks-setup.md` is installed and Databricks isn't set up for Kiro yet, also suggests `/databricks-setup` once per chat. Silent when there's nothing to report. |
 | `hooks/file-header-on-create.json` | File create, `*.py`, `*.sql`, `*.ipynb` | Adds a standard header (purpose, owner, inputs, outputs, ticket). |
 | `hooks/meeting-knowledge-on-create.json` | File create, `meeting-notes/YYYY-MM-DD-*.md` | Merges the new meeting summary into `meeting-notes/knowledge.md` (newest meeting wins; superseded decisions and answered questions move to their own sections). |
 | `hooks/docs-reminder-on-stop.json` | Agent stop | Flags docs the changes made stale; suggests `#changelog` after a merge. |
@@ -75,6 +74,8 @@ Where files go:
 - Guardian's scanner → `<repo>/.kiro/scripts/guardian.py`. The installer also adds its git pre-commit hook in `<repo>/.git/hooks/pre-commit`. Git never commits hooks, so if you share `.kiro/` by committing it, each other clone needs the hook once: `python3 .kiro/scripts/guardian.py install-git-hook` (Windows: `python …`). An existing pre-commit hook is never overwritten; you get the line to add instead.
 - Global brain and personal files → `%USERPROFILE%\.kiro\steering\` (Windows) or `~/.kiro/steering/` (macOS/Linux). These stay personal.
 
+Old files: when a newer version replaces a file (for example, `databricks-setup-nudge.json` was merged into `sql-check-on-save.json`), the installer looks for the old file and, if it's there, renames it to `<name>.bak` so Kiro stops loading it. It prints a `remove` line with the reason, and `-DryRun` / `--dry-run` shows what it would remove. Delete the `.bak` once you don't need it.
+
 ## After installing
 1. Open the repo in Kiro and check that the Hooks panel lists the new hooks.
 2. Type `#brain-setup` in a new chat.
@@ -93,7 +94,7 @@ Where files go:
 - **Atlassian tools stopped working.** Setups on `https://mcp.atlassian.com/v1/sse` stopped working after 30 June 2026. Run `/atlassian-setup` to switch to v2.
 - **A hook doesn't appear or never fires.** Trigger names have changed across Kiro versions. These files use `PreToolUse`, `PostFileSave`, `PostFileCreate`, `Stop` and `PostTaskExecution`. If your version rejects one, ask Kiro to "create a hook from `.kiro/hooks/<file>.json`" and it will rewrite it in the format your version expects. `#steering-doctor` flags hook files that don't parse.
 - **The MCP SQL guard never fires.** Its matcher looks for MCP tool IDs containing sql, statement, query or execute. Ask Kiro for your Databricks MCP server's tool names and adjust the `matcher`.
-- **`/databricks-setup` keeps getting suggested.** The hook looks for a profile in `~/.databrickscfg` and a `databricks` server in `.kiro/settings/mcp.json` (project or `~/.kiro/`). Finish `/databricks-setup`, or set the hook's `"enabled": false`.
+- **`/databricks-setup` keeps getting suggested.** The SQL quick check looks for a profile in `~/.databrickscfg` and a `databricks` server in `.kiro/settings/mcp.json` (project or `~/.kiro/`). Finish `/databricks-setup`, or delete `.kiro/steering/databricks-setup.md` if you don't use Databricks.
 - **Too chatty.** Set `"enabled": false` on a hook rather than deleting it.
 - **Custom agents ignore all this.** Add `"resources": ["file://.kiro/steering/**/*.md"]` to the agent config.
 - **Something broke after `#future-purge`.** That file was used after all. Type `#future-purge restore <path>`, and `#future-purge keep <path>` if it should never be flagged again.

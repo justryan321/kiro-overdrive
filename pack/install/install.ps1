@@ -56,11 +56,17 @@ if ($Package -eq 'all') { $Personal = $true }
 $RepoFiles = @{
   1 = @('steering\no-surprises.md', 'hooks\destructive-guard.json', 'hooks\guardian-scan.json', 'scripts\guardian.py',
         'hooks\file-header-on-create.json', 'skills\standup.md', 'skills\meeting-notes.md', 'skills\meeting-knowledge.md', 'hooks\meeting-knowledge-on-create.json', 'skills\changelog.md', 'hooks\docs-reminder-on-stop.json')
-  2 = @('skills\sql-review.md', 'hooks\sql-check-on-save.json', 'skills\databricks-setup.md', 'hooks\databricks-setup-nudge.json',
+  2 = @('skills\sql-review.md', 'hooks\sql-check-on-save.json', 'skills\databricks-setup.md',
         'skills\atlassian-setup.md')
   3 = @('skills\steering-doctor.md', 'skills\handoff.md', 'skills\metric-align.md', 'skills\future-purge.md')
 }
 $PersonalFiles = @('steering\explain-mode.md', 'steering\brief-mode.md')
+# Old files that newer versions replaced. If one is there, it's renamed to .bak so Kiro stops loading it.
+# Keep in step with "retiredFiles" in app/public/data/entries.json (npm run sync:check compares them).
+$Retired = @(
+  @{ Path = '.kiro/hooks/databricks-setup-nudge.json'; Why = 'merged into the SQL quick check on save hook, which now suggests /databricks-setup itself' }
+)
+$script:removed = 0
 
 function Get-Files([string]$Dir, [string]$Filter) {
   $p = Join-Path $Src $Dir
@@ -135,7 +141,19 @@ if ($Personal) {
   Copy-Pack -Files ($PersonalFiles | ForEach-Object { Join-Path $Src $_ }) -Dest (Join-Path $GlobalKiro 'steering')
 }
 
-Write-Host "`nDone: $script:copied $(if ($DryRun) { 'would be copied' } else { 'copied' }), $script:skipped skipped."
+# --- Old files that newer versions replaced -------------------------------
+$shown = $false
+foreach ($r in $Retired) {
+  $f = if ($r.Path.StartsWith('~/')) { Join-Path $HOME $r.Path.Substring(2) } else { Join-Path (Resolve-Path $Repo) $r.Path }
+  if (-not (Test-Path $f -PathType Leaf)) { continue }
+  if (-not $shown) { Write-Host "`nOld files that newer versions replaced"; $shown = $true }
+  if ($DryRun) { Write-Host "  would remove $($r.Path) ($($r.Why))" }
+  else { Move-Item -Force $f "$f.bak"; Write-Host "  remove $($r.Path) ($($r.Why)). A copy is kept as $(Split-Path -Leaf $f).bak" }
+  $script:removed++
+}
+
+$rm = if ($script:removed) { ", $script:removed $(if ($DryRun) { 'would be removed' } else { 'removed' })" } else { '' }
+Write-Host "`nDone: $script:copied $(if ($DryRun) { 'would be copied' } else { 'copied' }), $script:skipped skipped$rm."
 Write-Host 'Next:'
 Write-Host '  1. Open the repo in Kiro and check the Hooks panel lists the new hooks, all turned on.'
 Write-Host '  2. In a new chat, type #brain-setup to fill in your brain.'

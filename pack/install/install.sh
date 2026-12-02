@@ -39,10 +39,16 @@ esac
 
 L1=(steering/no-surprises.md hooks/destructive-guard.json hooks/guardian-scan.json scripts/guardian.py
     hooks/file-header-on-create.json skills/standup.md skills/meeting-notes.md skills/meeting-knowledge.md hooks/meeting-knowledge-on-create.json skills/changelog.md hooks/docs-reminder-on-stop.json)
-L2=(skills/sql-review.md hooks/sql-check-on-save.json skills/databricks-setup.md hooks/databricks-setup-nudge.json
+L2=(skills/sql-review.md hooks/sql-check-on-save.json skills/databricks-setup.md
     skills/atlassian-setup.md)
 L3=(skills/steering-doctor.md skills/handoff.md skills/metric-align.md skills/future-purge.md)
 PERSONAL_FILES=(steering/explain-mode.md steering/brief-mode.md)
+# Old files that newer versions replaced: "path|why". If one is there, it's renamed to .bak so Kiro stops
+# loading it. Keep in step with "retiredFiles" in app/public/data/entries.json (npm run sync:check compares them).
+RETIRED=(
+  ".kiro/hooks/databricks-setup-nudge.json|merged into the SQL quick check on save hook, which now suggests /databricks-setup itself"
+)
+REMOVED=0
 
 is_protected() { case "$1" in project-brain.md|decisions-log.md|brain-index.md) return 0 ;; *) return 1 ;; esac; }
 
@@ -61,10 +67,23 @@ copy_pack() {  # copy_pack <dest> <file>...
   done
 }
 
+retire_old() {
+  local item path why f shown=0
+  for item in "${RETIRED[@]}"; do
+    path="${item%%|*}"; why="${item#*|}"
+    case "$path" in "~/"*) f="$HOME/${path#\~/}" ;; *) f="$REPO_ROOT/$path" ;; esac
+    [[ -f "$f" ]] || continue
+    (( shown )) || { echo; echo "Old files that newer versions replaced"; shown=1; }
+    if [[ $DRY -eq 1 ]]; then echo "  would remove $path ($why)"
+    else mv -f "$f" "$f.bak"; echo "  remove $path ($why). A copy is kept as $(basename "$f").bak"; fi
+    REMOVED=$((REMOVED+1))
+  done
+}
+
 files_in() { local d="$SRC/$1"; [[ -d "$d" ]] || return 0; find "$d" -maxdepth 1 -type f -name "$2" | sort; }
 
 [[ -d "$REPO" ]] || { echo "Repo path not found: $REPO"; exit 1; }
-REPO_KIRO="$(cd "$REPO" && pwd)/.kiro"
+REPO_ROOT="$(cd "$REPO" && pwd)"; REPO_KIRO="$REPO_ROOT/.kiro"
 [[ $DRY -eq 1 ]] && echo "DRY RUN: nothing will be written." && echo
 
 rel=("${L1[@]}"); (( LEVEL >= 2 )) && rel+=("${L2[@]}"); (( LEVEL >= 3 )) && rel+=("${L3[@]}")
@@ -111,7 +130,10 @@ if [[ $PERSONAL -eq 1 ]]; then
   copy_pack "$GLOBAL_KIRO/steering" "${pf[@]}"
 fi
 
-echo; if [[ $DRY -eq 1 ]]; then echo "Done: $COPIED would be copied, $SKIPPED skipped."; else echo "Done: $COPIED copied, $SKIPPED skipped."; fi
+retire_old
+
+RM=""; (( REMOVED )) && RM=", $REMOVED $([[ $DRY -eq 1 ]] && echo "would be removed" || echo removed)"
+echo; if [[ $DRY -eq 1 ]]; then echo "Done: $COPIED would be copied, $SKIPPED skipped$RM."; else echo "Done: $COPIED copied, $SKIPPED skipped$RM."; fi
 echo "Next:"
 echo "  1. Open the repo in Kiro and check the Hooks panel lists the new hooks, all turned on."
 echo "  2. In a new chat, type #brain-setup to fill in your brain."

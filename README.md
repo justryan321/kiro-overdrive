@@ -22,13 +22,11 @@ kiro-overdrive/
 │  │  └─ styles.css          the app's styles
 │  └─ public/
 │     ├─ index.html          the page shell
-│     ├─ install-demo.html   animated walkthrough: installing the Intermediate package on a Mac
-│     ├─ install-demo.mp4    the same walkthrough as a 49-second video, re-record it if the demo changes
 │     └─ data/
-│        ├─ entries.json     the 16 directory entries, with every file's text embedded
+│        ├─ entries.json     the 14 directory entries, with every file's text embedded
 │        └─ packages.json    Starter / Intermediate / Advanced
 ├─ pack/                     the Kiro files themselves
-│  ├─ steering/              rules: no-surprises, explain-mode
+│  ├─ steering/              rules: no-surprises, explain-mode, brief-mode
 │  ├─ skills/                #commands: standup, meeting-notes, meeting-knowledge, sql-review, ticket-to-spec, handoff, …
 │  ├─ hooks/                 automatic checks
 │  ├─ scripts/               guardian.py, the secret and command scanner Guardian's hooks run (Python 3.8+)
@@ -88,6 +86,7 @@ If `sync:check` fails, run `npm run sync`, then `npm run build` again.
 | How a page works | `app/src/start.js`, `explore.js`, `details.js` or `about.js` (page shell in `app/public/index.html`) | Refresh the page |
 | How install commands are built | `app/src/commands.js` | Check the output for every package on Mac and Windows |
 | What the installer copies for each package | `pack/install/install.ps1` and `install.sh` | Keep both in step with `packages.json` |
+| Retire a file a newer version replaced (for example a hook merged into another) | Delete it from `pack/`, add `{path, why}` to `retiredFiles` on the entry it belonged to (and the entry that took over its job), and add it to `RETIRED` in both installers | `npm run sync:check` fails until all three lists match. Install, Update and package commands then rename the old file to `.bak` if someone has it, and print a `Removed:` line with the reason |
 
 Run `npm run sync:check` to see whether the app's copies have fallen behind `pack/` without changing anything.
 
@@ -99,8 +98,8 @@ Run `npm run sync:check` to see whether the app's copies have fallen behind `pac
 |---|---|
 | `id` | Stable id; packages refer to entries by it |
 | `title`, `summary`, `tags` | What shows on the card |
-| `category` | Kiro type: `steering`, `skill`, `hook`, `memory` (shown as Kit), `mcp`, `spec`, `agent` |
-| `purpose` | Directory group: `safety`, `style`, `plan`, `quality`, `comms`, `onboard` |
+| `category` | Kiro type: `steering`, `skill`, `hook`, or `kit` for several files installed together |
+| `purpose` | Directory group: `safety`, `style`, `plan`, `quality`, `comms`, `connect`, `memory` |
 | `recommended` | Not shown any more; packages decide what's suggested first |
 | `path`, `content` | Single-file entries: where it installs and its text |
 | `files`, `scope: "kit"` | Kits: several `{path, content}` files installed together |

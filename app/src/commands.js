@@ -7,7 +7,6 @@ export function kitFiles(e) { return (Array.isArray(e.files) ? e.files : []).fil
 export const isHomePath = p => /^~|^%USERPROFILE%/.test(p || '');
 
 export function target(e, explicitPath, o) {
-  if (e.category === 'mcp' && !explicitPath) return null;
   let p = (explicitPath || e.path || '').split(/\s+or\s+|\s{2,}/)[0].trim();
   if (!p && e.category === 'steering') p = '.kiro/steering/' + (e.id || 'steering') + '.md';
   if (!p || !/\.[a-z0-9]+$/i.test(p)) return null;
@@ -103,19 +102,51 @@ function patchBlock(p, t, o) {
     `else { Write-Host "Couldn't find the '$after' heading in ${t.file}. Add this line yourself: $line" }`
   ].join('\n');
 }
+/* Retired files: ones a newer version replaced. If present, they're moved to <name>.bak (Kiro only loads
+   .md and .json, so they stop running, and nothing is lost) and the command prints why. */
+export function retiredFiles(entries) {
+  const seen = new Set();
+  return entries.flatMap(e => (Array.isArray(e.retiredFiles) ? e.retiredFiles : []).filter(r => r && r.path && r.why).map(r => ({ ...r, entry: e })))
+    .filter(r => !seen.has(r.path) && seen.add(r.path));
+}
+function retireBlock(r, o) {
+  const t = target(r.entry, r.path, o);
+  if (!t) return '';
+  const why = r.why.replace(/\*\*|`/g, '');
+  if (o.os === 'mac') {
+    const f = (t.global ? '"$HOME/' : '"') + [...t.dirParts, t.file].join('/') + '"';
+    return [
+      `f=${f}; why=${shq(why)}`,
+      `if [ -f "$f" ]; then mv -f "$f" "$f.bak" && echo "Removed: $f ($why). A copy is kept as $f.bak"; fi`
+    ].join('\n');
+  }
+  const rel = [...t.dirParts, t.file].join('\\');
+  const fp = t.global ? `Join-Path $HOME '${rel}'` : `'${rel}'`;
+  return [
+    `$f = ${fp}; $why = ${psq(why)}`,
+    `if (Test-Path $f) { Move-Item -Force $f "$f.bak"; Write-Host "Removed: $f ($why). A copy is kept as $f.bak" }`
+  ].join('\n');
+}
+function retireLines(entries, o) {
+  const list = retiredFiles(entries);
+  if (!list.length) return [];
+  return ['', cmt('Old files that newer versions replaced: removed if you have them, each kept as a .bak copy', o), ...list.map(r => retireBlock(r, o)).filter(Boolean)];
+}
 export function buildUpdateCommand(e, o) {
   const lines = [cmt(`${e.title}: update. Adds missing files only; your existing files are kept as they are.`, o)];
   kitFiles(e).forEach(f => lines.push('', cmt(f.path, o), updateBlock(f.content, target(e, f.path, o), o)));
   (Array.isArray(e.updatePatches) ? e.updatePatches : []).forEach(p => { if (p && p.path && p.after && p.line) lines.push('', cmt(`add a missing line to ${p.path}`, o), patchBlock(p, target(e, p.path, o), o)); });
+  lines.push(...retireLines([e], o));
   lines.push(...postInstall(e, o));
   return lines.join('\n');
 }
 export function buildCommand(e, t, o) {
-  if (!isKit(e)) return fileBlock(e.content, t, o);
+  if (!isKit(e)) return [fileBlock(e.content, t, o), ...retireLines([e], o)].join('\n');
   const files = kitFiles(e);
   const needsRepo = files.some(f => !isHomePath(f.path));
   const lines = [cmt(`${e.title}: installs ${files.length} files${needsRepo ? '. Run from your repo’s root folder.' : '.'}`, o)];
   files.forEach(f => lines.push('', cmt(f.path, o), fileBlock(f.content, target(e, f.path, o), o)));
+  lines.push(...retireLines([e], o));
   lines.push(...postInstall(e, o));
   return lines.join('\n');
 }
@@ -131,6 +162,7 @@ export function buildPackageCommand(p, entries, o) {
       if (t) lines.push('', cmt(e.title, o), updateBlock(e.content, t, o));
     }
   });
+  lines.push(...retireLines(entries, o));
   entries.forEach(e => lines.push(...postInstall(e, o)));
   return lines.join('\n');
 }

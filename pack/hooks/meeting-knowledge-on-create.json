@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Meeting knowledge: merge new meeting summary",
+      "description": "When a meeting summary is created in meeting-notes/, merge it into meeting-notes/knowledge.md, the single file that consolidates all meetings.",
+      "trigger": "PostFileCreate",
+      "matcher": "(^|[\\\\/])meeting-notes[\\\\/]\\d{4}-\\d{2}-\\d{2}-[^\\\\/]+\\.md$",
+      "enabled": true,
+      "action": {
+        "type": "agent",
+        "prompt": "A meeting summary was just created in meeting-notes/. Read .kiro/steering/meeting-knowledge.md and follow its 'Merge one meeting' section for that one file: skip it if it is already a row in the Meetings table of meeting-notes/knowledge.md, create knowledge.md if it doesn't exist, merge rather than append (newest meeting wins, superseded decisions and resolved questions move to their sections), and add the meeting's row. Never read meeting-notes/original-meeting-notes/. Edit only meeting-notes/knowledge.md. When done, reply with one line, for example 'knowledge.md: merged 2026-11-28-forecast-sync (+2 decisions, 1 superseded, 1 question resolved)'. If .kiro/steering/meeting-knowledge.md is missing, reply with one line saying so and change nothing."
+      }
+    }
+  ]
+}

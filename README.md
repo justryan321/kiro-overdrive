@@ -23,7 +23,7 @@ kiro-overdrive/
 │        └─ packages.json    Starter / Intermediate / Advanced
 ├─ pack/                     the Kiro files themselves
 │  ├─ steering/              rules: no-surprises, explain-mode
-│  ├─ skills/                #commands: standup, meeting-notes, sql-review, ticket-to-spec, handoff, …
+│  ├─ skills/                #commands: standup, meeting-notes, meeting-knowledge, sql-review, ticket-to-spec, handoff, …
 │  ├─ hooks/                 automatic checks
 │  ├─ scripts/               guardian.py, the secret and command scanner Guardian's hooks run (Python 3.8+)
 │  ├─ second-brain/          memory system (global brain + repo brain)

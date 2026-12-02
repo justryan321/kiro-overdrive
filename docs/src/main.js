@@ -18,7 +18,7 @@ const state = {
   os: store.get('ko-os', guessOS), scope: store.get('ko-scope', 'project'), method: store.get('ko-method', 'terminal'),
   view: null, detail: null, detailTab: 'overview', pkTab: 'items', detailFromApp: false,
   q: '', filter: 'all',
-  start: store.getJSON('ko-start', { pkg: 'starter', step: 0, installed: false, checks: {}, done: false }),
+  start: store.getJSON('ko-start', { pkg: 'starter', step: 0, installed: false, done: false }),
 };
 const mounted = {};
 

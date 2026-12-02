@@ -15,6 +15,8 @@ secret: findings show only the first few characters.
   guardian.py commit            git pre-commit: scan staged changes (exit 1 blocks the commit)
   guardian.py session           SessionStart: one-line nudge if the git hook is missing
   guardian.py install-git-hook  add the pre-commit hook to this clone (never overwrites)
+  guardian.py selftest          check the scanner works here: blocks a fake secret and
+                                `sudo`, lets a harmless command through (exit 1 if not)
   guardian.py scan PATH...      scan files or folders by hand
 
 Silence a false positive by putting `guardian:allow` on the same line.
@@ -27,6 +29,7 @@ import sys
 
 ALLOW_MARK = "guardian:allow"
 HOOK_MARK = "kiro-overdrive guardian"
+SESSION_MARK = "kiro-overdrive-session"
 MAX_FILE_BYTES = 2_000_000
 EXIT_BLOCK = 2
 
@@ -436,10 +439,23 @@ def mode_install_git_hook():
     return 0
 
 
+def mark_session(root):
+    """Leave a marker inside .git/ (never committed) so the setup check can tell Kiro ran this hook."""
+    rel = (git(["rev-parse", "--git-path", SESSION_MARK], root) or "").strip()
+    if not rel:
+        return
+    try:
+        with open(rel if os.path.isabs(rel) else os.path.join(root, rel), "w", encoding="utf-8") as fh:
+            fh.write("Kiro ran Guardian's SessionStart hook in this clone. Used by overdrive-check. Safe to delete.\n")
+    except OSError:
+        pass
+
+
 def mode_session():
     root, path = hook_path()
     if not path:
         return 0
+    mark_session(root)
     try:
         with open(path, encoding="utf-8", errors="replace") as fh:
             installed = HOOK_MARK in fh.read()
@@ -473,10 +489,29 @@ def mode_scan(paths):
     return 0
 
 
+def mode_selftest():
+    """Run this script the way Kiro does, with harmless test input, and check each verdict."""
+    fake = "sk-" + "Qx7v" * 10  # built at runtime so no secret-shaped text sits in this file
+    cases = [
+        ("a fake secret in a file write is blocked", {"toolName": "fsWrite", "path": "config.py", "text": "api = '" + fake + "'"}, EXIT_BLOCK),
+        ("`sudo` is blocked", {"toolName": "executeBash", "command": "sudo ls"}, EXIT_BLOCK),
+        ("a harmless command runs", {"toolName": "executeBash", "command": "git status"}, 0),
+    ]
+    failed = 0
+    for label, payload, want in cases:
+        run = subprocess.run([sys.executable, os.path.abspath(__file__), "pre"], input=json.dumps(payload).encode(),
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
+        ok = run.returncode == want
+        failed += not ok
+        print(("ok    " if ok else "FAIL  ") + label + ("" if ok else " (exit " + str(run.returncode) + ", expected " + str(want) + ")"))
+    print("Guardian selftest: " + ("passed." if not failed else str(failed) + " failed."))
+    return 1 if failed else 0
+
+
 def main(argv):
     mode = argv[1] if len(argv) > 1 else ""
     modes = {"pre": mode_pre, "post": mode_post, "changes": mode_changes, "commit": mode_commit,
-             "session": mode_session, "install-git-hook": mode_install_git_hook}
+             "session": mode_session, "install-git-hook": mode_install_git_hook, "selftest": mode_selftest}
     if mode == "scan":
         return mode_scan(argv[2:])
     if mode not in modes:

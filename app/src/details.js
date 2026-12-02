@@ -1,6 +1,7 @@
 /* The details panel: one tool (Overview / Install / Test / File) or one package (What's included / Install all). */
 import { $, el, icon, seg, inlineMd, codeBlock, copyText, termKeys, kbd, purposeOf, catOf, TINT, PKG_TINT, isHashName, fmtDate } from './ui.js';
 import { isKit, kitFiles, fileName, target, displayDir, buildCommand, buildUpdateCommand, buildPackageCommand, pkgItems, requiredSteps, isHomePath, retiredFiles } from './commands.js';
+import { describeChecks, buildCheckBlock } from './checks.js';
 
 const PKG_PREFIX = 'pkg-';
 const TIER_LABEL = { starter: 'In Starter', intermediate: 'In Intermediate', advanced: 'In Advanced', addon: 'Optional add-on' };
@@ -220,18 +221,19 @@ function renderInstall(e) {
     box.append(steps([
       ['Open the repo in Kiro, then open a terminal: ', ...termKeys(), '.'],
       ['Paste the command and press ', kbd('Enter'), '.'],
-      [el('code', { textContent: 'Added:' }), ' marks new files, ', el('code', { textContent: 'Kept:' }), ' files you already had, ', el('code', { textContent: 'Updated:' }), ' a file that gained one missing line.']
+      [el('code', { textContent: 'Added:' }), ' marks new files, ', el('code', { textContent: 'Kept:' }), ' files you already had, ', el('code', { textContent: 'Updated:' }), ' a file that gained one missing line. The setup check runs last.']
     ]));
-    box.append(codeBlock(shell, buildUpdateCommand(e, o), 'Copy command', { toast: 'Command copied' }));
+    box.append(codeBlock(shell, buildUpdateCommand(e, o, s.entries), 'Copy command', { toast: 'Command copied' }));
   } else if (method === 'terminal') {
     const needsRepo = kit ? kitFiles(e).some(f => !isHomePath(f.path)) : !t.global;
     box.append(el('h3', { className: 'sec-title', textContent: 'Run in the Kiro terminal' }));
     box.append(steps([
       [needsRepo ? 'Open your repo in Kiro, then open a terminal: ' : 'Open any project in Kiro, then open a terminal: ', ...termKeys(), '.'],
       ['Paste the command and press ', kbd('Enter'), '.'],
-      ['You should see ', el('code', { textContent: 'Installed:' }), ' and the path. A file that was already there is kept as ', el('code', { textContent: '.bak' }), '.']
+      ['You should see ', el('code', { textContent: 'Installed:' }), ' and the path. A file that was already there is kept as ', el('code', { textContent: '.bak' }), '.'],
+      ['The setup check runs last. Every line should say ', el('code', { textContent: 'PASS' }), ', or ', el('code', { textContent: 'PENDING' }), ' for a step to do in Kiro.']
     ]));
-    box.append(codeBlock(shell, buildCommand(e, t, o), 'Copy command', { toast: 'Command copied' }));
+    box.append(codeBlock(shell, buildCommand(e, t, o, s.entries), 'Copy command', { toast: 'Command copied' }));
   } else {
     box.append(el('h3', { className: 'sec-title', textContent: 'Do it by hand' }));
     const ol = el('ol', { className: 'num-steps' });
@@ -252,6 +254,7 @@ function renderInstall(e) {
     box.append(ol);
   }
 
+  box.append(checksNote(e, o, method === 'manual', shell));
   const retired = retiredNote([e], method === 'manual'); if (retired) box.append(retired);
   if (e.installSteps) {
     const lines = e.installSteps.split('\n').map(x => x.trim()).filter(Boolean);
@@ -261,6 +264,22 @@ function renderInstall(e) {
     if (opt.length) box.append(el('div', { className: 'note' }, [el('h4', { textContent: 'Good to know' }), el('ul', {}, opt.map(x => el('li', {}, inlineMd(x))))]));
   }
   return box;
+}
+
+/* What the setup check confirms for this tool, and a command that runs only the check. */
+function checksNote(e, o, manual, shell) {
+  const list = describeChecks(e, ctx.state.entries);
+  const tag = k => k === 'pending' ? 'Kiro step' : k === 'info' ? 'Optional' : 'Check';
+  const wasOpen = $('panel')?.querySelector('details.check-cmd')?.open;
+  return el('div', { className: 'note' }, [
+    el('h4', { textContent: 'Checked after installing' }),
+    el('ul', { className: 'check-list' }, list.map(c => el('li', { className: 'cv k-' + c.kind }, [el('span', { className: 'cv-tag', textContent: tag(c.kind) }), el('span', {}, inlineMd(c.text))]))),
+    el('details', { className: 'check-cmd', open: !!wasOpen }, [
+      el('summary', { className: 'link-btn sm', textContent: manual ? 'Check it after saving the files' : 'Run only the check again' }),
+      el('p', { className: 'muted sm', textContent: 'From your repo’s root folder. It changes nothing; PENDING lines are steps to do in Kiro.' }),
+      codeBlock(shell, buildCheckBlock([e], o, ctx.state.entries), 'Copy check', { toast: 'Check copied' })
+    ])
+  ]);
 }
 
 /* ---------- test ---------- */
@@ -338,10 +357,10 @@ function packageSheet(p) {
       el('li', {}, [el('span', {}, ['Open your repo in Kiro, then open a terminal: ', ...termKeys(), '.'])]),
       el('li', {}, [el('span', {}, ['Paste the command and press ', kbd('Enter'), '.'])]),
       el('li', {}, [el('span', {}, [el('code', { textContent: 'Added:' }), ' marks each new file. ', el('code', { textContent: 'Kept:' }), ' marks files you already had, which aren’t touched.'])]),
-      el('li', {}, [el('span', {}, ['Do the follow-ups below, then type ', el('code', { textContent: '#steering-doctor' }), ' if you have it, to check everything loaded.'])]),
+      el('li', {}, [el('span', {}, ['The setup check runs last: every line should say ', el('code', { textContent: 'PASS' }), '. ', el('code', { textContent: 'PENDING' }), ' lines are the follow-ups below, to do in Kiro.'])]),
     ]));
     box.append(el('p', { className: 'muted sm', textContent: 'Safe to re-run. Moving up a level later? Run the bigger package’s command: it only adds what’s new.' }));
-    box.append(codeBlock(s.os === 'mac' ? 'Terminal (bash / zsh)' : 'PowerShell', buildPackageCommand(p, entries, o), 'Copy command', { toast: 'Command copied' }));
+    box.append(codeBlock(s.os === 'mac' ? 'Terminal (bash / zsh)' : 'PowerShell', buildPackageCommand(p, entries, o, { entries: s.entries, packages: s.packages }), 'Copy command', { toast: 'Command copied' }));
     const retired = retiredNote(entries, false); if (retired) box.append(retired);
     const req = requiredSteps(entries);
     if (req.length) box.append(el('div', { className: 'note amber' }, [el('h4', { textContent: 'Required after installing' }), el('ul', {}, req.map(r => el('li', {}, [el('b', { textContent: r.entry.title + ': ' }), ...inlineMd(r.text)])))]));

@@ -68,6 +68,7 @@ Your global brain (`brain-index.md` plus five `#brain-*` routines) and a brain p
 | `-Force` / `--force` | Overwrite pack files that already exist. Brain notes are still kept. |
 | `-DryRun` / `--dry-run` | List what would be added, skipped or kept, and write nothing. |
 | `-NoGitHook` / `--no-git-hook` | Don't add Guardian's git pre-commit secret scan to `<repo>/.git/hooks/`. |
+| `-NoCheck` / `--no-check` | Don't run the setup check at the end. The check script is still copied so you can run it later. |
 
 Where files go:
 - Repo files → `<repo>/.kiro/steering/` and `<repo>/.kiro/hooks/`. Committing them is optional; it lets anyone else who works in the repo skip the install.
@@ -77,11 +78,24 @@ Where files go:
 Old files: when a newer version replaces a file (for example, `databricks-setup-nudge.json` was merged into `sql-check-on-save.json`), the installer looks for the old file and, if it's there, renames it to `<name>.bak` so Kiro stops loading it. It prints a `remove` line with the reason, and `-DryRun` / `--dry-run` shows what it would remove. Delete the `.bak` once you don't need it.
 
 ## After installing
-1. Open the repo in Kiro and check that the Hooks panel lists the new hooks.
-2. Type `#brain-setup` in a new chat.
-3. Type `#steering-doctor` once to confirm everything parsed and nothing conflicts.
-4. Optional: if others work in this repo too, commit `<repo>/.kiro/` so they get the pack on their next pull.
-5. Optional: type `#metric-align` once to create `.kiro/metric-sources.md` (the repos, catalogs, Confluence spaces and Excel folders it searches), and commit it.
+The installer ends with a **setup check** of everything it installed, so you don't have to check by hand. Each line is one of:
+
+| Result | Meaning |
+|---|---|
+| `PASS` | Confirmed working. |
+| `PENDING` | A step only you can do in Kiro; the line says which. It doesn't fail the install. |
+| `FAIL` | Missing or broken. The line ends with the fix after `->`, and the installer exits with 1. |
+| `INFO` | Something optional, such as the GitHub CLI. Never counted. |
+
+What it checks, per tool: each file is in place and steering files have front matter Kiro can read; each hook file is valid JSON with known triggers and its hooks are on; old replaced files are gone; and the tool's own needs. For Guardian, that's git and Python 3.8+, the pre-commit hook, the Python command in its hooks, and a selftest that blocks a fake secret and `sudo`. For Second Brain, it checks the placeholders are filled in. For the setup skills, it looks for the `atlassian` / `databricks` MCP entries (an old Atlassian v1 address fails), a Databricks profile, and so on. The full list for each tool is on its Install tab in the app.
+
+Setup is complete when it says **Setup complete: all N checks passed.** To get there:
+1. Open the repo in Kiro and start a new chat. Guardian's hooks leave a marker in `.git/` when they run, which the check looks for.
+2. Type `#brain-setup` in that chat.
+3. Intermediate and up: type `/atlassian-setup`, and `/databricks-setup` if you use Databricks.
+4. Re-run the check from the repo root: `bash .kiro/scripts/overdrive-check.sh` (Windows: `powershell -ExecutionPolicy Bypass -File .kiro\scripts\overdrive-check.ps1`). It changes nothing. It remembers which tools you installed in `.kiro/scripts/overdrive-tools`, so a tool whose files go missing still fails. Delete a line there if you remove a tool on purpose.
+5. Advanced: type `#steering-doctor` once to confirm nothing conflicts, and `#metric-align` once to create `.kiro/metric-sources.md`.
+6. Optional: if others work in this repo too, commit `<repo>/.kiro/` so they get the pack on their next pull.
 
 ## Routines
 - **Weekly (Friday):** `#future-purge`. Kiro has no scheduler, so the 14-day expiry is enforced the next time someone runs it; a weekly run keeps parked files from lingering much past 14 days.

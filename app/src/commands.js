@@ -1,5 +1,7 @@
 /* Install command builder. Pure functions: no DOM, no global state.
-   `o` is { os: 'mac' | 'win', scope: 'project' | 'global' }. */
+   `o` is { os: 'mac' | 'win', scope: 'project' | 'global' }.
+   Every command ends with a setup check (checks.js) that confirms the install worked. */
+import { buildCheckBlock, buildPackageCheckBlock } from './checks.js';
 
 export function fileName(e) { return (e.path || '').split(/\s+or\s+|\s{2,}/)[0].split(/[\\/]/).pop() || 'the-file.md'; }
 export function isKit(e) { return Array.isArray(e && e.files) && e.files.length > 0; }
@@ -132,25 +134,29 @@ function retireLines(entries, o) {
   if (!list.length) return [];
   return ['', cmt('Old files that newer versions replaced: removed if you have them, each kept as a .bak copy', o), ...list.map(r => retireBlock(r, o)).filter(Boolean)];
 }
-export function buildUpdateCommand(e, o) {
+export function buildUpdateCommand(e, o, all = [e]) {
   const lines = [cmt(`${e.title}: update. Adds missing files only; your existing files are kept as they are.`, o)];
   kitFiles(e).forEach(f => lines.push('', cmt(f.path, o), updateBlock(f.content, target(e, f.path, o), o)));
   (Array.isArray(e.updatePatches) ? e.updatePatches : []).forEach(p => { if (p && p.path && p.after && p.line) lines.push('', cmt(`add a missing line to ${p.path}`, o), patchBlock(p, target(e, p.path, o), o)); });
   lines.push(...retireLines([e], o));
   lines.push(...postInstall(e, o));
+  lines.push('', buildCheckBlock([e], o, all));
   return lines.join('\n');
 }
-export function buildCommand(e, t, o) {
-  if (!isKit(e)) return [fileBlock(e.content, t, o), ...retireLines([e], o)].join('\n');
+/* `all` is every entry: the check needs them to tell whether a tool this one depends on is installed. */
+export function buildCommand(e, t, o, all = [e]) {
+  if (!isKit(e)) return [fileBlock(e.content, t, o), ...retireLines([e], o), '', buildCheckBlock([e], o, all)].join('\n');
   const files = kitFiles(e);
   const needsRepo = files.some(f => !isHomePath(f.path));
   const lines = [cmt(`${e.title}: installs ${files.length} files${needsRepo ? '. Run from your repo’s root folder.' : '.'}`, o)];
   files.forEach(f => lines.push('', cmt(f.path, o), fileBlock(f.content, target(e, f.path, o), o)));
   lines.push(...retireLines([e], o));
   lines.push(...postInstall(e, o));
+  lines.push('', buildCheckBlock([e], o, all));
   return lines.join('\n');
 }
-export function buildPackageCommand(p, entries, o) {
+/* `data` is { entries, packages }: everything, so the check script written into the repo is the full one. */
+export function buildPackageCommand(p, entries, o, data = { entries, packages: [p] }) {
   const lines = [cmt(`${p.name} package: adds every file you don't have yet. Files you already have are kept. Run from your repo's root folder.`, o)];
   entries.forEach(e => {
     if (isKit(e)) {
@@ -164,6 +170,7 @@ export function buildPackageCommand(p, entries, o) {
   });
   lines.push(...retireLines(entries, o));
   entries.forEach(e => lines.push(...postInstall(e, o)));
+  lines.push('', buildPackageCheckBlock(p, data.entries, data.packages, o));
   return lines.join('\n');
 }
 

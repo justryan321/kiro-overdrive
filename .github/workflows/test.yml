@@ -1,0 +1,47 @@
+# Runs the setup-check tests on the platforms people install on:
+# macOS (stock bash 3.2 runs the generated check script), Linux, and Windows PowerShell 5.1.
+name: test
+on:
+  push:
+  pull_request:
+
+jobs:
+  unix:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Syntax and sync checks
+        working-directory: app
+        run: npm run check && npm run sync:check
+      - name: Tests (bash, plus PowerShell where pwsh is installed)
+        working-directory: app
+        run: |
+          bash --version | head -n 1
+          npm test
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install every package with install.ps1 under Windows PowerShell 5.1, then re-run the check
+        shell: powershell
+        run: |
+          $PSVersionTable.PSVersion.ToString()
+          foreach ($pkg in 'starter', 'intermediate', 'advanced', 'all') {
+            $repo = Join-Path $env:RUNNER_TEMP "repo-$pkg"
+            git init -q $repo
+            powershell -NoProfile -ExecutionPolicy Bypass -File pack\install\install.ps1 -Repo $repo -Package $pkg
+            if ($LASTEXITCODE -ne 0) { throw "install.ps1 -Package $pkg: setup check failed (exit $LASTEXITCODE)" }
+            Push-Location $repo
+            powershell -NoProfile -ExecutionPolicy Bypass -File .kiro\scripts\overdrive-check.ps1
+            $rc = $LASTEXITCODE
+            Pop-Location
+            if ($rc -ne 0) { throw "overdrive-check.ps1 in repo-$pkg failed (exit $rc)" }
+          }

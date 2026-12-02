@@ -8,6 +8,7 @@
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildChecks } from './build_checks.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PACK = path.join(ROOT, 'pack');
@@ -72,9 +73,20 @@ for (const [file, list] of Object.entries(lists)) {
 }
 for (const r of retired) if (files.has(r.split('/').pop())) problems.push(`${r} is retired but pack/ still has a file with that name`);
 
+// Setup checks: validate each entry's "checks" and regenerate pack/scripts/overdrive-check.{sh,ps1}.
+// Runs after entries.json is written, so the scripts carry the synced file text (brain placeholders).
+function syncChecks() {
+  const r = buildChecks({ check: checkOnly, entries });
+  r.problems.forEach(p => problems.push('checks: ' + p));
+  return r.changed;
+}
+
 for (const line of changed) console.log((checkOnly ? 'out of date: ' : 'updated: ') + line);
 for (const line of problems) console.log('retired files: ' + line);
 for (const line of missing) console.log('no matching file in pack/: ' + line);
 if (!changed.length) console.log('entries.json already matches pack/.');
 else if (!checkOnly) writeFileSync(DATA, JSON.stringify(entries, null, 2) + '\n', 'utf8');
-process.exit((checkOnly && changed.length) || problems.length ? 1 : 0);
+const scripts = syncChecks();
+for (const line of scripts) console.log((checkOnly ? 'out of date: ' : 'updated: ') + line);
+for (const line of problems.filter(p => p.startsWith('checks: '))) console.log(line);
+process.exit((checkOnly && (changed.length || scripts.length)) || problems.length ? 1 : 0);

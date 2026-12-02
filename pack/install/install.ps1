@@ -18,6 +18,7 @@
   Also adds Guardian's git pre-commit secret scan to the repo, unless -NoGitHook.
   Existing files are skipped unless -Force. Files that hold your notes
   (project-brain.md, decisions-log.md, brain-index.md) are never overwritten.
+  Ends with a setup check of everything it installed, unless -NoCheck.
 #>
 [CmdletBinding()]
 param(
@@ -28,7 +29,8 @@ param(
   [switch]$Personal,
   [switch]$Force,
   [switch]$DryRun,
-  [switch]$NoGitHook
+  [switch]$NoGitHook,
+  [switch]$NoCheck
 )
 
 $ErrorActionPreference = 'Stop'
@@ -154,9 +156,27 @@ foreach ($r in $Retired) {
 
 $rm = if ($script:removed) { ", $script:removed $(if ($DryRun) { 'would be removed' } else { 'removed' })" } else { '' }
 Write-Host "`nDone: $script:copied $(if ($DryRun) { 'would be copied' } else { 'copied' }), $script:skipped skipped$rm."
-Write-Host 'Next:'
-Write-Host '  1. Open the repo in Kiro and check the Hooks panel lists the new hooks, all turned on.'
-Write-Host '  2. In a new chat, type #brain-setup to fill in your brain.'
-if ($Level -ge 3) { Write-Host '  3. Type #steering-doctor to check everything loaded cleanly.' }
+
+# --- Setup check: confirm everything this package installed works ----------
+# Copied fresh each run (it's generated, not yours to edit). Runs in a child PowerShell so its exit code comes back.
+$checkRc = 0
+$checkScript = Join-Path $repoKiro 'scripts\overdrive-check.ps1'
+if ($DryRun) { Write-Host "`nSetup check: would copy scripts\overdrive-check.ps1 to $repoKiro\scripts and run it." }
+else {
+  New-Item -ItemType Directory -Force -Path (Split-Path -Parent $checkScript) | Out-Null
+  Copy-Item -Force (Join-Path $Src 'scripts\overdrive-check.ps1') $checkScript
+}
+if (-not $DryRun -and -not $NoCheck) {
+  $checkArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $checkScript, '-Repo', (Resolve-Path $Repo).Path, '-Package', $Package)
+  if ($Personal -and $Package -ne 'all') { $checkArgs += @('-Expect', 'response-style') }
+  $shell = if ($PSVersionTable.PSEdition -eq 'Core') { 'pwsh' } else { 'powershell' }
+  & $shell @checkArgs
+  $checkRc = $LASTEXITCODE
+}
+Write-Host "`nNext:"
+Write-Host '  - Do any PENDING steps above in Kiro (for example #brain-setup in a new chat), then re-check from the repo root:'
+Write-Host '    powershell -ExecutionPolicy Bypass -File .kiro\scripts\overdrive-check.ps1'
+if ($Level -ge 3) { Write-Host '  - Type #steering-doctor to check nothing conflicts.' }
 Write-Host '  Optional: commit .kiro/ if others work in this repo too. Your global files stay personal.'
 Write-Host '  Anyone who clones it runs "python .kiro\scripts\guardian.py install-git-hook" once (Kiro reminds them).'
+exit $checkRc

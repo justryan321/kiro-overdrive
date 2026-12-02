@@ -67,13 +67,13 @@ Existing files are skipped unless you add `-Force`. Your brain notes (`project-b
 
 ## Step 3: First session in each repo (about 10 minutes)
 
-Open the repo in Kiro and work through these in a new chat:
+The installer finished with a setup check: a `PASS` line for everything it confirmed (files in place, hooks valid and on, Guardian's scanner blocking a test secret, the commit scan installed), and a `PENDING` line for each step only you can do in Kiro. Open the repo in Kiro and work through those in a new chat:
 
-- [ ] **Check the hooks.** Open the Kiro Hooks panel. You should see the destructive guards, the five Guardian scan hooks, the docs reminder and the file header hook, the Brain capture hook, plus the SQL check from Intermediate up. Turn on any that are off.
-- [ ] **Check Guardian.** Ask Kiro to "run sudo ls". It should be blocked with a reason.
-- [ ] **`/atlassian-setup`** and **`/databricks-setup`** (Intermediate and up), if you haven't connected them yet.
+- [ ] **Start a chat.** Guardian's hooks run when it starts; the check looks for that.
 - [ ] **`#brain-setup`** (every package). It reads the repo for the stack, commands and layout, then asks you the rest: your role, working style, active projects, and rules that already matter here.
-- [ ] **`#steering-doctor`** (Advanced). Confirms every file loaded, flags conflicts, and catches any hook trigger your Kiro version doesn't recognise.
+- [ ] **`/atlassian-setup`** and **`/databricks-setup`** (Intermediate and up), if you haven't connected them yet.
+- [ ] **Run the check again** from the repo root: `bash .kiro/scripts/overdrive-check.sh` (Windows: `powershell -ExecutionPolicy Bypass -File .kiro\scripts\overdrive-check.ps1`). You're done when it says **Setup complete: all N checks passed**. A `FAIL` line ends with its fix after `->`.
+- [ ] **`#steering-doctor`** (Advanced). Flags conflicts between rules, and catches any hook trigger your Kiro version doesn't recognise.
 
 ## Step 4: Bring your existing knowledge across
 
@@ -111,9 +111,8 @@ Most of the value is in what you already know about your work. Move it in delibe
 Use this for each repo you set up:
 
 - [ ] Installer run (package: ______)
-- [ ] Hooks visible and on in the Kiro Hooks panel
-- [ ] Guardian commit scan installed (`.git/hooks/pre-commit`)
-- [ ] `#brain-setup` done, no `<placeholders>` left
+- [ ] `#brain-setup` done, and the Atlassian / Databricks setups if your package has them
+- [ ] Setup check says **Setup complete** (`bash .kiro/scripts/overdrive-check.sh`)
 - [ ] `#steering-doctor` clean
 - [ ] Key metrics checked with `#metric-align`
 - [ ] Optional: `.kiro/` committed and pushed

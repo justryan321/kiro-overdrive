@@ -1,13 +1,15 @@
-/* App shell: loads the data, routes between Get started / Explore / About, and opens the details panel.
-   Routes (the URL hash): #start, #explore, #about, #<entry id>, #pkg-<package id>. */
+/* App shell: loads the data, routes between Get started / Explore, and opens the details panel and the welcome card.
+   Routes (the URL hash): #start, #explore, #about (the welcome card over the current page), #<entry id>, #pkg-<package id>.
+   The welcome card also opens on every visit, unless the link opens a tool or package. */
 import { $, store, icon } from './ui.js';
 import { pkgItems } from './commands.js';
 import { mountStart, updateStart } from './start.js';
 import { mountExplore, updateExplore } from './explore.js';
-import { mountAbout } from './about.js';
+import { openWelcome, closeWelcome, isWelcomeOpen } from './about.js';
 import { renderDetail } from './details.js';
 
-const VIEWS = ['start', 'explore', 'about'];
+const VIEWS = ['start', 'explore'];
+const ABOUT = 'about';
 const PKG_PREFIX = 'pkg-';
 /* Entries that were merged or renamed: old links open the entry that replaced them. */
 const MOVED = { 'explain-mode': 'response-style', 'brief-mode': 'response-style', 'steering-doctor': 'repo-hygiene', 'future-purge': 'repo-hygiene', 'databricks-setup-kit': 'databricks-setup' };
@@ -40,6 +42,10 @@ const ctx = {
     updateStart(); if (state.detail) renderDetail($('panel'), ctx);
   },
   saveStart() { store.setJSON('ko-start', state.start); },
+  closeWelcome() {
+    if (location.hash.slice(1) === ABOUT) history.replaceState(null, '', location.pathname + location.search + '#' + (state.view || 'start'));
+    closeWelcome();
+  },
   navigate(view) { if (location.hash.slice(1) === view) route(); else location.hash = view; },
   openDetail(id, tab) {
     state.detailFromApp = true; state.detailTab = tab || 'overview'; state.pkTab = 'items';
@@ -68,9 +74,10 @@ function showView(view) {
   state.view = view;
   VIEWS.forEach(v => { $('view-' + v).hidden = v !== view; });
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === view ? 'page' : 'false'));
+  document.querySelectorAll('[data-tab="about"]').forEach(b => b.removeAttribute('aria-current'));
   if (!mounted[view]) {
     mounted[view] = true;
-    ({ start: mountStart, explore: mountExplore, about: mountAbout })[view]($('view-' + view), ctx);
+    ({ start: mountStart, explore: mountExplore })[view]($('view-' + view), ctx);
   }
   if (changed) { try { window.scrollTo({ top: 0 }); } catch { /* old browsers */ } }
 }
@@ -81,6 +88,7 @@ function route() {
   if (MOVED[h]) { history.replaceState(null, '', location.pathname + location.search + '#' + MOVED[h]); route(); return; }
   let view = state.view;
   let detail = null;
+  const about = h === ABOUT;
   if (VIEWS.includes(h)) view = h;
   else if (isDetailId(h)) { detail = h; if (!view) view = 'explore'; }
   if (!view) view = state.start.done ? 'explore' : 'start';
@@ -88,6 +96,8 @@ function route() {
   state.detail = detail;
   showView(view);
   renderDetail($('panel'), ctx);
+  if (about) openWelcome(ctx);
+  else if (isWelcomeOpen()) closeWelcome();
 }
 
 async function loadData() {
@@ -103,6 +113,8 @@ async function loadData() {
   state.loaded = true;
   $('loading').hidden = true;
   route();
+  // The welcome card opens on every visit, unless the link is to a tool or package.
+  if (!state.failed && !state.detail) openWelcome(ctx);
 }
 
 /* ---------- theme: follows the system setting until the visitor picks one with the header button ---------- */

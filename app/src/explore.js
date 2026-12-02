@@ -56,7 +56,7 @@ function renderPackages() {
     const items = pkgItems(p, pkgs).filter(x => ctx.entry(x.id));
     const parent = p.extends ? ctx.pkg(p.extends) : null;
     const own = items.filter(x => x.own).length;
-    return el('button', { type: 'button', className: 'pk-card tile', style: 'background:' + (PKG_TINT[p.id] || '#F4F4F5'), onClick: () => ctx.openDetail('pkg-' + p.id, 'items') }, [
+    return el('button', { type: 'button', className: 'pk-card tile', style: '--h:' + (PKG_TINT[p.id] || TINT.other), onClick: () => ctx.openDetail('pkg-' + p.id, 'items') }, [
       el('span', { className: 'pk-top' }, [
         el('span', { className: 'pk-icon' }, [icon('box', 20)]),
         el('span', { className: 'pk-level', attrs: { 'aria-label': `Level ${p.level || 1} of 3` } }, [1, 2, 3].map(i => el('i', { className: i <= (p.level || 1) ? 'on' : '' })))
@@ -72,7 +72,7 @@ function renderChips() {
   const base = matching();
   const opts = [{ id: 'all', label: 'Everything', n: base.length }, ...[...PURPOSES, OTHER_PURPOSE].map(p => ({ ...p, n: base.filter(e => purposeOf(e).id === p.id).length })).filter(p => p.n > 0 || ctx.state.filter === p.id)];
   parts.chips.replaceChildren(...opts.map(o => el('button', {
-    type: 'button', className: 'chip', style: o.id !== 'all' && ctx.state.filter !== o.id ? 'background:' + (TINT[o.id] || TINT.other) : '',
+    type: 'button', className: 'chip', style: o.id !== 'all' && ctx.state.filter !== o.id ? '--h:' + (TINT[o.id] || TINT.other) : '',
     attrs: { 'aria-pressed': String(ctx.state.filter === o.id) },
     onClick: () => { ctx.state.filter = o.id; updateExplore(); }
   }, [o.label, el('span', { className: 'chip-n', textContent: String(o.n) })])));
@@ -83,7 +83,7 @@ function tile(e, i) {
   const tier = ctx.tierOf(e.id);
   const cmd = commandOf(e);
   return el('button', {
-    type: 'button', className: 'tool tile' + (firstPaint ? ' up' : ''), style: `background:${TINT[p.id] || TINT.other};${firstPaint ? `animation-delay:${Math.min(i, 12) * 40}ms` : ''}`,
+    type: 'button', className: 'tool tile' + (firstPaint ? ' up' : ''), style: `--h:${TINT[p.id] || TINT.other};${firstPaint ? `animation-delay:${Math.min(i, 12) * 40}ms` : ''}`,
     onClick: () => ctx.openDetail(e.id)
   }, [
     el('span', { className: 'tool-top' }, [
@@ -121,7 +121,7 @@ function renderResults() {
   const groups = [...PURPOSES, OTHER_PURPOSE].map(p => ({ p, list: items.filter(e => purposeOf(e).id === p.id).sort((a, b) => order(a) - order(b)) })).filter(g => g.list.length);
   box.replaceChildren(...groups.map(g => el('section', { className: 'group', attrs: { 'aria-label': g.p.label } }, [
     el('div', { className: 'group-head' }, [
-      el('span', { className: 'group-dot', style: 'background:' + (TINT[g.p.id] || TINT.other) }, [icon(g.p.id, 16)]),
+      el('span', { className: 'group-dot', style: '--h:' + (TINT[g.p.id] || TINT.other) }, [icon(g.p.id, 16)]),
       el('h2', { textContent: g.p.label }),
       el('span', { className: 'group-n', textContent: String(g.list.length) })
     ]),

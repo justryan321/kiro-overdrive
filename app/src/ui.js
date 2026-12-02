@@ -32,6 +32,8 @@ const PATHS = {
   quality: 'M9 12l2 2 4-4M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
   comms: 'M4 5h16v11H8l-4 4z',
   onboard: 'M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.5 2.5M16.5 16.5L19 19M5 19l2.5-2.5M16.5 7.5L19 5',
+  sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  moon: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',
   other: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z'
 };
 export function icon(name, size = 20, opts = {}) {
@@ -67,9 +69,9 @@ export const PURPOSES = [
 ];
 export const OTHER_PURPOSE = { id: 'other', label: 'Other', desc: 'Entries that don’t have a purpose yet.' };
 export const purposeOf = e => PURPOSES.find(p => p.id === e.purpose) || OTHER_PURPOSE;
-/* Background tints (text on them stays ink, so contrast holds). */
-export const TINT = { safety: '#EDE9FE', style: '#FCE7F3', plan: '#E0F2FE', quality: '#D1FAE5', comms: '#FFEDD5', onboard: '#FEF9C3', other: '#F4F4F5' };
-export const PKG_TINT = { starter: '#D1FAE5', intermediate: '#E0F2FE', advanced: '#FFEDD5' };
+/* Purpose and package colours. Set as --h on tiles; styles.css turns them into a pastel (light) or a glow and border (dark). */
+export const TINT = { safety: '#A78BFA', style: '#F472B6', plan: '#38BDF8', quality: '#34D399', comms: '#FB923C', onboard: '#FACC15', other: '#9AA0C3' };
+export const PKG_TINT = { starter: '#34D399', intermediate: '#38BDF8', advanced: '#FB923C' };
 export const isHashName = t => /^#/.test((t || '').trim());
 /* The command people type for an entry, e.g. "#standup" or "/atlassian-setup". */
 export function commandOf(e) {

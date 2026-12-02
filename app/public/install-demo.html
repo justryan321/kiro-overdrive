@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Intermediate Install Demo</title>
+<script>
+/* Use the theme picked in the directory app, if any; otherwise light-dark() follows the system setting. */
+try { var t = localStorage.getItem('ko-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) { /* storage blocked */ }
+</script>
 <style>
 /* VOICE everyday how-to, calm and exact
    IDEA a screen recording of someone installing the pack on their Mac
@@ -12,7 +16,7 @@
    COLOUR page: near-white / ink with the directory's teal #0F766E; stage: dusk wallpaper, Kiro's dark theme with its purple accent
    TYPE system UI (SF on a Mac) + system mono for the terminal
    LAYOUT title, then the stage full width, then controls and the caption; phone: same order, stage scales down */
-:root{color-scheme:dark;--bg:#0A0B1A;--ink:#EEF0FF;--muted:#9AA0C3;--line:#272A45;--panel:#141526;--accent:#67E8F9;--accent-soft:#16283A}
+:root{color-scheme:light dark;--bg:light-dark(#fbfbfa,#0A0B1A);--ink:light-dark(#14181a,#EEF0FF);--muted:light-dark(#5b6467,#9AA0C3);--line:light-dark(#e2e5e4,#272A45);--panel:light-dark(#ffffff,#141526);--accent:light-dark(#0F766E,#67E8F9);--accent-soft:light-dark(#e6f4f2,#16283A)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}

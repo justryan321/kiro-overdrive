@@ -1,6 +1,6 @@
 /* App shell: loads the data, routes between Get started / Explore / About, and opens the details panel.
    Routes (the URL hash): #start, #explore, #about, #<entry id>, #pkg-<package id>. */
-import { $, store } from './ui.js';
+import { $, store, icon } from './ui.js';
 import { pkgItems } from './commands.js';
 import { mountStart, updateStart } from './start.js';
 import { mountExplore, updateExplore } from './explore.js';
@@ -101,6 +101,24 @@ async function loadData() {
   $('loading').hidden = true;
   route();
 }
+
+/* ---------- theme: follows the system setting until the visitor picks one with the header button ---------- */
+const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+const savedTheme = () => { const t = store.get('ko-theme', null); return t === 'light' || t === 'dark' ? t : null; };
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  const meta = $('theme-color'); if (meta) meta.setAttribute('content', theme === 'dark' ? '#0A0B1A' : '#FBFAF7');
+  const btn = $('theme-btn'); if (!btn) return;
+  const next = theme === 'dark' ? 'light' : 'dark';
+  btn.setAttribute('aria-label', `Switch to ${next} theme`); btn.title = `Switch to ${next} theme`;
+  btn.replaceChildren(icon(next === 'light' ? 'sun' : 'moon', 18));
+}
+applyTheme(savedTheme() || (darkQuery && darkQuery.matches ? 'dark' : 'light'));
+if (darkQuery && darkQuery.addEventListener) darkQuery.addEventListener('change', e => { if (!savedTheme()) applyTheme(e.matches ? 'dark' : 'light'); });
+$('theme-btn')?.addEventListener('click', () => {
+  const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  store.set('ko-theme', theme); applyTheme(theme);
+});
 
 document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', ev => { ev.preventDefault(); ctx.navigate(b.dataset.tab); }));
 window.addEventListener('hashchange', route);

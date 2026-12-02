@@ -3,7 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0A0B1A">
+<meta name="theme-color" id="theme-color" content="#FBFAF7">
+<script>
+/* Pick the theme before first paint so there's no flash: the visitor's saved choice, else the system setting. main.js keeps it in sync. */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('ko-theme'); } catch (e) { /* storage blocked */ }
+  if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
 <title>Kiro Overdrive</title>
 <meta name="description" content="Steering files, commands and hooks for Kiro: safety checks, project memory and chat commands, added to your repo with one terminal command.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,10 +35,13 @@
         <a href="#explore" data-tab="explore">Explore</a>
         <a href="#about" data-tab="about">About</a>
       </nav>
-      <a class="demo-btn" href="install-demo.html">
-        <span class="demo-play" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"></path></svg></span>
-        Watch the 49s demo
-      </a>
+      <div class="top-actions">
+        <a class="demo-btn" href="install-demo.html">
+          <span class="demo-play" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"></path></svg></span>
+          Watch the 49s demo
+        </a>
+        <button type="button" class="theme-btn" id="theme-btn" aria-label="Switch theme"></button>
+      </div>
     </div>
   </header>
 

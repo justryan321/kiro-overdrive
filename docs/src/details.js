@@ -1,6 +1,6 @@
 /* The details panel: one tool (Overview / Install / Test / File) or one package (What's included / Install all). */
 import { $, el, icon, seg, inlineMd, codeBlock, copyText, termKeys, kbd, purposeOf, catOf, TINT, PKG_TINT, isHashName, fmtDate } from './ui.js';
-import { isKit, kitFiles, fileName, target, displayDir, buildCommand, buildUpdateCommand, buildPackageCommand, pkgItems, requiredSteps, isHomePath } from './commands.js';
+import { isKit, kitFiles, fileName, target, displayDir, buildCommand, buildUpdateCommand, buildPackageCommand, pkgItems, requiredSteps, isHomePath, retiredFiles } from './commands.js';
 
 const PKG_PREFIX = 'pkg-';
 const TIER_LABEL = { starter: 'In Starter', intermediate: 'In Intermediate', advanced: 'In Advanced', addon: 'Optional add-on' };
@@ -185,6 +185,16 @@ function renderOverview(e) {
 }
 
 /* ---------- install ---------- */
+/* Old files the command retires, listed before anyone runs it. */
+function retiredNote(entries, manual) {
+  const list = retiredFiles(entries);
+  if (!list.length) return null;
+  return el('div', { className: 'note amber' }, [
+    el('h4', { textContent: manual ? 'Also delete these old files if you have them' : 'This command also removes old files' }),
+    el('ul', {}, list.map(r => el('li', {}, [el('code', { textContent: r.path }), ': ', ...inlineMd(r.why)]))),
+    manual ? null : el('p', { className: 'muted sm', textContent: 'Only if you have them. Each is renamed to .bak, so Kiro stops loading it and you keep a copy. The terminal shows a Removed: line for each one.' })
+  ]);
+}
 function renderInstall(e) {
   const s = ctx.state, o = ctx.opts();
   const box = el('div', { className: 'tab-panel' });
@@ -242,6 +252,7 @@ function renderInstall(e) {
     box.append(ol);
   }
 
+  const retired = retiredNote([e], method === 'manual'); if (retired) box.append(retired);
   if (e.installSteps) {
     const lines = e.installSteps.split('\n').map(x => x.trim()).filter(Boolean);
     const req = lines.filter(x => /^required:/i.test(x)).map(x => x.replace(/^required:\s*/i, ''));
@@ -331,6 +342,7 @@ function packageSheet(p) {
     ]));
     box.append(el('p', { className: 'muted sm', textContent: 'Safe to re-run. Moving up a level later? Run the bigger package’s command: it only adds what’s new.' }));
     box.append(codeBlock(s.os === 'mac' ? 'Terminal (bash / zsh)' : 'PowerShell', buildPackageCommand(p, entries, o), 'Copy command', { toast: 'Command copied' }));
+    const retired = retiredNote(entries, false); if (retired) box.append(retired);
     const req = requiredSteps(entries);
     if (req.length) box.append(el('div', { className: 'note amber' }, [el('h4', { textContent: 'Required after installing' }), el('ul', {}, req.map(r => el('li', {}, [el('b', { textContent: r.entry.title + ': ' }), ...inlineMd(r.text)])))]));
     body.append(box);

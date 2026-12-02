@@ -74,6 +74,8 @@ Where files go:
 - Guardian's scanner → `<repo>/.kiro/scripts/guardian.py`. The installer also adds its git pre-commit hook in `<repo>/.git/hooks/pre-commit`. Git never commits hooks, so if you share `.kiro/` by committing it, each other clone needs the hook once: `python3 .kiro/scripts/guardian.py install-git-hook` (Windows: `python …`). An existing pre-commit hook is never overwritten; you get the line to add instead.
 - Global brain and personal files → `%USERPROFILE%\.kiro\steering\` (Windows) or `~/.kiro/steering/` (macOS/Linux). These stay personal.
 
+Old files: when a newer version replaces a file (for example, `databricks-setup-nudge.json` was merged into `sql-check-on-save.json`), the installer looks for the old file and, if it's there, renames it to `<name>.bak` so Kiro stops loading it. It prints a `remove` line with the reason, and `-DryRun` / `--dry-run` shows what it would remove. Delete the `.bak` once you don't need it.
+
 ## After installing
 1. Open the repo in Kiro and check that the Hooks panel lists the new hooks.
 2. Type `#brain-setup` in a new chat.

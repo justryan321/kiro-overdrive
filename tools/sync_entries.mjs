@@ -58,8 +58,23 @@ for (const e of entries) {
   }
 }
 
+// Retired files: every entry's "retiredFiles" must match the RETIRED lists in both installers,
+// and none may still be shipped from pack/.
+const problems = [];
+const retired = new Set(entries.flatMap(e => (e.retiredFiles || []).map(r => r.path)));
+const lists = {
+  'install.sh': [...readFileSync(path.join(PACK, 'install', 'install.sh'), 'utf8').matchAll(/^\s*"((?:~\/|\.kiro\/)[^"|]+)\|/gm)].map(m => m[1]),
+  'install.ps1': [...readFileSync(path.join(PACK, 'install', 'install.ps1'), 'utf8').matchAll(/Path = '([^']+)'/g)].map(m => m[1]),
+};
+for (const [file, list] of Object.entries(lists)) {
+  for (const r of retired) if (!list.includes(r)) problems.push(`${r} is retired in entries.json but missing from RETIRED in ${file}`);
+  for (const r of list) if (!retired.has(r)) problems.push(`${r} is in RETIRED in ${file} but no entry lists it in retiredFiles`);
+}
+for (const r of retired) if (files.has(r.split('/').pop())) problems.push(`${r} is retired but pack/ still has a file with that name`);
+
 for (const line of changed) console.log((checkOnly ? 'out of date: ' : 'updated: ') + line);
+for (const line of problems) console.log('retired files: ' + line);
 for (const line of missing) console.log('no matching file in pack/: ' + line);
 if (!changed.length) console.log('entries.json already matches pack/.');
 else if (!checkOnly) writeFileSync(DATA, JSON.stringify(entries, null, 2) + '\n', 'utf8');
-process.exit(checkOnly && changed.length ? 1 : 0);
+process.exit((checkOnly && changed.length) || problems.length ? 1 : 0);

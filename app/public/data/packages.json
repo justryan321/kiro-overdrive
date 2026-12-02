@@ -3,7 +3,7 @@
     "id": "starter",
     "name": "Starter",
     "level": 1,
-    "tagline": "Essential packages",
+    "tagline": "The essentials for every project. Install this first.",
     "audience": "Everyone. Install this first, in every repo you work in.",
     "extends": null,
     "items": [
@@ -38,7 +38,27 @@
         "why": "Turn it on when you're new to a codebase or to SQL and Python: it explains every change it makes."
       }
     ],
-    "updatedAt": 1796057778500
+    "updatedAt": 1796057778500,
+    "setup": [
+      {
+        "id": "brain-setup",
+        "title": "Run `#brain-setup` in a new Kiro chat",
+        "body": "It fills in your project memory by reading your repo, and asks you only for the rest. Until then, every chat loads template text like `<your role>`.",
+        "entries": [
+          "second-brain-kit"
+        ]
+      },
+      {
+        "id": "hooks",
+        "title": "Check the Kiro Hooks panel",
+        "body": "Guardian’s seven hooks, **Docs and contract reminder**, the file header hook and **Brain capture** should all be listed and turned on.",
+        "entries": [
+          "safety-rails",
+          "changelog-docs-kit",
+          "file-header-on-create"
+        ]
+      }
+    ]
   },
   {
     "id": "intermediate",
@@ -71,14 +91,40 @@
         "why": "For when you know the repo and want speed: answer-first replies, no narration."
       }
     ],
-    "updatedAt": 1796057778500
+    "updatedAt": 1796057778500,
+    "setup": [
+      {
+        "id": "sql-hooks",
+        "title": "Check the two new hooks",
+        "body": "**SQL quick check on save** and **Databricks setup nudge on SQL save** should be in the Kiro Hooks panel and turned on.",
+        "entries": [
+          "sql-review-kit",
+          "databricks-setup-kit"
+        ]
+      },
+      {
+        "id": "atlassian",
+        "title": "Run `/atlassian-setup` in a Kiro chat",
+        "body": "Connects Jira and Confluence with OAuth in your browser, so `#standup`, `#ticket-to-spec` and `#handoff` can read your tickets.",
+        "entries": [
+          "atlassian-setup"
+        ]
+      },
+      {
+        "id": "databricks",
+        "title": "Run `/databricks-setup` if you use Databricks",
+        "body": "Installs the Databricks AI Dev Kit and signs you in. Every command is shown and waits for your OK.",
+        "optional": true,
+        "entries": []
+      }
+    ]
   },
   {
     "id": "advanced",
     "name": "Advanced",
     "level": 3,
     "tagline": "The full toolkit for leads and power users.",
-    "audience": "For people who own repos, review others' work, or keep shared metrics consistent across the team.",
+    "audience": "For people who own repos, review a lot of changes, or need a metric to mean the same thing everywhere.",
     "extends": "intermediate",
     "items": [
       {

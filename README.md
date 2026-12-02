@@ -1,6 +1,6 @@
 # Kiro Overdrive
 
-A Kiro starter kit that gets any project development-ready in minutes: a pack of steering files, skills and hooks, plus a web app that walks you through installing them and lets you explore the rest.
+A Kiro starter kit that adds safety checks, project memory and chat commands to a repo: a pack of steering files, skills and hooks, plus a web app that walks you through installing them and lets you explore the rest.
 
 Nothing in this folder installs itself or changes your Kiro setup. It's plain source files you edit.
 

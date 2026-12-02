@@ -17,7 +17,7 @@ export function mountExplore(root, c) {
   parts.results = el('div', { className: 'results', attrs: { 'aria-live': 'polite' } });
   root.append(
     el('header', { className: 'ex-head' }, [
-      el('h1', { className: 'ex-title up', textContent: 'Pick what helps next.' }),
+      el('h1', { className: 'ex-title up', textContent: 'All tools' }),
       el('p', { className: 'ex-sub up d1' }, [`${n} tools. Each one installs on its own, or grab a whole package. Tiles marked `, el('span', { className: 'badge dark', textContent: 'In Starter' }), ' come with the Starter package.'])
     ]),
     el('section', { className: 'ex-packages up d2', attrs: { 'aria-labelledby': 'pk-h' } }, [

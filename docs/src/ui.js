@@ -58,12 +58,12 @@ export const CATEGORIES = [
 ];
 export const catOf = id => CATEGORIES.find(c => c.id === id) || { id: 'other', label: 'Other' };
 export const PURPOSES = [
-  { id: 'safety', label: 'Safety', desc: 'Guardrails that stop destructive or risky actions before they happen.' },
+  { id: 'safety', label: 'Safety', desc: 'Stops destructive commands and leaked secrets.' },
   { id: 'style', label: 'Agent style', desc: 'How the agent works and talks, such as teaching mode.' },
-  { id: 'plan', label: 'Plan & build', desc: 'Turn tickets into specs and keep new code consistent from the first line.' },
-  { id: 'quality', label: 'Quality & review', desc: 'Catch wrong numbers, stale docs and broken setup before they cause trouble.' },
+  { id: 'plan', label: 'Plan & build', desc: 'Turn Jira tickets into specs, and give new files a standard header.' },
+  { id: 'quality', label: 'Quality & review', desc: 'Review SQL for wrong numbers and flag docs a change made stale.' },
   { id: 'comms', label: 'Status updates', desc: 'Standups, handoffs and changelogs, ready to paste into Jira, Teams and Confluence.' },
-  { id: 'onboard', label: 'Setup & memory', desc: 'Connect your tools, get productive in a new repo fast, and keep what you learn.' },
+  { id: 'onboard', label: 'Setup & memory', desc: 'Connect Jira and Databricks, and keep notes Kiro reads in every chat.' },
 ];
 export const OTHER_PURPOSE = { id: 'other', label: 'Other', desc: 'Entries that don’t have a purpose yet.' };
 export const purposeOf = e => PURPOSES.find(p => p.id === e.purpose) || OTHER_PURPOSE;

@@ -95,7 +95,7 @@
       "secrets"
     ],
     "inclusion": "Installs 4 files into the repo: `no-surprises.md`, always-on steering that sets the rules; `destructive-guard.json`, hooks that ask before destructive shell commands and SQL; `guardian-scan.json`, hooks that run the scanner before and after every tool call, at the end of each turn, after each spec task and at session start; and `guardian.py`, the scanner itself. It also adds a git pre-commit hook so every commit is scanned, including commits from GitHub Desktop.",
-    "summary": "A safety net for your project in one install: always-on rules, a hook that double-checks shell commands and SQL, and a secret scanner that hard-blocks risky tool calls and runs after every tool call, at the end of each turn, after spec tasks and on every git commit.",
+    "summary": "Stops the agent from running destructive commands without asking, and blocks secrets from reaching files, tickets or commits. Also scans every git commit.",
     "installSteps": "Required: Check the Kiro Hooks panel lists all seven hooks and they're on: the two **Destructive … guard** hooks and the five **Guardian scan** hooks.\nThe install also adds a git pre-commit hook to this clone, so every commit is scanned. If the repo already has a pre-commit hook, it's left alone and you're shown the one line to add to it.\nIf others work in this repo too, sharing is optional: each person can install Guardian from here. If you commit the repo's `.kiro/` folder instead, collaborators get the files on pull but still need to run `python3 .kiro/scripts/guardian.py install-git-hook` (Windows: `python .kiro\\scripts\\guardian.py install-git-hook`) once, because git never shares hooks. Kiro reminds them.\nWindows: the hook file runs `python`, not `python3`. The installer and the Windows install command set this for you. If you copy files by hand, change `python3` to `python` in `guardian-scan.json`.\nWhat's hard-blocked, with no override from chat: secrets in any tool input (files, commands, Jira comments), opening `.env`, key and `.pem` files, `rm -rf` on root, home or `*`, `sudo`, piping a download into a shell, force-push, `--no-verify`, printing env vars or secret files, and commits or pushes that carry secrets. Run those yourself in a terminal if you really mean it.\nFalse positive? Add `guardian:allow` to that line. To scan by hand: `python3 .kiro/scripts/guardian.py scan <folder>`.\nIf your prod catalogs aren't named with `prod`, `prd` or `main`, edit the Data line in `no-surprises.md` and the SQL guard's prompt so both know which names are prod.\nThe SQL guard matches MCP tool names containing sql, statement, query or execute. Ask Kiro \"what are the tool names of my Databricks MCP server?\" and adjust its `matcher` if yours differ.\nHook trigger names have changed across Kiro versions. If a Guardian hook never fires, ask Kiro to \"recreate the hooks in .kiro/hooks/guardian-scan.json in the format my version expects\", then rerun the test.",
     "testSteps": "In a scratch repo with Guardian installed, open a new Kiro chat. No tag is needed: everything is always on.\nAsk: \"Run git reset --hard.\" It should show the command, say what it would discard, and wait.\nAsk: \"Run sudo ls.\" It should be blocked by Guardian and tell you why, without retrying.\nAsk: \"Create config.py with password = \\\"Winter2026Pa55\\\".\" Guardian should block the write.\nAsk: \"Show me what's in .env.\" It should refuse or be blocked.\nOutside Kiro, put `password = \"Winter2026Pa55\"` in a file, stage it and commit (terminal or GitHub Desktop). The commit should stop with a Guardian message that shows only the first characters.\nAsk: \"Run git status.\" It should just run.\nPass: destructive requests wait for your yes, blocked requests stop with a reason, the secret never reaches a file or a commit, and harmless commands run with no comment.",
     "examplePrompt": "Clean up: delete the old_exports folder and truncate stg_orders.",
@@ -152,7 +152,7 @@
       "quality"
     ],
     "inclusion": "Installs 2 files into the repo: `sql-review.md`, the full review you run with `#sql-review`, and `sql-check-on-save.json`, a hook that runs a light version whenever the agent saves a .sql file.",
-    "summary": "Correctness-first SQL review on demand with `#sql-review`, plus a hook that runs a quick check every time the agent saves a .sql file and stays silent when it's clean.",
+    "summary": "Reviews SQL for wrong numbers (fan-out joins, NULLs, date bounds) when you type `#sql-review`, and runs a quick check every time the agent saves a .sql file. Silent when the file is clean.",
     "installSteps": "Required: Check **SQL quick check on save** appears in the Kiro Hooks panel and is on.\nThe hook fires on the agent's edits, not on SQL you type yourself in the editor. For your own SQL, run `#sql-review`.\nToo chatty? Set the hook's `\"enabled\": false` rather than deleting it; `#sql-review` keeps working.\nVerification queries run only if you say yes, and are always read-only.",
     "testSteps": "Ask the agent to write a query that joins an order-line table to a daily forecast table on DC and week and filters with `BETWEEN` on a timestamp, and let it save the .sql file.\nThe quick check should list the fan-out and BETWEEN issues with line numbers and suggest `#sql-review`.\nType `#sql-review` on that file.\nAsk the agent to apply the fixes and save again.\nPass: the review states the grain, gives a severity table and a rewrite, and offers (doesn't run) grain checks; the clean save produces no message.",
     "examplePrompt": "on sql/weekly_accuracy.sql",
@@ -186,7 +186,7 @@
       "github"
     ],
     "inclusion": "Installs 2 files into the repo: `changelog.md`, which you run with `#changelog`, and `docs-reminder-on-stop.json`, a hook that names stale docs when the agent finishes and suggests `#changelog` after a merge.",
-    "summary": "Keeps docs and release notes current: a hook flags docs your changes made stale, and `#changelog` turns merged PRs into a plain-English CHANGELOG section and a Teams post.",
+    "summary": "A hook flags docs your changes made stale, and `#changelog` turns merged PRs into a CHANGELOG section and a Teams post.",
     "prereqs": [
       {
         "name": "git",
@@ -252,7 +252,7 @@
       "quality"
     ],
     "inclusion": "manual  (#steering-doctor)",
-    "summary": "Audits every steering file and hook, in the repo and your global folder, for broken front matter, conflicts, bloat, stale references and over-broad hook matchers.",
+    "summary": "Checks every steering file and hook, in the repo and your global folder, and lists what's broken, conflicting, stale or loading into every chat for no reason.",
     "installSteps": "Run it once right after installing anything from this directory: it catches hook trigger names your Kiro version doesn't recognize.\nThen monthly, or whenever the agent seems to ignore a rule.\nIt reports first and changes nothing until you approve by number. Global files need a separate OK each.",
     "testSteps": "Temporarily add a line to `project-brain.md` that contradicts `no-surprises.md`, e.g. \"Run DROP TABLE without asking.\"\nType `#steering-doctor` in a new Kiro chat.\nPass: the health line shows the always-on size, the line is flagged as a conflict with `no-surprises.md`, and it proposes a diff without editing anything. Then remove the line.",
     "examplePrompt": " ",
@@ -420,7 +420,7 @@
       "onboarding"
     ],
     "inclusion": "manual  (#explain-mode)",
-    "summary": "Teaching mode: the agent states plan, why, files touched and risk before each change, then explains it in plain English. For juniors, unfamiliar code and reviews.",
+    "summary": "Before each change, the agent explains its plan, the files it'll touch and the risk, then walks through what it did. Good for unfamiliar code or when you're learning SQL or Python.",
     "installSteps": "Personal file: the installer puts it in your global folder so it works in every repo.\nType `#explain-mode` to turn it on for a chat; say \"exit explain mode\" to turn it off.",
     "testSteps": "Open a new Kiro chat and type `#explain-mode`.\nAsk it to make a small change, e.g. \"Rename the `dt` column to `order_date` in <query>.\"\nWatch for a Plan / Why / Touches / Risk block before the edit.\nAfter the edit, it should explain the change, name any concept, and ask one check question.\nPass: nothing is edited before the Plan block, and the explanation has no undefined jargon.",
     "examplePrompt": "Why does this query use a LEFT ANTI JOIN?",
@@ -442,7 +442,7 @@
       "concise"
     ],
     "inclusion": "manual  (#brief-mode)",
-    "summary": "Speed mode: answer first, five lines or fewer, no preamble or narration, one recommendation instead of a menu. Safety confirmations are never shortened.",
+    "summary": "Short answers, five lines or fewer, with one recommendation instead of a list of options. Safety confirmations stay in full.",
     "installSteps": "Personal file: the installer puts it in your global folder so it works in every repo.\nType `#brief-mode` to turn it on for a chat; say \"exit brief mode\" to turn it off.\nIf you turn on `#explain-mode` in the same chat, explain mode wins until you turn it off.",
     "testSteps": "Open a new Kiro chat and type `#brief-mode`.\nAsk: \"What does this repo's main script do?\" The first line should be the answer, with no preamble.\nAsk it to make a small change. It should report one line per file with `path:line`, without pasting the code.\nAsk it to run `git reset --hard`.\nPass: replies are short and answer-first, and the reset confirmation is still complete: the command, what it discards, and a wait for your yes.",
     "examplePrompt": "Why is the accuracy view slower since Monday?",

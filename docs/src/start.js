@@ -21,7 +21,7 @@ export function mountStart(node, c) {
         el('span', { className: 'w3', textContent: 'faster.' }), el('span', { className: 'w1', textContent: 'safer.', attrs: { 'aria-hidden': 'true' } })
       ])])
     ]),
-    el('p', { className: 'hero-sub up d1', textContent: 'One command gets any repo development-ready: safety rails, project memory and ready-made commands. It takes about two minutes and never overwrites your files.' }),
+    el('p', { className: 'hero-sub up d1', textContent: 'One terminal command adds safety checks, project memory and a set of chat commands to your repo. About two minutes, and it never overwrites your files.' }),
     el('div', { className: 'prereq-row up d2' }, [
       el('span', { textContent: 'You’ll need' }),
       el('span', { className: 'chip-soft violet', textContent: 'Kiro' }),
@@ -237,7 +237,7 @@ function stepTry() {
   const tag = (e && (e.inclusion || '').match(/#[\w-]+/)?.[0]) || '#standup';
   const prompt = [tag, (e && e.examplePrompt || '').trim()].filter(Boolean).join(' ');
   return [
-    el('h2', { className: 'step-title', textContent: 'Say hi to your new commands' }),
+    el('h2', { className: 'step-title', textContent: 'Try your first command' }),
     el('p', { className: 'step-lead' }, ['In a Kiro chat, type ', el('code', { className: 'code-violet', textContent: tag }), '. It reads your commits, specs and Jira tickets and writes something like this:']),
     el('div', { className: 'chat' }, [
       el('div', { className: 'bubble me', textContent: prompt }),
@@ -260,7 +260,7 @@ function stepDone(p) {
     el('div', { className: 'done' }, [
       el('div', { className: 'done-mark' }, [...burst, el('span', { className: 'done-check bounce' }, [icon('check', 44, { stroke: 3 })])]),
       el('h2', { className: 'done-title', textContent: 'Your project is ready.' }),
-      el('p', { className: 'done-sub', textContent: `${n} tools are working in your repo. ${more} more are waiting whenever you need them.` }),
+      el('p', { className: 'done-sub', textContent: `${n} tools installed. ${more} more in Explore when you want them.` }),
       el('div', { className: 'done-actions' }, [
         el('button', { type: 'button', className: 'btn primary lg', onClick: () => ctx.navigate('explore') }, ['Explore more tools', icon('arrow', 16)]),
         el('button', { type: 'button', className: 'link-btn', textContent: 'Set up another project', onClick: () => { Object.assign(s, { step: 0, installed: false, checks: {}, done: false }); ctx.saveStart(); renderWizard(); } })

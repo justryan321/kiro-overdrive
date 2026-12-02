@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Kiro Overdrive: get any project development-ready in Kiro, with a directory of steering files, skills and hooks.",
+  "description": "Kiro Overdrive: steering files, skills and hooks for Kiro projects, with a directory of steering files, skills and hooks.",
   "engines": {
     "node": ">=20"
   },

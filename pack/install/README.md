@@ -21,7 +21,7 @@ The Kiro Overdrive directory app shows the same packages with a reason for each 
 | File | Loads | What it does |
 |---|---|---|
 | `steering/no-surprises.md` | always | Hard safety rails: no destructive SQL, file, git or prod actions, no secrets, nothing posted without a yes. Beats every other file. |
-| `steering/explain-mode.md` | `#explain-mode` | Teaching mode: plan and why before each change, plain-English explanation after. Personal. |
+| `steering/explain-mode.md` | `#explain-mode` | Explains the plan and risk before each change, and what it did after. Personal. |
 | `steering/brief-mode.md` | `#brief-mode` | Speed mode: answer first, five lines or fewer, no narration. Never shortens safety confirmations. Personal. |
 
 ### Skills (type `#name` in chat)
@@ -31,11 +31,11 @@ The Kiro Overdrive directory app shows the same packages with a reason for each 
 | `#meeting-notes <file>` | Teams or Slack transcript → to-dos, decisions, project- and global-brain entries in `meeting-notes/`, with the original kept in `meeting-notes/original-meeting-notes/`. | Second Brain (in Starter) |
 | `#meeting-knowledge [rebuild]` | Keeps `meeting-notes/knowledge.md`: one file with the decisions in force, definitions, owners, open questions and a timeline merged across every meeting summary. A hook runs it for each new summary; type it to catch up on summaries you added by hand, or `rebuild` to start over. | `#meeting-notes` summaries |
 | `#ticket-to-spec PROJ-123` | Jira issue → Kiro spec, each requirement traced to an acceptance criterion. | Atlassian MCP |
-| `#sql-review` | Correctness-first SQL review with rewrites and read-only verification queries. | none |
+| `#sql-review` | Reviews SQL for wrong numbers, with rewrites and read-only verification queries. | none |
 | `#handoff` | State-of-the-work doc before PTO or reassignment. | git; Atlassian MCP optional |
 | `/atlassian-setup` (or `#atlassian-setup`) | Connects Jira and Confluence through Atlassian's official remote MCP server (`https://mcp.atlassian.com/v2/mcp`) with OAuth, runs a read-only test, and auto-approves only read tools. Writes to your personal `~/.kiro/settings/mcp.json`. | Atlassian Cloud site; Node.js 18+ only for the fallback |
 | `/databricks-setup` (or `#databricks-setup`) | Installs the Databricks AI Dev Kit, signs you in with OAuth, connects the Databricks MCP server and runs a test SQL file from chat. Shows every command and waits for your OK. | Databricks workspace access; git; the walkthrough installs the CLI and `uv` if missing |
-| `#changelog` | Merged PRs → plain-English `CHANGELOG.md` section + Teams post. | git; `gh` optional |
+| `#changelog` | Merged PRs → `CHANGELOG.md` section + Teams post. | git; `gh` optional |
 | `#steering-doctor` | Audits steering and hooks for conflicts, bloat and stale references. | none |
 | `#metric-align <metric>` | Finds every definition of a metric across repos, Databricks, Confluence and Excel, and shows where they disagree. | `.kiro/metric-sources.md`; MCPs and `gh` optional |
 | `#future-purge` | Parks unused files for 14 days, restores anything used, deletes what expired, only with your approval. | git |

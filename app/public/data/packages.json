@@ -3,29 +3,29 @@
     "id": "starter",
     "name": "Starter",
     "level": 1,
-    "tagline": "The essentials for every project. Install this first.",
+    "tagline": "The basics for every repo.",
     "audience": "Everyone. Install this first, in every repo you work in.",
     "extends": null,
     "items": [
       {
         "id": "safety-rails",
-        "why": "Always-on rails: the agent asks before anything destructive, touches prod, or posts on your behalf, and Guardian blocks secrets from reaching files, tickets or commits."
+        "why": "The agent asks before anything destructive, anything in prod, or posting on your behalf. Guardian blocks secrets from reaching files, tickets or commits."
       },
       {
         "id": "file-header-on-create",
-        "why": "Every new file the agent creates states its purpose, owner, inputs, outputs and ticket, so your work is easy to follow from day one."
+        "why": "Every new file the agent creates starts with its purpose, owner, inputs, outputs and ticket, so the next person knows what it's for."
       },
       {
         "id": "standup",
-        "why": "A paste-ready daily standup from your commits, specs and Jira, in under a minute."
+        "why": "A daily standup drafted from your commits, specs and Jira, ready to paste."
       },
       {
         "id": "changelog-docs-kit",
-        "why": "Flags docs your changes made stale, and writes plain-English release notes and a Teams post after a merge."
+        "why": "Flags docs your changes made stale, and drafts release notes and a Teams post after a merge."
       },
       {
         "id": "meeting-notes",
-        "why": "Turn a Teams or Slack transcript into to-dos, decisions and brain entries in one pass, with the original notes kept alongside and every meeting merged into one knowledge file."
+        "why": "Turns a Teams or Slack transcript into to-dos and decisions, and keeps one running file of what your meetings have agreed."
       },
       {
         "id": "second-brain-kit",
@@ -65,7 +65,7 @@
     "id": "intermediate",
     "name": "Intermediate",
     "level": 2,
-    "tagline": "Tools for more control, recommended for developers",
+    "tagline": "For SQL and Jira work.",
     "audience": "Once you're comfortable in Kiro and own tickets end to end.",
     "extends": "starter",
     "items": [
@@ -124,13 +124,13 @@
     "id": "advanced",
     "name": "Advanced",
     "level": 3,
-    "tagline": "The full toolkit for leads and power users.",
+    "tagline": "For people who own a repo or review other people's changes.",
     "audience": "For people who own repos, review a lot of changes, or need a metric to mean the same thing everywhere.",
     "extends": "intermediate",
     "items": [
       {
         "id": "steering-doctor",
-        "why": "Keeps a growing steering setup healthy: conflicts, always-on bloat, stale rules and broken hooks."
+        "why": "Finds conflicting, stale or broken steering files and hooks once you have more than a few."
       },
       {
         "id": "handoff",

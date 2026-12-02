@@ -39,7 +39,7 @@ esac
 
 L1=(steering/no-surprises.md hooks/destructive-guard.json hooks/guardian-scan.json scripts/guardian.py
     hooks/file-header-on-create.json skills/standup.md skills/meeting-notes.md skills/meeting-knowledge.md hooks/meeting-knowledge-on-create.json skills/changelog.md hooks/docs-reminder-on-stop.json)
-L2=(skills/sql-review.md hooks/sql-check-on-save.json skills/databricks-setup.md hooks/databricks-setup-nudge.json
+L2=(skills/sql-review.md hooks/sql-check-on-save.json skills/databricks-setup.md
     skills/atlassian-setup.md)
 L3=(skills/steering-doctor.md skills/handoff.md skills/metric-align.md skills/future-purge.md)
 PERSONAL_FILES=(steering/explain-mode.md steering/brief-mode.md)

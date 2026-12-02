@@ -293,7 +293,7 @@ Weekly demand forecast for the distribution centres.
       </div>
 
       <div class="keys" id="keys"></div>
-      <div class="banner" id="banner">✓ Intermediate package installed<small>23 files added · Guardian commit scan on · ready for #brain-setup</small></div>
+      <div class="banner" id="banner">✓ Intermediate package installed<small>22 files added · Guardian commit scan on · ready for #brain-setup</small></div>
 
       <div class="dock" id="dock">
         <div class="ico" style="background:linear-gradient(90deg,#5ab0ff 50%,#e9f3ff 50%)"><svg viewBox="0 0 34 34"><circle cx="11" cy="13" r="2" fill="#123"/><circle cx="23" cy="13" r="2" fill="#123"/><path d="M9 22q8 6 16 0" stroke="#123" stroke-width="2" fill="none"/></svg></div>
@@ -334,11 +334,11 @@ const FILES = [
   '~/.kiro/steering/brain-index.md', '~/.kiro/steering/brain-capture.md', '~/.kiro/steering/brain-review.md', '~/.kiro/steering/brain-prune.md',
   '~/.kiro/steering/brain-setup.md', '~/.kiro/steering/brain-new-project.md', '.kiro/steering/project-brain.md', '.kiro/steering/decisions-log.md', '.kiro/hooks/brain-capture.json',
   '.kiro/steering/sql-review.md', '.kiro/hooks/sql-check-on-save.json',
-  '.kiro/steering/databricks-setup.md', '.kiro/hooks/databricks-setup-nudge.json', '.kiro/steering/atlassian-setup.md'
+  '.kiro/steering/databricks-setup.md', '.kiro/steering/atlassian-setup.md'
 ];
 // Hook names and triggers from pack/hooks/*.json, in file-name order as Kiro's panel lists them.
 const HOOKS = [
-  ['Brain capture', 'Post Task Execution'], ['Databricks setup nudge on SQL save', 'Post File Save'],
+  ['Brain capture', 'Post Task Execution'],
   ['Destructive command guard (shell)', 'Pre Tool Use'], ['Destructive SQL guard (MCP)', 'Pre Tool Use'],
   ['Docs and contract reminder', 'Stop'], ['Standard header on new code files', 'Post File Create'],
   ['Guardian scan: before every tool call', 'Pre Tool Use'], ['Guardian scan: after every tool call', 'Post Tool Use'],

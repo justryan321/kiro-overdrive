@@ -40,8 +40,8 @@ Pick a package. Each one includes the one before it, so you can start small and 
 |---|---|---|
 | `starter` | Guardian (safety rules, destructive guard, secret scanner and commit scan), Standard File Header, Standup, Meeting Notes, Second Brain, Changelog and Docs | Your first week in Kiro |
 | `intermediate` | Starter + SQL Review, Databricks Setup, Atlassian Setup | Shipping SQL and working Jira tickets weekly |
-| `advanced` | Intermediate + Steering Doctor, Handoff, Metric Align, Future Purge | Leads and power users |
-| `all` (default) | Advanced + your personal files: Explain Mode, Brief Mode | Migrating everything at once |
+| `advanced` | Intermediate + Repo Hygiene (Steering Doctor, Future Purge), Handoff, Metric Align | Leads and power users |
+| `all` (default) | Advanced + Response Style, your personal files: Explain Mode, Brief Mode | Migrating everything at once |
 
 From the project root, run:
 

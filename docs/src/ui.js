@@ -31,7 +31,8 @@ const PATHS = {
   plan: 'M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h4',
   quality: 'M9 12l2 2 4-4M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
   comms: 'M4 5h16v11H8l-4 4z',
-  onboard: 'M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.5 2.5M16.5 16.5L19 19M5 19l2.5-2.5M16.5 7.5L19 5',
+  connect: 'M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5',
+  memory: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11',
   sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
   moon: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',
   other: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z'
@@ -53,24 +54,22 @@ export const CATEGORIES = [
   { id: 'steering', label: 'Steering' },
   { id: 'skill', label: 'Skill' },
   { id: 'hook', label: 'Hook' },
-  { id: 'memory', label: 'Kit' },
-  { id: 'mcp', label: 'MCP Server' },
-  { id: 'spec', label: 'Spec Template' },
-  { id: 'agent', label: 'Custom Agent' },
+  { id: 'kit', label: 'Kit' },
 ];
 export const catOf = id => CATEGORIES.find(c => c.id === id) || { id: 'other', label: 'Other' };
 export const PURPOSES = [
   { id: 'safety', label: 'Safety', desc: 'Stops destructive commands and leaked secrets.' },
-  { id: 'style', label: 'Agent style', desc: 'How the agent works and talks, such as teaching mode.' },
+  { id: 'style', label: 'Agent style', desc: 'How the agent works and talks: teaching mode or short answers.' },
   { id: 'plan', label: 'Plan & build', desc: 'Turn Jira tickets into specs, and give new files a standard header.' },
-  { id: 'quality', label: 'Quality & review', desc: 'Review SQL for wrong numbers and flag docs a change made stale.' },
-  { id: 'comms', label: 'Status updates', desc: 'Standups, handoffs and changelogs, ready to paste into Jira, Teams and Confluence.' },
-  { id: 'onboard', label: 'Setup & memory', desc: 'Connect Jira and Databricks, and keep notes Kiro reads in every chat.' },
+  { id: 'quality', label: 'Quality & review', desc: 'Review SQL for wrong numbers, line up metric definitions, and keep the repo and its Kiro files tidy.' },
+  { id: 'comms', label: 'Status updates', desc: 'Standups, handoffs, changelogs and stale-doc reminders, ready to paste into Jira, Teams and Confluence.' },
+  { id: 'connect', label: 'Connections', desc: 'Connect Jira, Confluence and Databricks to Kiro, signed in with OAuth.' },
+  { id: 'memory', label: 'Memory', desc: 'Notes Kiro reads in every chat: your projects, decisions, and what your meetings agreed.' },
 ];
 export const OTHER_PURPOSE = { id: 'other', label: 'Other', desc: 'Entries that don’t have a purpose yet.' };
 export const purposeOf = e => PURPOSES.find(p => p.id === e.purpose) || OTHER_PURPOSE;
 /* Purpose and package colours. Set as --h on tiles; styles.css turns them into a pastel (light) or a glow and border (dark). */
-export const TINT = { safety: '#A78BFA', style: '#F472B6', plan: '#38BDF8', quality: '#34D399', comms: '#FB923C', onboard: '#FACC15', other: '#9AA0C3' };
+export const TINT = { safety: '#A78BFA', style: '#F472B6', plan: '#38BDF8', quality: '#34D399', comms: '#FB923C', connect: '#FACC15', memory: '#A3E635', other: '#9AA0C3' };
 export const PKG_TINT = { starter: '#34D399', intermediate: '#38BDF8', advanced: '#FB923C' };
 export const isHashName = t => /^#/.test((t || '').trim());
 /* The command people type for an entry, e.g. "#standup" or "/atlassian-setup". */

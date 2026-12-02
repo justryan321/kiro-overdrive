@@ -7,7 +7,6 @@ export function kitFiles(e) { return (Array.isArray(e.files) ? e.files : []).fil
 export const isHomePath = p => /^~|^%USERPROFILE%/.test(p || '');
 
 export function target(e, explicitPath, o) {
-  if (e.category === 'mcp' && !explicitPath) return null;
   let p = (explicitPath || e.path || '').split(/\s+or\s+|\s{2,}/)[0].trim();
   if (!p && e.category === 'steering') p = '.kiro/steering/' + (e.id || 'steering') + '.md';
   if (!p || !/\.[a-z0-9]+$/i.test(p)) return null;

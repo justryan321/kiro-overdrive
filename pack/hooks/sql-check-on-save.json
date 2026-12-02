@@ -3,13 +3,13 @@
   "hooks": [
     {
       "name": "SQL quick check on save",
-      "description": "When the agent saves a .sql file, run a fast correctness check and report only real problems.",
+      "description": "When the agent saves a .sql file, run a fast correctness check and report only real problems. If Databricks Setup is installed but not finished, also suggest /databricks-setup once per chat.",
       "trigger": "PostFileSave",
       "matcher": "\\.sql$",
       "enabled": true,
       "action": {
         "type": "agent",
-        "prompt": "Quick check of the SQL file just saved. Look only for high-severity issues from the sql-review checklist: joins that fan out (non-unique keys on one side), non-deterministic ROW_NUMBER or FIRST_VALUE ordering, NOT IN against a nullable subquery, WHERE filters on outer-joined columns, BETWEEN on timestamps, missing filters on partition columns of large tables, and SELECT * before a join. If you find any, list them in at most five one-line bullets with line numbers and suggest running #sql-review. If there are none, say nothing at all. Do not edit the file."
+        "prompt": "Quick check of the SQL file just saved. Look only for high-severity issues from the sql-review checklist: joins that fan out (non-unique keys on one side), non-deterministic ROW_NUMBER or FIRST_VALUE ordering, NOT IN against a nullable subquery, WHERE filters on outer-joined columns, BETWEEN on timestamps, missing filters on partition columns of large tables, and SELECT * before a join. If you find any, list them in at most five one-line bullets with line numbers and suggest running #sql-review. Then, only if .kiro/steering/databricks-setup.md exists in this workspace and you haven't done this check yet in this session, do a read-only check: (1) does ~/.databrickscfg exist and contain at least one [profile] section (read only the section names, never any token or secret), and (2) does .kiro/settings/mcp.json in this workspace or ~/.kiro/settings/mcp.json contain a server named databricks. If either is missing, add exactly one line: 'Databricks isn't set up for Kiro yet. Type /databricks-setup to install it and run this SQL from chat.' If neither check has anything to report, say nothing at all. Do not edit any file, do not run any command beyond reading those files, and do not run the SQL."
       }
     }
   ]

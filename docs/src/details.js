@@ -55,9 +55,11 @@ function shortInclusion(e) {
   return (e.inclusion || '').split('·')[0].trim();
 }
 function scopeLabel(e) {
-  if (isKit(e)) return 'Repo + your global folder';
+  if (isKit(e)) {
+    const home = kitFiles(e).filter(f => isHomePath(f.path)).length, n = kitFiles(e).length;
+    return home === n ? 'Personal (all your projects)' : home ? 'Repo + your global folder' : 'This repo';
+  }
   if (isHomePath(e.path) || e.scope === 'global') return 'Personal (all your projects)';
-  if (e.category === 'mcp') return 'MCP config';
   return 'This repo';
 }
 
@@ -108,8 +110,6 @@ function loadInfo(e) {
   const name = (e.inclusion || '').match(/#[\w-]+/)?.[0] || (e.path ? '#' + e.path.split(/[\\/]/).pop().replace(/\.md$/, '') : '');
   const code = t => el('code', { textContent: t });
   if (e.category === 'hook') return ['trigger', ['Runs by itself when its trigger fires', e.inclusion ? [' (', code(e.inclusion), ')'] : '', '. File hooks fire on the agent’s edits, not on edits you type yourself.'].flat()];
-  if (e.category === 'mcp') return ['tools', ['Once the server is added to ', code('.kiro/settings/mcp.json'), ', its tools are available to the agent.']];
-  if (e.category === 'agent') return ['select', ['Pick this agent in Kiro to use its prompt, tools and resources.']];
   if (inc.includes('always')) return ['always', ['Loaded into every Kiro chat automatically.']];
   if (inc.includes('manual')) return ['manual', ['Off until you ask for it. Type ', code(name || '#name'), ' in the chat box or pick it from the ', code('/'), ' menu, and it applies to that conversation.']];
   if (inc.includes('filematch')) return ['fileMatch', ['Loads automatically when you work on files matching its ', code('fileMatchPattern'), '.']];
@@ -178,7 +178,7 @@ function renderOverview(e) {
       userText ? el('div', { className: 'bubble me', textContent: userText }) : null,
       e.exampleReply ? el('div', { className: 'bubble kiro' }, [el('span', { className: 'kiro-tag', textContent: 'Kiro' }), el('pre', { textContent: e.exampleReply })]) : null
     ])));
-  } else if (e.category !== 'guide') {
+  } else {
     box.append(el('p', { className: 'muted-box', textContent: 'No example for this tool yet.' }));
   }
   return box;
@@ -197,7 +197,7 @@ function renderInstall(e) {
 
   const controls = el('div', { className: 'inst-controls' }, [
     seg([['mac', 'Mac'], ['win', 'Windows']], s.os, v => ctx.setPref('os', v), 'Operating system', 'pill'),
-    !fixedScope && e.category !== 'mcp' ? seg([['project', 'This repo'], ['global', 'All my projects']], s.scope, v => ctx.setPref('scope', v), 'Install for', 'pill') : null,
+    !fixedScope ? seg([['project', 'This repo'], ['global', 'All my projects']], s.scope, v => ctx.setPref('scope', v), 'Install for', 'pill') : null,
     canRun ? seg(kit ? [['terminal', 'Install'], ['update', 'Update'], ['manual', 'Manual']] : [['terminal', 'Terminal'], ['manual', 'Manual']], method, v => ctx.setPref('method', v), 'Install method', 'pill') : null
   ]);
   box.append(controls);
@@ -236,12 +236,6 @@ function renderInstall(e) {
         el('li', {}, [el('span', {}, ['Choose ', el('b', { textContent: 'Copy file' }), ' above.'])]),
         el('li', {}, [el('span', {}, ['Create the folder ', el('code', { textContent: displayDir(t, o) }), t.global ? '' : ' in your repo root', '.'])]),
         el('li', {}, [el('span', {}, ['Save it there as ', el('code', { textContent: t.file }), '.'])]));
-    } else if (e.category === 'mcp') {
-      const cfg = s.os === 'win' ? '.kiro\\settings\\mcp.json' : '.kiro/settings/mcp.json';
-      ol.append(
-        el('li', {}, [el('span', {}, ['Choose ', el('b', { textContent: 'Copy file' }), ' above.'])]),
-        el('li', {}, [el('span', {}, ['Open ', el('code', { textContent: cfg }), ' (Command Palette → ', el('b', { textContent: 'Kiro: Open MCP Config' }), ').'])]),
-        el('li', {}, [el('span', {}, ['Paste the server block inside ', el('code', { textContent: '"mcpServers"' }), ' and save. Keep API keys local; never commit them.'])]));
     } else {
       ol.append(el('li', {}, [el('span', {}, ['Choose ', el('b', { textContent: 'Copy file' }), ' above and save it where the summary says.'])]));
     }
@@ -268,7 +262,6 @@ function defaultTest(e) {
       'Give it a small real task in your repo and watch how it works.',
       `Pass: the agent names \`${fileName(e).replace(/\.md$/, '')}\` and behaves like the Overview example.`].join('\n');
     case 'hook': return ['Do the thing that triggers the hook (for example, have the agent save a matching file).', 'Watch the Kiro chat or the hook’s run log.', 'Pass: the hook runs once and does what its summary says.'].join('\n');
-    case 'mcp': return ['Open a new Kiro chat.', 'Ask: "What tools do you have from this MCP server?"', 'Ask it to run one read-only tool call.', 'Pass: it lists the server’s tools and the call returns real data.'].join('\n');
     default: return ['Open a new Kiro chat and give it a task this tool is meant for.', 'Pass: the result matches the Overview example.'].join('\n');
   }
 }

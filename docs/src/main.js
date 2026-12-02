@@ -9,6 +9,8 @@ import { renderDetail } from './details.js';
 
 const VIEWS = ['start', 'explore', 'about'];
 const PKG_PREFIX = 'pkg-';
+/* Entries that were merged or renamed: old links open the entry that replaced them. */
+const MOVED = { 'explain-mode': 'response-style', 'brief-mode': 'response-style', 'steering-doctor': 'repo-hygiene', 'future-purge': 'repo-hygiene', 'databricks-setup-kit': 'databricks-setup' };
 const guessOS = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? 'mac' : 'win';
 
 const state = {
@@ -76,6 +78,7 @@ function showView(view) {
 function route() {
   if (!state.loaded) return;
   const h = decodeURIComponent(location.hash.slice(1));
+  if (MOVED[h]) { history.replaceState(null, '', location.pathname + location.search + '#' + MOVED[h]); route(); return; }
   let view = state.view;
   let detail = null;
   if (VIEWS.includes(h)) view = h;

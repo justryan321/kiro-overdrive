@@ -38,7 +38,7 @@ jobs:
             $repo = Join-Path $env:RUNNER_TEMP "repo-$pkg"
             git init -q $repo
             powershell -NoProfile -ExecutionPolicy Bypass -File pack\install\install.ps1 -Repo $repo -Package $pkg
-            if ($LASTEXITCODE -ne 0) { throw "install.ps1 -Package $pkg: setup check failed (exit $LASTEXITCODE)" }
+            if ($LASTEXITCODE -ne 0) { throw "install.ps1 -Package ${pkg}: setup check failed (exit $LASTEXITCODE)" }
             Push-Location $repo
             powershell -NoProfile -ExecutionPolicy Bypass -File .kiro\scripts\overdrive-check.ps1
             $rc = $LASTEXITCODE

@@ -16,7 +16,7 @@ kiro-overdrive/
 │  │  ├─ start.js            Get started: package choice and the three-step setup wizard (Install, Check setup, Try it)
 │  │  ├─ explore.js          Explore: packages, search, purpose filters and tool tiles
 │  │  ├─ details.js          the side panel for a tool or package (Overview, Install, Test, File)
-│  │  ├─ about.js            About: what Kiro Overdrive is for
+│  │  ├─ about.js            About: the welcome slide-card shown on every visit, with the 5s install animation
 │  │  ├─ commands.js         builds every install command (pure functions, no DOM)
 │  │  ├─ checks.js           the setup check: what each tool needs verified, as bash and PowerShell (pure functions)
 │  │  ├─ ui.js               shared helpers, icons, purpose labels and colours

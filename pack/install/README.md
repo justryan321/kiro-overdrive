@@ -8,7 +8,7 @@ Packages are cumulative: each one includes everything in the one before it.
 
 | Package | Adds | Total |
 |---|---|---|
-| `starter` | Guardian (`no-surprises.md` + `destructive-guard.json` + `guardian-scan.json` + `scripts/guardian.py`, plus a git pre-commit hook), `file-header-on-create.json`, `standup.md`, `meeting-notes.md`, Second Brain, Changelog and Docs (`changelog.md` + `docs-reminder-on-stop.json`) | 6 items, 18 files |
+| `starter` | Guardian (`no-surprises.md` + `destructive-guard.json` + `guardian-scan.json` + `scripts/guardian.py`, plus a git pre-commit hook), `file-header-on-create.json`, `standup.md`, Meeting Notes (`meeting-notes.md` + `meeting-knowledge.md` + `meeting-knowledge-on-create.json`), Second Brain, Changelog and Docs (`changelog.md` + `docs-reminder-on-stop.json`) | 6 items, 20 files |
 | `intermediate` | SQL Review (`sql-review.md` + `sql-check-on-save.json`), Databricks Setup (`databricks-setup.md` + `databricks-setup-nudge.json`), Atlassian Setup (`atlassian-setup.md`) | 9 items |
 | `advanced` | `steering-doctor.md`, `handoff.md`, `metric-align.md`, `future-purge.md` | 13 items |
 | `all` (default) | Advanced + personal files: `explain-mode.md`, `brief-mode.md` | 15 items |
@@ -29,6 +29,7 @@ The Kiro Overdrive directory app shows the same packages with a reason for each 
 |---|---|---|
 | `#standup` | Three-line standup from your commits, decisions log, specs and Jira. | git; Atlassian MCP optional |
 | `#meeting-notes <file>` | Teams or Slack transcript → to-dos, decisions, project- and global-brain entries in `meeting-notes/`, with the original kept in `meeting-notes/original-meeting-notes/`. | Second Brain (in Starter) |
+| `#meeting-knowledge [rebuild]` | Keeps `meeting-notes/knowledge.md`: one file with the decisions in force, definitions, owners, open questions and a timeline merged across every meeting summary. A hook runs it for each new summary; type it to catch up on summaries you added by hand, or `rebuild` to start over. | `#meeting-notes` summaries |
 | `#ticket-to-spec PROJ-123` | Jira issue → Kiro spec, each requirement traced to an acceptance criterion. | Atlassian MCP |
 | `#sql-review` | Correctness-first SQL review with rewrites and read-only verification queries. | none |
 | `#handoff` | State-of-the-work doc before PTO or reassignment. | git; Atlassian MCP optional |
@@ -47,6 +48,7 @@ The Kiro Overdrive directory app shows the same packages with a reason for each 
 | `hooks/sql-check-on-save.json` | File save, `*.sql` | Quick high-severity SQL check; silent when clean. |
 | `hooks/databricks-setup-nudge.json` | File save, `*.sql` | If Databricks isn't set up for Kiro, suggests `/databricks-setup`; silent otherwise. |
 | `hooks/file-header-on-create.json` | File create, `*.py`, `*.sql`, `*.ipynb` | Adds a standard header (purpose, owner, inputs, outputs, ticket). |
+| `hooks/meeting-knowledge-on-create.json` | File create, `meeting-notes/YYYY-MM-DD-*.md` | Merges the new meeting summary into `meeting-notes/knowledge.md` (newest meeting wins; superseded decisions and answered questions move to their own sections). |
 | `hooks/docs-reminder-on-stop.json` | Agent stop | Flags docs the changes made stale; suggests `#changelog` after a merge. |
 
 File hooks fire on the agent's edits, not on your own edits in the editor.

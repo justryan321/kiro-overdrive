@@ -43,6 +43,7 @@ Writes go to the open workspace by default. The hook lives in the repo and uses 
 | Capture | Every spec task | Hook appends dated one-liners to `decisions-log.md` | Automatic |
 | Capture (manual) | End of a non-spec session | `#brain-capture` | Agent drafts, you confirm |
 | Capture (meetings) | After a meeting | `#meeting-notes <file>` | Agent sorts the transcript, you approve; global items only by number |
+| Consolidate (meetings) | Automatic, after each `#meeting-notes` | `#meeting-knowledge` (catch up) or `#meeting-knowledge rebuild` | A hook merges each new summary into `meeting-notes/knowledge.md`; newest meeting wins |
 | Review + promote | Weekly, ~10 min | `#brain-review` | Agent pre-sorts, interviews you on borderline items, proposes diffs |
 | Prune | Monthly | `#brain-prune` | Agent audits, you confirm removals |
 

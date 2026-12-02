@@ -1,7 +1,7 @@
 ---
 inclusion: manual
 name: meeting-notes
-description: "#meeting-notes <file>: imports a Teams or Slack meeting transcript, keeps the original, and sorts it into to-dos, decisions, project-brain and global-brain entries under meeting-notes/."
+description: "#meeting-notes <file>: imports a Teams or Slack meeting transcript, keeps the original, and sorts it into to-dos, decisions, project-brain and global-brain entries under meeting-notes/, then merges it into meeting-notes/knowledge.md."
 ---
 
 # #meeting-notes
@@ -135,9 +135,13 @@ Then:
 - If no topic file fits, show me the proposed new file (frontmatter `inclusion: manual`, a heading and the rule) and the new row for the `brain-index.md` topic table, and write them only after I say yes. Keep `brain-index.md` under about 2 KB; if the new row would push it over, say so and ask.
 - Never write to global anything I didn't approve, and never rewrite or delete existing lines in global files.
 
+### 4f. Consolidated knowledge: `meeting-notes/knowledge.md`
+- The `meeting-knowledge-on-create.json` hook merges the new summary into `knowledge.md` when you create it in 4b. Don't do it again.
+- If that hook isn't in `.kiro/hooks/` or is turned off, and `.kiro/steering/meeting-knowledge.md` exists, follow its "Merge one meeting" section for this summary yourself. If neither exists, skip this step.
+
 ## 5. Report back
 - One line of counts: to-dos (mine / others), decisions, project-brain entries logged, global-brain entries written, open questions, dropped.
-- The list of files written or changed, original notes first.
+- The list of files written or changed, original notes first, with `knowledge.md` last and a one-line note of what it gained (for example "+2 decisions, 1 superseded").
 - Anything skipped and why (no project brain, no global brain, duplicate to-dos, secrets redacted).
 - A reminder that `meeting-notes/` lives in the repo, so it's committed and shared with the repo. If the meeting was confidential, suggest adding `meeting-notes/` to `.gitignore`, and don't do it unless I say yes.
 - Offer, don't do: a short recap for Teams or Slack (bold labels, short lines, no headers or tables), or Jira issues for my to-dos. Never commit, post or create tickets on your own.

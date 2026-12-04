@@ -12,6 +12,10 @@
         "why": "The agent asks before anything destructive, anything in prod, or posting on your behalf. Guardian blocks secrets from reaching files, tickets or commits."
       },
       {
+        "id": "overdrive-help",
+        "why": "Forgot what you installed? `#overdrive-help` lists every command, rule, hook and connection in this repo, with one line on each."
+      },
+      {
         "id": "file-header-on-create",
         "why": "Every new file the agent creates starts with its purpose, owner, inputs, outputs and ticket, so the next person knows what it's for."
       },
@@ -46,7 +50,7 @@
         "why": "Turn on `#explain-mode` when you're new to a codebase or to SQL and Python, and `#brief-mode` when you want speed. Both are off until you ask."
       }
     ],
-    "updatedAt": 1796353957803,
+    "updatedAt": 1796354080243,
     "setup": [
       {
         "id": "brain-setup",

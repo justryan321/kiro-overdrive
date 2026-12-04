@@ -58,7 +58,7 @@ if ($Package -eq 'all') { $Personal = $true }
 $RepoFiles = @{
   1 = @('steering\no-surprises.md', 'hooks\destructive-guard.json', 'hooks\guardian-scan.json', 'scripts\guardian.py',
         'hooks\file-header-on-create.json', 'skills\standup.md', 'skills\meeting-notes.md', 'skills\meeting-knowledge.md', 'hooks\meeting-knowledge-on-create.json', 'skills\changelog.md', 'hooks\docs-reminder-on-stop.json',
-        'skills\onboard.md', 'skills\explain-this.md')
+        'skills\onboard.md', 'skills\explain-this.md', 'skills\overdrive-help.md')
   2 = @('skills\sql-review.md', 'hooks\sql-check-on-save.json', 'skills\databricks-setup.md',
         'skills\atlassian-setup.md')
   3 = @('skills\steering-doctor.md', 'skills\handoff.md', 'skills\metric-align.md', 'skills\future-purge.md')

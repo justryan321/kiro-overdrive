@@ -34,6 +34,10 @@
       {
         "id": "onboard",
         "why": "Anyone new to the repo, or taking it over, gets the business context from your meeting notes first (owners, decisions and why, business terms), then a tour of the code."
+      },
+      {
+        "id": "explain-this",
+        "why": "Select any query or script and get it explained in plain language, including what one row is and what it writes. Handy in code you didn’t write."
       }
     ],
     "addons": [

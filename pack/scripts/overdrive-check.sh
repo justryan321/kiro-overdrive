@@ -7,7 +7,7 @@
 #   bash .kiro/scripts/overdrive-check.sh --expect standup,handoff
 # PASS: done. FAIL: broken, with the fix after "->" (exit 1). PENDING: a step to do in Kiro. INFO: optional.
 TRIGGERS='PreToolUse PostToolUse Stop PostTaskExecution SessionStart PostFileSave PostFileCreate'
-ALL='metric-align safety-rails sql-review-kit changelog-docs-kit file-header-on-create repo-hygiene handoff onboard ticket-to-spec standup meeting-notes response-style second-brain-kit databricks-setup atlassian-setup'
+ALL='metric-align safety-rails sql-review-kit changelog-docs-kit file-header-on-create repo-hygiene handoff onboard ticket-to-spec standup meeting-notes response-style explain-this second-brain-kit databricks-setup atlassian-setup'
 ROOT="." EXPECT="" PACKAGE=""
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -183,10 +183,10 @@ c_exists() {  # title path label fix
 rerun='bash .kiro/scripts/overdrive-check.sh'
 case "$PACKAGE" in
   "") ;;
-  starter) EXPECT="safety-rails,file-header-on-create,standup,changelog-docs-kit,meeting-notes,second-brain-kit,onboard${EXPECT:+,$EXPECT}"; rerun="$rerun --package starter" ;;
-  intermediate) EXPECT="safety-rails,file-header-on-create,standup,changelog-docs-kit,meeting-notes,second-brain-kit,onboard,sql-review-kit,databricks-setup,atlassian-setup${EXPECT:+,$EXPECT}"; rerun="$rerun --package intermediate" ;;
-  advanced) EXPECT="safety-rails,file-header-on-create,standup,changelog-docs-kit,meeting-notes,second-brain-kit,onboard,sql-review-kit,databricks-setup,atlassian-setup,repo-hygiene,handoff,metric-align${EXPECT:+,$EXPECT}"; rerun="$rerun --package advanced" ;;
-  all) EXPECT="safety-rails,file-header-on-create,standup,changelog-docs-kit,meeting-notes,second-brain-kit,onboard,sql-review-kit,databricks-setup,atlassian-setup,repo-hygiene,handoff,metric-align,response-style${EXPECT:+,$EXPECT}"; rerun="$rerun --package all" ;;
+  starter) EXPECT="safety-rails,file-header-on-create,standup,changelog-docs-kit,meeting-notes,second-brain-kit,onboard,explain-this${EXPECT:+,$EXPECT}"; rerun="$rerun --package starter" ;;
+  intermediate) EXPECT="safety-rails,file-header-on-create,standup,changelog-docs-kit,meeting-notes,second-brain-kit,onboard,explain-this,sql-review-kit,databricks-setup,atlassian-setup${EXPECT:+,$EXPECT}"; rerun="$rerun --package intermediate" ;;
+  advanced) EXPECT="safety-rails,file-header-on-create,standup,changelog-docs-kit,meeting-notes,second-brain-kit,onboard,explain-this,sql-review-kit,databricks-setup,atlassian-setup,repo-hygiene,handoff,metric-align${EXPECT:+,$EXPECT}"; rerun="$rerun --package advanced" ;;
+  all) EXPECT="safety-rails,file-header-on-create,standup,changelog-docs-kit,meeting-notes,second-brain-kit,onboard,explain-this,sql-review-kit,databricks-setup,atlassian-setup,repo-hygiene,handoff,metric-align,response-style${EXPECT:+,$EXPECT}"; rerun="$rerun --package all" ;;
   *) echo "Unknown package: $PACKAGE"; exit 2 ;;
 esac
 installed_metric_align() { [ -e "$(at '.kiro/steering/metric-align.md')" ] || [ -e "$(at '~/.kiro/steering/metric-align.md')" ]; }
@@ -201,6 +201,7 @@ installed_ticket_to_spec() { [ -e "$(at '.kiro/steering/ticket-to-spec.md')" ] |
 installed_standup() { [ -e "$(at '.kiro/steering/standup.md')" ] || [ -e "$(at '~/.kiro/steering/standup.md')" ]; }
 installed_meeting_notes() { [ -e "$(at '.kiro/steering/meeting-notes.md')" ] || [ -e "$(at '.kiro/steering/meeting-knowledge.md')" ] || [ -e "$(at '.kiro/hooks/meeting-knowledge-on-create.json')" ]; }
 installed_response_style() { [ -e "$(at '~/.kiro/steering/explain-mode.md')" ] || [ -e "$(at '~/.kiro/steering/brief-mode.md')" ]; }
+installed_explain_this() { [ -e "$(at '.kiro/steering/explain-this.md')" ] || [ -e "$(at '~/.kiro/steering/explain-this.md')" ]; }
 installed_second_brain_kit() { [ -e "$(at '.kiro/steering/project-brain.md')" ] || [ -e "$(at '.kiro/steering/decisions-log.md')" ] || [ -e "$(at '.kiro/hooks/brain-capture.json')" ]; }
 installed_databricks_setup() { [ -e "$(at '.kiro/steering/databricks-setup.md')" ] || [ -e "$(at '~/.kiro/steering/databricks-setup.md')" ]; }
 installed_atlassian_setup() { [ -e "$(at '.kiro/steering/atlassian-setup.md')" ] || [ -e "$(at '~/.kiro/steering/atlassian-setup.md')" ]; }
@@ -277,6 +278,9 @@ check_meeting_notes() {
 check_response_style() {
   c_file 'Response Style' '~/.kiro/steering/explain-mode.md'
   c_file 'Response Style' '~/.kiro/steering/brief-mode.md'
+}
+check_explain_this() {
+  c_file 'Explain This' '.kiro/steering/explain-this.md' '~/.kiro/steering/explain-this.md'
 }
 check_second_brain_kit() {
   c_file 'Second Brain' '~/.kiro/steering/brain-index.md'

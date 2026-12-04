@@ -603,6 +603,37 @@
     ]
   },
   {
+    "id": "explain-this",
+    "title": "Explain This",
+    "category": "skill",
+    "purpose": "style",
+    "path": ".kiro/steering/explain-this.md",
+    "tags": [
+      "learning",
+      "sql",
+      "python"
+    ],
+    "inclusion": "manual  (#explain-this)",
+    "summary": "Type `#explain-this` on a selection, a file or a pasted snippet for a plain-language walkthrough: for SQL, what one row is, each step and what the numbers mean; for Python, inputs, steps, outputs and side effects. Add `simple` for no jargon. Never edits.",
+    "prereqs": [
+      {
+        "name": "Databricks MCP server",
+        "need": "optional",
+        "why": "Lets it offer to run a SELECT with LIMIT 5 so you can see real rows, only with your yes.",
+        "link": "databricks-setup"
+      }
+    ],
+    "installSteps": "Works on the code you have selected, a file you name (`#explain-this src/accuracy.sql`) or code you paste after the command.\nIt points out anything that looks wrong but never rewrites it; use `#sql-review` for a full SQL review.\nWant every change explained as you work, rather than one piece of code? That’s `#explain-mode`, in Response Style.",
+    "testSteps": "Open a SQL file with a join and a date filter, select a query and type `#explain-this`.\nPass: it starts with what the query is for, states what one output row is, explains each step with line numbers, says whether a join could duplicate or drop rows, and ends with a short glossary. No file changes.\nType `#explain-this simple` on the same query. Pass: no unexplained jargon.\nOn a Python file that writes to a table, type `#explain-this`. Pass: the write is called out under side effects.",
+    "checks": [],
+    "examplePrompt": "src/accuracy_by_dc.sql",
+    "exampleReply": "**What it’s for:** weekly forecast accuracy per distribution centre, read by the planning dashboard.\n**Grain:** one row per DC per week.\n\n1. `weekly_actuals` (lines 3–14): sums sales per DC and week, returns excluded.\n2. `joined` (lines 16–24): adds the forecast for the same DC and week. Inner join, so weeks with no forecast are dropped.\n3. Final select (lines 26–33): MAPE = average of |actual − forecast| / actual, as a percentage.\n\n**Worth checking:** the end date uses `<=` on a timestamp, so the last day is cut at midnight. `#sql-review` can confirm.\n\n**Glossary:** MAPE: average percentage error, lower is better. Inner join: keeps only rows that match on both sides.",
+    "createdAt": 1796354038680,
+    "updatedAt": 1796354038680,
+    "content": "---\ninclusion: manual\nname: explain-this\ndescription: \"#explain-this [simple] [file]: explains the selected code, a file or a pasted snippet in plain language: what it does, step by step, and what its output means. Never edits.\"\n---\n\n# #explain-this\n\nRun this when I type `#explain-this`. Explain, don't change: never edit, run or rewrite anything in this routine.\n\n## 1. What to explain\nIn this order: a file or `#File` I named after the command → code I pasted after it → the code I have selected → the file open in the editor. If none of these is clear, ask which in one line.\n\n- `#explain-this simple`: no jargon at all. Explain every technical word in passing, as if to someone who has never written SQL or Python.\n- Long input (over about 300 lines): give the overview from step 2 first, then ask which part to go through in detail.\n\n## 2. Start with the big picture\nTwo or three lines: what it's for, what goes in, what comes out, and where it's used if you can see that (who calls the function, which job runs the file, which dashboard reads the table).\n\n## 3. Walk through it\n**SQL**\n- **Grain:** what one output row is (\"one row per store per week\"). State it for the final result and for each CTE or subquery.\n- **Steps:** each CTE or block in order, one or two plain sentences each, with the line range (`lines 12–30`).\n- **Joins:** what each join adds, and whether it could duplicate rows (one-to-many) or drop rows (inner join to a table that may be missing matches).\n- **Filters and dates:** which rows are kept, the date range, and whether the end date is included.\n- **Numbers:** what each measure means in business terms, and its unit.\n\n**Python, PySpark and notebooks**\n- **Inputs → steps → outputs**, in order, with line numbers.\n- **Side effects:** anything that writes, overwrites or deletes data or files, calls a network service, or reads secrets or environment variables. Say these clearly, even when they look harmless.\n- For notebooks, go cell by cell, and note cells that depend on one that ran earlier.\n\n**Config, YAML, JSON and anything else**\nWhat it controls, the settings that matter, and what changes if you change them.\n\n## 4. Point out, don't fix\n- If you notice something that might be wrong (a fan-out join, a NULL that drops rows, a date bound off by one), mention it in one line under **Worth checking**, and point to `#sql-review` for SQL. Don't rewrite it.\n- Use this repo's own terms: if the project brain or `meeting-notes/knowledge.md` defines a metric or table name used here, use that definition and say where it came from.\n\n## 5. Finish\n- A **Glossary** of up to five terms from the explanation that I might look up (for example \"anti-join\", \"window function\", \"broadcast join\"), one line each.\n- Offer one next step, and do it only if I say yes: walk through one example row end to end; explain a specific part in more detail; or, if the Databricks MCP server is connected and this is a SELECT, run it with `LIMIT 5` (shown first) so I can see real rows. Never run anything that writes.\n",
+    "createdBy": null
+  },
+  {
     "id": "second-brain-kit",
     "title": "Second Brain",
     "category": "kit",

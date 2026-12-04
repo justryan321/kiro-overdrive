@@ -143,12 +143,12 @@ function C-DatabricksProfile($t, $fix) {
 function C-Exists($t, $rel, $label, $fix) { if (Test-Path -LiteralPath (At $rel)) { Say PASS $t $label } else { Say PENDING $t "$rel doesn't exist yet" $fix } }
 $S.Triggers = @('PreToolUse', 'PostToolUse', 'Stop', 'PostTaskExecution', 'SessionStart', 'PostFileSave', 'PostFileCreate')
 $rerun = 'powershell -ExecutionPolicy Bypass -File .kiro\scripts\overdrive-check.ps1'
-$All = @('metric-align', 'safety-rails', 'sql-review-kit', 'changelog-docs-kit', 'file-header-on-create', 'repo-hygiene', 'handoff', 'onboard', 'ticket-to-spec', 'standup', 'meeting-notes', 'response-style', 'second-brain-kit', 'databricks-setup', 'atlassian-setup')
+$All = @('metric-align', 'safety-rails', 'sql-review-kit', 'changelog-docs-kit', 'file-header-on-create', 'repo-hygiene', 'handoff', 'onboard', 'ticket-to-spec', 'standup', 'meeting-notes', 'response-style', 'explain-this', 'second-brain-kit', 'databricks-setup', 'atlassian-setup')
 $Packages = @{
-  'starter' = @('safety-rails', 'file-header-on-create', 'standup', 'changelog-docs-kit', 'meeting-notes', 'second-brain-kit', 'onboard')
-  'intermediate' = @('safety-rails', 'file-header-on-create', 'standup', 'changelog-docs-kit', 'meeting-notes', 'second-brain-kit', 'onboard', 'sql-review-kit', 'databricks-setup', 'atlassian-setup')
-  'advanced' = @('safety-rails', 'file-header-on-create', 'standup', 'changelog-docs-kit', 'meeting-notes', 'second-brain-kit', 'onboard', 'sql-review-kit', 'databricks-setup', 'atlassian-setup', 'repo-hygiene', 'handoff', 'metric-align')
-  'all' = @('safety-rails', 'file-header-on-create', 'standup', 'changelog-docs-kit', 'meeting-notes', 'second-brain-kit', 'onboard', 'sql-review-kit', 'databricks-setup', 'atlassian-setup', 'repo-hygiene', 'handoff', 'metric-align', 'response-style')
+  'starter' = @('safety-rails', 'file-header-on-create', 'standup', 'changelog-docs-kit', 'meeting-notes', 'second-brain-kit', 'onboard', 'explain-this')
+  'intermediate' = @('safety-rails', 'file-header-on-create', 'standup', 'changelog-docs-kit', 'meeting-notes', 'second-brain-kit', 'onboard', 'explain-this', 'sql-review-kit', 'databricks-setup', 'atlassian-setup')
+  'advanced' = @('safety-rails', 'file-header-on-create', 'standup', 'changelog-docs-kit', 'meeting-notes', 'second-brain-kit', 'onboard', 'explain-this', 'sql-review-kit', 'databricks-setup', 'atlassian-setup', 'repo-hygiene', 'handoff', 'metric-align')
+  'all' = @('safety-rails', 'file-header-on-create', 'standup', 'changelog-docs-kit', 'meeting-notes', 'second-brain-kit', 'onboard', 'explain-this', 'sql-review-kit', 'databricks-setup', 'atlassian-setup', 'repo-hygiene', 'handoff', 'metric-align', 'response-style')
 }
 $Detect = @{
   'metric-align' = { (Test-Path -LiteralPath (At '.kiro/steering/metric-align.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/metric-align.md')) }
@@ -163,6 +163,7 @@ $Detect = @{
   'standup' = { (Test-Path -LiteralPath (At '.kiro/steering/standup.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/standup.md')) }
   'meeting-notes' = { (Test-Path -LiteralPath (At '.kiro/steering/meeting-notes.md')) -or (Test-Path -LiteralPath (At '.kiro/steering/meeting-knowledge.md')) -or (Test-Path -LiteralPath (At '.kiro/hooks/meeting-knowledge-on-create.json')) }
   'response-style' = { (Test-Path -LiteralPath (At '~/.kiro/steering/explain-mode.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/brief-mode.md')) }
+  'explain-this' = { (Test-Path -LiteralPath (At '.kiro/steering/explain-this.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/explain-this.md')) }
   'second-brain-kit' = { (Test-Path -LiteralPath (At '.kiro/steering/project-brain.md')) -or (Test-Path -LiteralPath (At '.kiro/steering/decisions-log.md')) -or (Test-Path -LiteralPath (At '.kiro/hooks/brain-capture.json')) }
   'databricks-setup' = { (Test-Path -LiteralPath (At '.kiro/steering/databricks-setup.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/databricks-setup.md')) }
   'atlassian-setup' = { (Test-Path -LiteralPath (At '.kiro/steering/atlassian-setup.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/atlassian-setup.md')) }
@@ -241,6 +242,9 @@ $Checks = @{
   'response-style' = {
     C-File 'Response Style' '~/.kiro/steering/explain-mode.md' $null
     C-File 'Response Style' '~/.kiro/steering/brief-mode.md' $null
+  }
+  'explain-this' = {
+    C-File 'Explain This' '.kiro/steering/explain-this.md' '~/.kiro/steering/explain-this.md'
   }
   'second-brain-kit' = {
     C-File 'Second Brain' '~/.kiro/steering/brain-index.md' $null

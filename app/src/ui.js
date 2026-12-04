@@ -60,7 +60,7 @@ export const CATEGORIES = [
 export const catOf = id => CATEGORIES.find(c => c.id === id) || { id: 'other', label: 'Other' };
 export const PURPOSES = [
   { id: 'safety', label: 'Safety', desc: 'Stops destructive commands and leaked secrets.' },
-  { id: 'style', label: 'Agent style', desc: 'How the agent works and talks: teaching mode or short answers.' },
+  { id: 'style', label: 'Agent style', desc: 'How the agent works and talks: teaching mode, short answers, or a plain-language walkthrough of any code.' },
   { id: 'plan', label: 'Plan & build', desc: 'Turn Jira tickets into specs, and give new files a standard header.' },
   { id: 'quality', label: 'Quality & review', desc: 'Review SQL for wrong numbers, line up metric definitions, and keep the repo and its Kiro files tidy.' },
   { id: 'comms', label: 'Status updates', desc: 'Standups, handoffs, changelogs and stale-doc reminders, ready to paste into Jira, Teams and Confluence.' },

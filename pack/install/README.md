@@ -8,10 +8,10 @@ Packages are cumulative: each one includes everything in the one before it.
 
 | Package | Adds | Total |
 |---|---|---|
-| `starter` | Guardian (`no-surprises.md` + `destructive-guard.json` + `guardian-scan.json` + `scripts/guardian.py`, plus a git pre-commit hook), `file-header-on-create.json`, `standup.md`, Meeting Notes (`meeting-notes.md` + `meeting-knowledge.md` + `meeting-knowledge-on-create.json`), Second Brain, Changelog and Docs (`changelog.md` + `docs-reminder-on-stop.json`) | 6 items, 20 files |
-| `intermediate` | SQL Review (`sql-review.md` + `sql-check-on-save.json`), Databricks Setup (`databricks-setup.md`), Atlassian Setup (`atlassian-setup.md`) | 9 items |
-| `advanced` | Repo Hygiene (`steering-doctor.md` + `future-purge.md`), `handoff.md`, `metric-align.md` | 12 items |
-| `all` (default) | Advanced + Response Style, your personal files: `explain-mode.md`, `brief-mode.md` | 13 items |
+| `starter` | Guardian (`no-surprises.md` + `destructive-guard.json` + `guardian-scan.json` + `scripts/guardian.py`, plus a git pre-commit hook), `file-header-on-create.json`, `standup.md`, Meeting Notes (`meeting-notes.md` + `meeting-knowledge.md` + `meeting-knowledge-on-create.json`), Second Brain, Changelog and Docs (`changelog.md` + `docs-reminder-on-stop.json`), `overdrive-help.md`, `onboard.md`, `explain-this.md` | 9 items, 25 files |
+| `intermediate` | SQL Review (`sql-review.md` + `sql-check-on-save.json`), Databricks Setup (`databricks-setup.md`), Atlassian Setup (`atlassian-setup.md`) | 12 items |
+| `advanced` | Repo Hygiene (`steering-doctor.md` + `future-purge.md`), `handoff.md`, `metric-align.md` | 15 items |
+| `all` (default) | Advanced + Response Style, your personal files: `explain-mode.md`, `brief-mode.md` | 16 items |
 
 The Kiro Overdrive directory app shows the same packages with a reason for each item, and an install command for each package.
 
@@ -27,6 +27,9 @@ The Kiro Overdrive directory app shows the same packages with a reason for each 
 ### Skills (type `#name` in chat)
 | Skill | What it does | Needs |
 |---|---|---|
+| `#overdrive-help [topic \| check]` | Lists every command, always-on rule, hook and connection in the repo and your global folder, one line each; `check` runs the setup check after you say yes. | none |
+| `#onboard [business \| <area>]` | A tour for anyone new to the repo or taking it over: business context from `meeting-notes/` first (owners, decisions and why, business terms, open questions), then how to run it, the layout, rules and what's moving. Read-only. | git; Meeting Notes and Second Brain optional |
+| `#explain-this [simple]` | Plain-language walkthrough of selected code, a file or a pasted snippet: grain and steps for SQL, inputs, outputs and side effects for Python. Never edits. | none; Databricks MCP optional |
 | `#standup` | Three-line standup from your commits, decisions log, specs and Jira. | git; Atlassian MCP optional |
 | `#meeting-notes <file>` | Teams or Slack transcript → to-dos, decisions, project- and global-brain entries in `meeting-notes/`, with the original kept in `meeting-notes/original-meeting-notes/`. | Second Brain (in Starter) |
 | `#meeting-knowledge [rebuild]` | Keeps `meeting-notes/knowledge.md`: one file with the decisions in force, definitions, owners, open questions and a timeline merged across every meeting summary. A hook runs it for each new summary; type it to catch up on summaries you added by hand, or `rebuild` to start over. | `#meeting-notes` summaries |
@@ -53,7 +56,7 @@ The Kiro Overdrive directory app shows the same packages with a reason for each 
 File hooks fire on the agent's edits, not on your own edits in the editor.
 
 ### Second brain
-Your global brain (`brain-index.md` plus five `#brain-*` routines) and a brain per repo (`project-brain.md`, `decisions-log.md`, and a capture hook). See [`second-brain/README.md`](../second-brain/README.md).
+Your global brain (`brain-index.md` plus seven `#brain-*` routines, including `#brain-recall` to find what it knows with sources and `#brain-share` to turn it into a page or a teammate's starter brain) and a brain per repo (`project-brain.md`, `decisions-log.md`, and a capture hook). See [`second-brain/README.md`](../second-brain/README.md).
 
 ## Installer options
 

@@ -136,6 +136,7 @@ if ($Level -ge 1) {
   Copy-Pack -Files (Get-Files 'second-brain\project\steering' '*.md') -Dest (Join-Path $repoKiro 'steering')
   Copy-Pack -Files (Get-Files 'second-brain\project\hooks' '*.json') -Dest (Join-Path $repoKiro 'hooks')
   Copy-Pack -Files (Get-Files 'second-brain\global\steering' '*.md') -Dest (Join-Path $GlobalKiro 'steering')
+  Copy-Pack -Files (Get-Files 'second-brain\global\scripts' '*.py') -Dest (Join-Path $GlobalKiro 'scripts')
 }
 
 # --- Personal files (explain-mode, brief-mode) ----------------------------

@@ -125,6 +125,7 @@ if (( LEVEL >= 1 )); then
   copy_pack "$REPO_KIRO/steering" $(files_in second-brain/project/steering '*.md')
   copy_pack "$REPO_KIRO/hooks" $(files_in second-brain/project/hooks '*.json')
   copy_pack "$GLOBAL_KIRO/steering" $(files_in second-brain/global/steering '*.md')
+  copy_pack "$GLOBAL_KIRO/scripts" $(files_in second-brain/global/scripts '*.py')
 fi
 
 if [[ $PERSONAL -eq 1 ]]; then

@@ -17,6 +17,9 @@ global/                         → copy to %USERPROFILE%\.kiro\  (macOS/Linux: 
     brain-prune.md              manual   — #brain-prune: monthly audit interview
     brain-recall.md             manual   — #brain-recall: find what the brain knows about a topic, with sources
     brain-share.md              manual   — #brain-share: a readable page for others, or a starter brain for a teammate
+    brain-browse.md             manual   — #brain-browse: every brain on one read-only page in your browser
+  scripts/                      → copy to %USERPROFILE%\.kiro\scripts\  (macOS/Linux: ~/.kiro/scripts/)
+    brain-ui.py                 builds the #brain-browse page (Python 3.8+, standard library only)
 
 project/                        → copy to <repo>\.kiro\
   steering/
@@ -49,6 +52,7 @@ Writes go to the open workspace by default. The hook lives in the repo and uses 
 | Review + promote | Weekly, ~10 min | `#brain-review` | Agent pre-sorts, interviews you on borderline items, proposes diffs |
 | Prune | Monthly | `#brain-prune` | Agent audits, you confirm removals |
 | Recall | Any time | `#brain-recall <topic>` | Read-only: answers from the brains, meeting knowledge and the log, with a source for every claim |
+| Browse | Any time | `#brain-browse` | Read-only: a page in your browser with every brain, search and warnings. Copy a line's `file:line` into chat to change it; you approve the diff |
 | Share | When someone needs it | `#brain-share page` or `#brain-share starter` | Agent drafts a page (`docs/brain/`) or a starter brain from topic files you pick; you approve every file and redaction |
 
 The IDE can't create manual (button-triggered) hooks, so the on-demand routines are manual steering files. Type `#brain-review` in chat to run one.
@@ -72,7 +76,7 @@ A quick gut check: would you tell someone new to this repo on day one? If yes, p
 
 ## Install by hand
 
-1. Copy `global/steering/*` to `%USERPROFILE%\.kiro\steering\`.
+1. Copy `global/steering/*` to `%USERPROFILE%\.kiro\steering\` and `global/scripts/*` to `%USERPROFILE%\.kiro\scripts\`.
 2. In each repo, copy `project/steering/*` and `project/hooks/*` into `<repo>\.kiro\`.
 3. Open a new Kiro chat in the repo and type `#brain-setup` to fill in `brain-index.md` and `project-brain.md`.
 4. Check that the hook appears in the Kiro Hooks panel. If your Kiro version doesn't recognize the `PostTaskExecution` trigger name, recreate the hook in the panel ("Post Task Execution", then "Ask agent") and paste in the prompt from `brain-capture.json`.

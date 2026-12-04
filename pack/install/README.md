@@ -56,7 +56,7 @@ The Kiro Overdrive directory app shows the same packages with a reason for each 
 File hooks fire on the agent's edits, not on your own edits in the editor.
 
 ### Second brain
-Your global brain (`brain-index.md` plus seven `#brain-*` routines, including `#brain-recall` to find what it knows with sources and `#brain-share` to turn it into a page or a teammate's starter brain) and a brain per repo (`project-brain.md`, `decisions-log.md`, and a capture hook). See [`second-brain/README.md`](../second-brain/README.md).
+Your global brain (`brain-index.md` plus eight `#brain-*` routines, including `#brain-recall` to find what it knows with sources, `#brain-share` to turn it into a page or a teammate's starter brain, and `#brain-browse` to see every brain on one read-only page, built by `~/.kiro/scripts/brain-ui.py`) and a brain per repo (`project-brain.md`, `decisions-log.md`, and a capture hook). See [`second-brain/README.md`](../second-brain/README.md).
 
 ## Installer options
 

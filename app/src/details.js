@@ -345,7 +345,7 @@ function packageSheet(p) {
   fact('Tools', String(entries.length));
   fact('Includes', parent ? `Everything in ${parent.name}, plus ${items.filter(x => x.own).length} more` : 'The core set');
   fact('Who it’s for', p.audience || '');
-  fact('Install time', 'About 2 minutes');
+  fact('Install time', 'Up to 10 minutes');
   body.append(facts);
   body.append(tabs([['items', 'What’s included'], ['install', 'Install all']], s.pkTab, t => { s.pkTab = t; renderDetail($('panel'), ctx); }, 'Package views'));
 
@@ -355,7 +355,7 @@ function packageSheet(p) {
     box.append(el('h3', { className: 'sec-title', textContent: `Install the ${p.name} package` }));
     box.append(el('ol', { className: 'num-steps' }, [
       el('li', {}, [el('span', {}, ['Open your repo in Kiro, then open a terminal: ', ...termKeys(), '.'])]),
-      el('li', {}, [el('span', {}, ['Paste the command and press ', kbd('Enter'), '.'])]),
+      el('li', {}, [el('span', {}, ['Paste the command and press ', kbd('Enter'), '. A command this long can take your terminal 5 to 10 minutes to take in, and it may look stuck. Leave it running.'])]),
       el('li', {}, [el('span', {}, [el('code', { textContent: 'Added:' }), ' marks each new file. ', el('code', { textContent: 'Kept:' }), ' marks files you already had, which aren’t touched.'])]),
       el('li', {}, [el('span', {}, ['The setup check runs last: every line should say ', el('code', { textContent: 'PASS' }), '. ', el('code', { textContent: 'PENDING' }), ' lines are the follow-ups below, to do in Kiro.'])]),
     ]));

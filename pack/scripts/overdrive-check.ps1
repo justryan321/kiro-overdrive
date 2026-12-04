@@ -243,6 +243,8 @@ $Checks = @{
     C-File 'Second Brain' '~/.kiro/steering/brain-prune.md' $null
     C-File 'Second Brain' '~/.kiro/steering/brain-setup.md' $null
     C-File 'Second Brain' '~/.kiro/steering/brain-new-project.md' $null
+    C-File 'Second Brain' '~/.kiro/steering/brain-recall.md' $null
+    C-File 'Second Brain' '~/.kiro/steering/brain-share.md' $null
     C-File 'Second Brain' '.kiro/steering/project-brain.md' $null
     C-File 'Second Brain' '.kiro/steering/decisions-log.md' $null
     C-File 'Second Brain' '.kiro/hooks/brain-capture.json' $null

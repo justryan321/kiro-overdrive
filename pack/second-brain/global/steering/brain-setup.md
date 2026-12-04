@@ -28,6 +28,7 @@ I can answer "skip" for any item.
 ## 4. Propose, then write
 - Show both files fully filled in, with a short note of which values came from the repo and which came from me.
 - Delete placeholder lines I skipped rather than leaving `<…>` text behind. Don't invent topic files: leave the topic table with a single `add later` row if I gave none.
+- Keep topic table rows that are already filled in and point to a file that exists (for example from a starter brain a teammate shared with `#brain-share starter`). Only replace rows that still hold `<placeholders>`.
 - Keep each file under about 2 KB.
 - Write `project-brain.md` after I approve it. Write `brain-index.md` only after I approve that file separately; that approval counts as my permission to edit the global brain.
 - Change no other files. Leave `decisions-log.md` alone.

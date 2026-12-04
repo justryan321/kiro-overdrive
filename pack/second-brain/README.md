@@ -15,6 +15,8 @@ global/                         → copy to %USERPROFILE%\.kiro\  (macOS/Linux: 
     brain-capture.md            manual   — #brain-capture: on-demand "remember this session"
     brain-review.md             manual   — #brain-review: weekly triage + promote interview
     brain-prune.md              manual   — #brain-prune: monthly audit interview
+    brain-recall.md             manual   — #brain-recall: find what the brain knows about a topic, with sources
+    brain-share.md              manual   — #brain-share: a readable page for others, or a starter brain for a teammate
 
 project/                        → copy to <repo>\.kiro\
   steering/
@@ -46,6 +48,8 @@ Writes go to the open workspace by default. The hook lives in the repo and uses 
 | Consolidate (meetings) | Automatic, after each `#meeting-notes` | `#meeting-knowledge` (catch up) or `#meeting-knowledge rebuild` | A hook merges each new summary into `meeting-notes/knowledge.md`; newest meeting wins |
 | Review + promote | Weekly, ~10 min | `#brain-review` | Agent pre-sorts, interviews you on borderline items, proposes diffs |
 | Prune | Monthly | `#brain-prune` | Agent audits, you confirm removals |
+| Recall | Any time | `#brain-recall <topic>` | Read-only: answers from the brains, meeting knowledge and the log, with a source for every claim |
+| Share | When someone needs it | `#brain-share page` or `#brain-share starter` | Agent drafts a page (`docs/brain/`) or a starter brain from topic files you pick; you approve every file and redaction |
 
 The IDE can't create manual (button-triggered) hooks, so the on-demand routines are manual steering files. Type `#brain-review` in chat to run one.
 

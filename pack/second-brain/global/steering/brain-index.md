@@ -37,3 +37,5 @@ If a task matches a row above, load that file before starting.
 - `#brain-capture`: save learnings from this session to the log
 - `#brain-review`: weekly triage and promote (interview)
 - `#brain-prune`: monthly audit (interview)
+- `#brain-recall`: find what the brain knows about a topic, with sources
+- `#brain-share`: a readable page for others, or a starter brain for a teammate

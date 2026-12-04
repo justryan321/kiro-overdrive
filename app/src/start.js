@@ -22,7 +22,7 @@ export function mountStart(node, c) {
         el('span', { className: 'w3', textContent: 'faster.' }), el('span', { className: 'w1', textContent: 'safer.', attrs: { 'aria-hidden': 'true' } })
       ])])
     ]),
-    el('p', { className: 'hero-sub up d1', textContent: 'One terminal command adds safety checks, project memory and a set of chat commands to your repo. About two minutes, and it never overwrites your files.' }),
+    el('p', { className: 'hero-sub up d1', textContent: 'One terminal command adds safety checks, project memory and a set of chat commands to your repo. Allow up to 10 minutes, and it never overwrites your files.' }),
     el('div', { className: 'prereq-row up d2' }, [
       el('span', { textContent: 'You’ll need' }),
       el('span', { className: 'chip-soft violet', textContent: 'Kiro' }),
@@ -199,6 +199,8 @@ function stepInstall(p) {
     ]),
     el('div', { className: 'step-actions' }, [copyBtn]),
     el('ul', { className: 'step-notes' }, [
+      el('li', {}, [el('b', { textContent: 'Give it up to 10 minutes. ' }), `The command is ${lines.length.toLocaleString('en-US')} lines, so the terminal can take 5 to 10 minutes to take it in, and it may look stuck while it does${mac ? ' (zsh shows ' : '.'}`, mac ? el('code', { textContent: '>....' }) : null, mac ? ').' : null, ' Leave it running. It’s done when you see ', el('code', { textContent: 'Install verified' }), ' or ', el('code', { textContent: 'Setup complete' }), '.']),
+      mac ? el('li', {}, ['Faster on Mac: copy the command, then run ', el('code', { textContent: 'pbpaste > /tmp/kiro-install.sh && bash /tmp/kiro-install.sh' }), ' from your repo’s root folder instead of pasting it. It finishes in a few seconds.']) : null,
       el('li', {}, ['You’ll see ', el('code', { textContent: 'Added:' }), ' for each new file and ', el('code', { textContent: 'Kept:' }), ' for files you already had. Nothing of yours is overwritten.']),
       el('li', {}, ['It ends with a setup check: one ', el('code', { textContent: 'PASS' }), ' line for each thing that’s confirmed working. More on that in the next step.']),
       el('li', { textContent: 'Safe to re-run. Moving up a package later? Run the bigger package’s command: it only adds what’s new.' }),

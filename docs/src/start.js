@@ -254,18 +254,18 @@ function stepCheck(p, setup) {
 }
 
 function stepTry() {
-  const e = ctx.entry('standup');
-  const tag = (e && (e.inclusion || '').match(/#[\w-]+/)?.[0]) || '#standup';
+  const e = ctx.entry('overdrive-help');
+  const tag = (e && (e.inclusion || '').match(/#[\w-]+/)?.[0]) || '#overdrive-help';
   const prompt = [tag, (e && e.examplePrompt || '').trim()].filter(Boolean).join(' ');
   return [
     el('h2', { className: 'step-title', textContent: 'Try your first command' }),
-    el('p', { className: 'step-lead' }, ['In a Kiro chat, type ', el('code', { className: 'code-violet', textContent: tag }), '. It reads your commits, specs and Jira tickets and writes something like this:']),
+    el('p', { className: 'step-lead' }, ['In a Kiro chat, type ', el('code', { className: 'code-violet', textContent: tag }), '. It lists every command, rule and hook you just installed, with one line on each, something like this:']),
     el('div', { className: 'chat' }, [
       el('div', { className: 'bubble me', textContent: prompt }),
       el('div', { className: 'bubble typing', attrs: { 'aria-hidden': 'true' } }, [el('span', { className: 'tdot' }), el('span', { className: 'tdot' }), el('span', { className: 'tdot' })]),
-      el('div', { className: 'bubble kiro reply' }, [el('span', { className: 'kiro-tag', textContent: 'Kiro' }), el('pre', { textContent: (e && e.exampleReply) || 'Yesterday, today and blockers, ready to paste.' })])
+      el('div', { className: 'bubble kiro reply' }, [el('span', { className: 'kiro-tag', textContent: 'Kiro' }), el('pre', { textContent: (e && e.exampleReply) || 'Every command, rule and hook in this repo, one line each.' })])
     ]),
-    el('p', { className: 'step-foot' }, ['More to try: ', el('code', { textContent: '#meeting-notes' }), ' turns a transcript into to-dos, and ', el('code', { textContent: '#changelog' }), ' writes release notes after a merge.'])
+    el('p', { className: 'step-foot' }, ['More to try: ', el('code', { textContent: '#standup' }), ' drafts your standup, ', el('code', { textContent: '#onboard' }), ' tours the repo, business context first, and ', el('code', { textContent: '#explain-this' }), ' walks through any selected code.'])
   ];
 }
 

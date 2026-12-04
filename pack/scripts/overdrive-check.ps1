@@ -143,12 +143,12 @@ function C-DatabricksProfile($t, $fix) {
 function C-Exists($t, $rel, $label, $fix) { if (Test-Path -LiteralPath (At $rel)) { Say PASS $t $label } else { Say PENDING $t "$rel doesn't exist yet" $fix } }
 $S.Triggers = @('PreToolUse', 'PostToolUse', 'Stop', 'PostTaskExecution', 'SessionStart', 'PostFileSave', 'PostFileCreate')
 $rerun = 'powershell -ExecutionPolicy Bypass -File .kiro\scripts\overdrive-check.ps1'
-$All = @('metric-align', 'safety-rails', 'sql-review-kit', 'changelog-docs-kit', 'file-header-on-create', 'repo-hygiene', 'handoff', 'ticket-to-spec', 'standup', 'meeting-notes', 'response-style', 'second-brain-kit', 'databricks-setup', 'atlassian-setup')
+$All = @('metric-align', 'safety-rails', 'sql-review-kit', 'changelog-docs-kit', 'file-header-on-create', 'repo-hygiene', 'handoff', 'onboard', 'ticket-to-spec', 'overdrive-help', 'standup', 'meeting-notes', 'response-style', 'explain-this', 'second-brain-kit', 'databricks-setup', 'atlassian-setup')
 $Packages = @{
-  'starter' = @('safety-rails', 'file-header-on-create', 'standup', 'changelog-docs-kit', 'meeting-notes', 'second-brain-kit')
-  'intermediate' = @('safety-rails', 'file-header-on-create', 'standup', 'changelog-docs-kit', 'meeting-notes', 'second-brain-kit', 'sql-review-kit', 'databricks-setup', 'atlassian-setup')
-  'advanced' = @('safety-rails', 'file-header-on-create', 'standup', 'changelog-docs-kit', 'meeting-notes', 'second-brain-kit', 'sql-review-kit', 'databricks-setup', 'atlassian-setup', 'repo-hygiene', 'handoff', 'metric-align')
-  'all' = @('safety-rails', 'file-header-on-create', 'standup', 'changelog-docs-kit', 'meeting-notes', 'second-brain-kit', 'sql-review-kit', 'databricks-setup', 'atlassian-setup', 'repo-hygiene', 'handoff', 'metric-align', 'response-style')
+  'starter' = @('safety-rails', 'overdrive-help', 'file-header-on-create', 'standup', 'changelog-docs-kit', 'meeting-notes', 'second-brain-kit', 'onboard', 'explain-this')
+  'intermediate' = @('safety-rails', 'overdrive-help', 'file-header-on-create', 'standup', 'changelog-docs-kit', 'meeting-notes', 'second-brain-kit', 'onboard', 'explain-this', 'sql-review-kit', 'databricks-setup', 'atlassian-setup')
+  'advanced' = @('safety-rails', 'overdrive-help', 'file-header-on-create', 'standup', 'changelog-docs-kit', 'meeting-notes', 'second-brain-kit', 'onboard', 'explain-this', 'sql-review-kit', 'databricks-setup', 'atlassian-setup', 'repo-hygiene', 'handoff', 'metric-align')
+  'all' = @('safety-rails', 'overdrive-help', 'file-header-on-create', 'standup', 'changelog-docs-kit', 'meeting-notes', 'second-brain-kit', 'onboard', 'explain-this', 'sql-review-kit', 'databricks-setup', 'atlassian-setup', 'repo-hygiene', 'handoff', 'metric-align', 'response-style')
 }
 $Detect = @{
   'metric-align' = { (Test-Path -LiteralPath (At '.kiro/steering/metric-align.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/metric-align.md')) }
@@ -158,10 +158,13 @@ $Detect = @{
   'file-header-on-create' = { (Test-Path -LiteralPath (At '.kiro/hooks/file-header-on-create.json')) -or (Test-Path -LiteralPath (At '~/.kiro/hooks/file-header-on-create.json')) }
   'repo-hygiene' = { (Test-Path -LiteralPath (At '.kiro/steering/steering-doctor.md')) -or (Test-Path -LiteralPath (At '.kiro/steering/future-purge.md')) }
   'handoff' = { (Test-Path -LiteralPath (At '.kiro/steering/handoff.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/handoff.md')) }
+  'onboard' = { (Test-Path -LiteralPath (At '.kiro/steering/onboard.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/onboard.md')) }
   'ticket-to-spec' = { (Test-Path -LiteralPath (At '.kiro/steering/ticket-to-spec.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/ticket-to-spec.md')) }
+  'overdrive-help' = { (Test-Path -LiteralPath (At '.kiro/steering/overdrive-help.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/overdrive-help.md')) }
   'standup' = { (Test-Path -LiteralPath (At '.kiro/steering/standup.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/standup.md')) }
   'meeting-notes' = { (Test-Path -LiteralPath (At '.kiro/steering/meeting-notes.md')) -or (Test-Path -LiteralPath (At '.kiro/steering/meeting-knowledge.md')) -or (Test-Path -LiteralPath (At '.kiro/hooks/meeting-knowledge-on-create.json')) }
   'response-style' = { (Test-Path -LiteralPath (At '~/.kiro/steering/explain-mode.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/brief-mode.md')) }
+  'explain-this' = { (Test-Path -LiteralPath (At '.kiro/steering/explain-this.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/explain-this.md')) }
   'second-brain-kit' = { (Test-Path -LiteralPath (At '.kiro/steering/project-brain.md')) -or (Test-Path -LiteralPath (At '.kiro/steering/decisions-log.md')) -or (Test-Path -LiteralPath (At '.kiro/hooks/brain-capture.json')) }
   'databricks-setup' = { (Test-Path -LiteralPath (At '.kiro/steering/databricks-setup.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/databricks-setup.md')) }
   'atlassian-setup' = { (Test-Path -LiteralPath (At '.kiro/steering/atlassian-setup.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/atlassian-setup.md')) }
@@ -216,9 +219,17 @@ $Checks = @{
     if (Once 'tool:git:::') { C-Tool 'Handoff' 'git' 'required' }
     if (Once 'git-repo') { C-GitRepo 'Handoff' }
   }
+  'onboard' = {
+    C-File 'Onboard' '.kiro/steering/onboard.md' '~/.kiro/steering/onboard.md'
+    if (Once 'tool:git:::') { C-Tool 'Onboard' 'git' 'required' }
+    if (Once 'git-repo') { C-GitRepo 'Onboard' }
+  }
   'ticket-to-spec' = {
     C-File 'Ticket to Spec' '.kiro/steering/ticket-to-spec.md' '~/.kiro/steering/ticket-to-spec.md'
     if (Once 'mcp:atlassian:::.kiro/settings/mcp.json,~/.kiro/settings/mcp.json') { C-Mcp 'Ticket to Spec' 'required' 'Jira and Confluence connection' '"atlassian[^"]*"[^,{}"]*:|mcp\.atlassian\.com' 'mcp\.atlassian\.com/v1/' 'type /atlassian-setup in a Kiro chat' @('.kiro/settings/mcp.json', '~/.kiro/settings/mcp.json') }
+  }
+  'overdrive-help' = {
+    C-File 'Overdrive Help' '.kiro/steering/overdrive-help.md' '~/.kiro/steering/overdrive-help.md'
   }
   'standup' = {
     C-File 'Standup' '.kiro/steering/standup.md' '~/.kiro/steering/standup.md'
@@ -236,6 +247,9 @@ $Checks = @{
     C-File 'Response Style' '~/.kiro/steering/explain-mode.md' $null
     C-File 'Response Style' '~/.kiro/steering/brief-mode.md' $null
   }
+  'explain-this' = {
+    C-File 'Explain This' '.kiro/steering/explain-this.md' '~/.kiro/steering/explain-this.md'
+  }
   'second-brain-kit' = {
     C-File 'Second Brain' '~/.kiro/steering/brain-index.md' $null
     C-File 'Second Brain' '~/.kiro/steering/brain-capture.md' $null
@@ -243,6 +257,8 @@ $Checks = @{
     C-File 'Second Brain' '~/.kiro/steering/brain-prune.md' $null
     C-File 'Second Brain' '~/.kiro/steering/brain-setup.md' $null
     C-File 'Second Brain' '~/.kiro/steering/brain-new-project.md' $null
+    C-File 'Second Brain' '~/.kiro/steering/brain-recall.md' $null
+    C-File 'Second Brain' '~/.kiro/steering/brain-share.md' $null
     C-File 'Second Brain' '.kiro/steering/project-brain.md' $null
     C-File 'Second Brain' '.kiro/steering/decisions-log.md' $null
     C-File 'Second Brain' '.kiro/hooks/brain-capture.json' $null

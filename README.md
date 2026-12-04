@@ -24,11 +24,11 @@ kiro-overdrive/
 │  └─ public/
 │     ├─ index.html          the page shell
 │     └─ data/
-│        ├─ entries.json     the 14 directory entries, with every file's text embedded
+│        ├─ entries.json     the 17 directory entries, with every file's text embedded
 │        └─ packages.json    Starter / Intermediate / Advanced
 ├─ pack/                     the Kiro files themselves
 │  ├─ steering/              rules: no-surprises, explain-mode, brief-mode
-│  ├─ skills/                #commands: standup, meeting-notes, meeting-knowledge, sql-review, ticket-to-spec, handoff, …
+│  ├─ skills/                #commands: overdrive-help, onboard, explain-this, standup, meeting-notes, sql-review, handoff, …
 │  ├─ hooks/                 automatic checks
 │  ├─ scripts/               guardian.py (Guardian's scanner, Python 3.8+) and overdrive-check.sh/.ps1 (the setup check, generated)
 │  ├─ second-brain/          memory system (global brain + repo brain)

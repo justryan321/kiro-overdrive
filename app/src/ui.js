@@ -65,7 +65,7 @@ export const PURPOSES = [
   { id: 'quality', label: 'Quality & review', desc: 'Review SQL for wrong numbers, line up metric definitions, and keep the repo and its Kiro files tidy.' },
   { id: 'comms', label: 'Status updates', desc: 'Standups, handoffs, changelogs and stale-doc reminders, ready to paste into Jira, Teams and Confluence.' },
   { id: 'connect', label: 'Connections', desc: 'Connect Jira, Confluence and Databricks to Kiro, signed in with OAuth.' },
-  { id: 'memory', label: 'Memory', desc: 'Notes Kiro reads in every chat: your projects, decisions, and what your meetings agreed.' },
+  { id: 'memory', label: 'Memory', desc: 'Notes Kiro reads in every chat: your projects, decisions, and what your meetings agreed. Search them, share them, or tour them when you’re new to a repo.' },
 ];
 export const OTHER_PURPOSE = { id: 'other', label: 'Other', desc: 'Entries that don’t have a purpose yet.' };
 export const purposeOf = e => PURPOSES.find(p => p.id === e.purpose) || OTHER_PURPOSE;

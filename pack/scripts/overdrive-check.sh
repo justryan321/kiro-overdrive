@@ -7,7 +7,7 @@
 #   bash .kiro/scripts/overdrive-check.sh --expect standup,handoff
 # PASS: done. FAIL: broken, with the fix after "->" (exit 1). PENDING: a step to do in Kiro. INFO: optional.
 TRIGGERS='PreToolUse PostToolUse Stop PostTaskExecution SessionStart PostFileSave PostFileCreate'
-ALL='metric-align safety-rails sql-review-kit changelog-docs-kit file-header-on-create repo-hygiene handoff ticket-to-spec standup meeting-notes response-style second-brain-kit databricks-setup atlassian-setup'
+ALL='metric-align safety-rails sql-review-kit changelog-docs-kit file-header-on-create repo-hygiene handoff onboard ticket-to-spec standup meeting-notes response-style second-brain-kit databricks-setup atlassian-setup'
 ROOT="." EXPECT="" PACKAGE=""
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -183,10 +183,10 @@ c_exists() {  # title path label fix
 rerun='bash .kiro/scripts/overdrive-check.sh'
 case "$PACKAGE" in
   "") ;;
-  starter) EXPECT="safety-rails,file-header-on-create,standup,changelog-docs-kit,meeting-notes,second-brain-kit${EXPECT:+,$EXPECT}"; rerun="$rerun --package starter" ;;
-  intermediate) EXPECT="safety-rails,file-header-on-create,standup,changelog-docs-kit,meeting-notes,second-brain-kit,sql-review-kit,databricks-setup,atlassian-setup${EXPECT:+,$EXPECT}"; rerun="$rerun --package intermediate" ;;
-  advanced) EXPECT="safety-rails,file-header-on-create,standup,changelog-docs-kit,meeting-notes,second-brain-kit,sql-review-kit,databricks-setup,atlassian-setup,repo-hygiene,handoff,metric-align${EXPECT:+,$EXPECT}"; rerun="$rerun --package advanced" ;;
-  all) EXPECT="safety-rails,file-header-on-create,standup,changelog-docs-kit,meeting-notes,second-brain-kit,sql-review-kit,databricks-setup,atlassian-setup,repo-hygiene,handoff,metric-align,response-style${EXPECT:+,$EXPECT}"; rerun="$rerun --package all" ;;
+  starter) EXPECT="safety-rails,file-header-on-create,standup,changelog-docs-kit,meeting-notes,second-brain-kit,onboard${EXPECT:+,$EXPECT}"; rerun="$rerun --package starter" ;;
+  intermediate) EXPECT="safety-rails,file-header-on-create,standup,changelog-docs-kit,meeting-notes,second-brain-kit,onboard,sql-review-kit,databricks-setup,atlassian-setup${EXPECT:+,$EXPECT}"; rerun="$rerun --package intermediate" ;;
+  advanced) EXPECT="safety-rails,file-header-on-create,standup,changelog-docs-kit,meeting-notes,second-brain-kit,onboard,sql-review-kit,databricks-setup,atlassian-setup,repo-hygiene,handoff,metric-align${EXPECT:+,$EXPECT}"; rerun="$rerun --package advanced" ;;
+  all) EXPECT="safety-rails,file-header-on-create,standup,changelog-docs-kit,meeting-notes,second-brain-kit,onboard,sql-review-kit,databricks-setup,atlassian-setup,repo-hygiene,handoff,metric-align,response-style${EXPECT:+,$EXPECT}"; rerun="$rerun --package all" ;;
   *) echo "Unknown package: $PACKAGE"; exit 2 ;;
 esac
 installed_metric_align() { [ -e "$(at '.kiro/steering/metric-align.md')" ] || [ -e "$(at '~/.kiro/steering/metric-align.md')" ]; }
@@ -196,6 +196,7 @@ installed_changelog_docs_kit() { [ -e "$(at '.kiro/steering/changelog.md')" ] ||
 installed_file_header_on_create() { [ -e "$(at '.kiro/hooks/file-header-on-create.json')" ] || [ -e "$(at '~/.kiro/hooks/file-header-on-create.json')" ]; }
 installed_repo_hygiene() { [ -e "$(at '.kiro/steering/steering-doctor.md')" ] || [ -e "$(at '.kiro/steering/future-purge.md')" ]; }
 installed_handoff() { [ -e "$(at '.kiro/steering/handoff.md')" ] || [ -e "$(at '~/.kiro/steering/handoff.md')" ]; }
+installed_onboard() { [ -e "$(at '.kiro/steering/onboard.md')" ] || [ -e "$(at '~/.kiro/steering/onboard.md')" ]; }
 installed_ticket_to_spec() { [ -e "$(at '.kiro/steering/ticket-to-spec.md')" ] || [ -e "$(at '~/.kiro/steering/ticket-to-spec.md')" ]; }
 installed_standup() { [ -e "$(at '.kiro/steering/standup.md')" ] || [ -e "$(at '~/.kiro/steering/standup.md')" ]; }
 installed_meeting_notes() { [ -e "$(at '.kiro/steering/meeting-notes.md')" ] || [ -e "$(at '.kiro/steering/meeting-knowledge.md')" ] || [ -e "$(at '.kiro/hooks/meeting-knowledge-on-create.json')" ]; }
@@ -251,6 +252,11 @@ check_handoff() {
   c_file 'Handoff' '.kiro/steering/handoff.md' '~/.kiro/steering/handoff.md'
   once 'tool:git:::' && c_tool 'Handoff' git required
   once git-repo && c_git_repo 'Handoff'
+}
+check_onboard() {
+  c_file 'Onboard' '.kiro/steering/onboard.md' '~/.kiro/steering/onboard.md'
+  once 'tool:git:::' && c_tool 'Onboard' git required
+  once git-repo && c_git_repo 'Onboard'
 }
 check_ticket_to_spec() {
   c_file 'Ticket to Spec' '.kiro/steering/ticket-to-spec.md' '~/.kiro/steering/ticket-to-spec.md'

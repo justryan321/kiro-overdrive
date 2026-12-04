@@ -30,6 +30,10 @@
       {
         "id": "second-brain-kit",
         "why": "Kiro remembers your projects, conventions and decisions across sessions, and Meeting Notes needs it to log project learnings and write approved items to your global brain."
+      },
+      {
+        "id": "onboard",
+        "why": "Anyone new to the repo, or taking it over, gets the business context from your meeting notes first (owners, decisions and why, business terms), then a tour of the code."
       }
     ],
     "addons": [
@@ -38,7 +42,7 @@
         "why": "Turn on `#explain-mode` when you're new to a codebase or to SQL and Python, and `#brief-mode` when you want speed. Both are off until you ask."
       }
     ],
-    "updatedAt": 1796200932184,
+    "updatedAt": 1796353957803,
     "setup": [
       {
         "id": "brain-setup",

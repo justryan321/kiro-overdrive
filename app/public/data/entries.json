@@ -367,6 +367,56 @@
     "createdBy": null
   },
   {
+    "id": "onboard",
+    "title": "Onboard",
+    "category": "skill",
+    "purpose": "memory",
+    "path": ".kiro/steering/onboard.md",
+    "tags": [
+      "onboarding",
+      "handover",
+      "meetings"
+    ],
+    "inclusion": "manual  (#onboard)",
+    "summary": "For anyone new to a repo or taking it over: a guided tour that starts with the business (owners, decisions and their reasons, business terms, open questions) from your meeting notes, then how to run it, the layout, the rules and what’s moving now. Read-only.",
+    "prereqs": [
+      {
+        "name": "git",
+        "need": "required",
+        "why": "Shows the busiest folders, who works where and what changed recently."
+      },
+      {
+        "name": "Meeting Notes",
+        "need": "optional",
+        "why": "The business section comes from `meeting-notes/knowledge.md` and the meeting summaries. Without them, the tour covers the code only and says so.",
+        "link": "meeting-notes"
+      },
+      {
+        "name": "Second Brain",
+        "need": "optional",
+        "why": "Adds the project brain’s commands and rules, and recent decisions-log entries.",
+        "link": "second-brain-kit"
+      }
+    ],
+    "installSteps": "Works best in a repo that has `meeting-notes/` and a filled-in project brain, for example one where the previous owner ran `#meeting-notes` and `#brain-setup`, or left a `#handoff` doc.\nIt never reads `meeting-notes/original-meeting-notes/`, only the cleaned-up summaries.\nIt changes nothing on its own: saving the tour as `docs/onboarding.md` or running the test command each needs your yes.",
+    "testSteps": "In a repo with `meeting-notes/knowledge.md`, open a new Kiro chat and type `#onboard`.\nPass: the tour opens with The business: what the business needs, who’s who, decisions in force with their reasons, business terms and open questions, each linked to the meeting it came from. Nothing is quoted from `original-meeting-notes/`.\nType `#onboard business`. Pass: only the business section.\nIn a repo with no `meeting-notes/`, type `#onboard`. Pass: the code tour, with one line saying meeting notes were skipped and how to start them.\nPass: every command it lists says where it found it, and it suggests three small first tasks with a file or ticket each.",
+    "checks": [
+      {
+        "type": "tool",
+        "name": "git"
+      },
+      {
+        "type": "git-repo"
+      }
+    ],
+    "examplePrompt": " ",
+    "exampleReply": "# Welcome to dc-forecast\nWeekly demand forecasts per distribution centre for the supply planning team. Sources: handoff by Sam (Nov 21) · 9 meetings, Sep 4 to Nov 28 · project brain · git\n\n## A. The business\n**What the business needs:** planners order stock from these forecasts every Monday; the goal agreed for Q1 is MAPE under 12% at DC level.\n**Who’s who:** Priya owns the holiday calendar table · Marco signs off metric changes · Sam (until Dec 2) owns the nightly accuracy job\n**Decisions in force:** returns are excluded from MAPE (because they’re booked a week late), [Nov 28](meeting-notes/2026-11-28-forecast-sync.md)\n**Open questions:** do promo weeks count toward the Q1 target? (Marco)\n\n## B. The code\n**How to run it:** `pytest -q` (pyproject.toml) · `databricks bundle deploy -t dev` (README)\n…",
+    "createdAt": 1796353957803,
+    "updatedAt": 1796353957803,
+    "content": "---\ninclusion: manual\nname: onboard\ndescription: \"#onboard [business | <area>]: a guided tour of this repo for someone new to it or taking it over: the business context from meeting notes first, then how to run it, the layout, the rules and what's moving now.\"\n---\n\n# #onboard\n\nRun this when I type `#onboard`. I'm new to this repo, or taking it over from someone. Read-only: never change, commit or run anything without my yes.\n\n- `#onboard`: the full tour, business context first.\n- `#onboard business`: only part A, the business context.\n- `#onboard <area>` (a folder, table, metric or topic): the full tour, narrowed to that area.\n\nTarget: one reply I can read in five minutes. Link to sources rather than pasting them.\n\n## 1. Gather (read-only, in parallel)\nNote every source that doesn't exist; step 4 says what was skipped.\n\n- **Handoff:** the newest `docs/handoff/*.md`. If there is one, start from it: it was written for exactly this moment. Say who wrote it and when.\n- **Meeting notes** (for part A):\n  - `meeting-notes/knowledge.md`: Topics, Decisions in force, Definitions and conventions, Who owns what, Open questions and risks, Superseded decisions, Meetings.\n  - If there's no `knowledge.md` but there are meeting summaries (`meeting-notes/YYYY-MM-DD-<slug>.md`), read the summaries directly, newest first; where they disagree, the newest meeting wins.\n  - `meeting-notes/todo.md`: the Open and Waiting on sections.\n  - **Never read** `meeting-notes/original-meeting-notes/`. The summaries are already triaged and redacted; the originals are not.\n- **Project brain:** `.kiro/steering/project-brain.md` and the topic files it lists; `docs/brain/*.md` if `#brain-share` made one.\n- **Decisions log:** `.kiro/steering/decisions-log.md`, last 30 days. These are unreviewed, so label anything from here \"not reviewed yet\".\n- **Repo docs:** `README`, `CONTRIBUTING`, and anything under `docs/` whose name suggests setup or architecture.\n- **Specs:** `.kiro/specs/*/tasks.md` with unchecked tasks.\n- **Git (last 90 days):**\n  - the most-changed top-level folders: `git log --since=\"90 days ago\" --name-only --pretty=format: | cut -d/ -f1 | sort | uniq -c | sort -rn | head`\n  - who commits where: `git shortlog -sn --since=\"90 days ago\" -- <folder>` for the top five folders\n  - the last 10 merges or commits on the default branch, for \"what's moving\"\n\n## 2. Check before you claim\n- **Commands:** only list a build, test or run command that you found in `project-brain.md`, `package.json`, `Makefile`, `pyproject.toml`, CI config or the README. Say where each one came from. Never guess one.\n- **Owners:** combine `knowledge.md` → Who owns what with the git history. If they disagree (the named owner hasn't committed in 90 days and someone else has), show both.\n- **Freshness:** if the newest meeting summary is more than 60 days old, say the business context may be out of date and name who to check with, from Who owns what.\n\n## 3. Write the tour\n\n```markdown\n# Welcome to <project>\n<one line: what it is and who it's for>. Sources: <handoff by X, dated …> · <n> meetings from <first> to <last> · project brain · git\n\n## A. The business\n**What the business needs:** 2–4 lines from knowledge.md Topics and the latest meeting TL;DRs: the problem, who it serves, what success looks like.\n**Who's who**\n| Area, table or deliverable | Owner or contact | Source |\n**Decisions in force**: each with its reason and meeting date, linked: \"Returns are excluded from MAPE (because they're booked a week late), [2026-11-28](meeting-notes/2026-11-28-forecast-sync.md)\"\n**Business terms**: definitions and conventions, one line each\n**Changed course**: superseded decisions, so you don't bring them back\n**Open questions and risks**\n**Open commitments**: from todo.md (Open, Waiting on), labelled \"from the previous owner's meeting to-dos\"\n**Recent meetings**: the last five, date and title, linked\n\n## B. The code\n**How to run it**: commands, each with where it came from\n**Map**: top-level folders, one line each, the busiest first\n**Rules that catch people out**: from the project brain, \"When X, do Y (because Z)\"\n**What's moving now**: recent merges, open specs, unreviewed log entries\n**Who to ask**: a merged list from A and the git history\n\n## C. Your first three tasks\nSmall, real, and safe: an unchecked spec task, an open question from A that the code could answer, a TODO in a busy folder. One line each, with the file or ticket.\n```\n\n- Drop a section when it has nothing, rather than writing \"None\". The one exception is A: if there are no meeting notes, keep the heading and write one line saying so (step 4).\n- Each point in A links to its meeting summary or `knowledge.md` line.\n- Keep names as they appear in the notes. No personal details beyond role and what they own.\n\n## 4. Say what you skipped\nOne line at the end listing missing sources and what each would have added, for example:\n- \"No meeting notes: run `#meeting-notes <file>` after your next meeting to start collecting the business context.\"\n- \"Meeting summaries but no knowledge.md: run `#meeting-knowledge` to merge them.\"\n- \"Project brain still has placeholders: run `#brain-setup`.\"\n\n## 5. Offer, don't do\n- Save the tour as `docs/onboarding.md` (ask before creating `docs/`).\n- Run the test command found in step 2, shown first, so I see the repo working.\n- Answer follow-ups: `#brain-recall <topic>` digs into any point with sources.\n",
+    "createdBy": null
+  },
+  {
     "id": "ticket-to-spec",
     "title": "Ticket to Spec",
     "category": "skill",

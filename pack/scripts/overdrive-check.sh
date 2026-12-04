@@ -295,6 +295,8 @@ check_second_brain_kit() {
   c_file 'Second Brain' '~/.kiro/steering/brain-new-project.md'
   c_file 'Second Brain' '~/.kiro/steering/brain-recall.md'
   c_file 'Second Brain' '~/.kiro/steering/brain-share.md'
+  c_file 'Second Brain' '~/.kiro/steering/brain-browse.md'
+  c_file 'Second Brain' '~/.kiro/scripts/brain-ui.py'
   c_file 'Second Brain' '.kiro/steering/project-brain.md'
   c_file 'Second Brain' '.kiro/steering/decisions-log.md'
   c_file 'Second Brain' '.kiro/hooks/brain-capture.json'

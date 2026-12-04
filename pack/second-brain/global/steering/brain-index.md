@@ -30,6 +30,7 @@ If a task matches a row above, load that file before starting.
 - If this workspace has no `.kiro/steering/` folder, ask before creating one. Don't fall back to global.
 - If multiple workspace roots are open, ask which project the note belongs to.
 - Never rewrite or delete topic files outside `#brain-review` or `#brain-prune`.
+- Except: when I ask to change a specific brain line (e.g. a `file:line` from `#brain-browse`), show the diff and apply it after my yes, global files included.
 
 ## Brain routines
 - `#brain-setup`: fill in or refresh these placeholders
@@ -39,3 +40,4 @@ If a task matches a row above, load that file before starting.
 - `#brain-prune`: monthly audit (interview)
 - `#brain-recall`: find what the brain knows about a topic, with sources
 - `#brain-share`: a readable page for others, or a starter brain for a teammate
+- `#brain-browse`: see every brain on one read-only page

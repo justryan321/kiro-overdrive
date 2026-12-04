@@ -103,6 +103,7 @@ Most of the value is in what you already know about your work. Move it in delibe
 | Friday | `#future-purge`, `#brain-review` | Park dead files, promote this week's learnings |
 | Monthly | `#brain-prune`, `#steering-doctor` | Keep the brain and steering small and true |
 | Before PTO | `#handoff` | A state-of-the-work doc for whoever covers |
+| "What do my brains say?" | `#brain-browse` | Every brain on one read-only page in your browser, with search and what needs attention |
 | Someone needs the context | `#brain-share page` or `#brain-share starter` | A readable page in `docs/brain/`, or a starter brain for a teammate |
 
 ## Step 6 (optional): If others work in the repo too

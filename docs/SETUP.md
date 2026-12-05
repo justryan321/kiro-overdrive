@@ -25,7 +25,7 @@ pack/
 - [ ] Optional, but some skills get better with them:
   - GitHub CLI (`gh`), signed in: `#changelog` reads PR descriptions.
 - [ ] Connect MCP servers. After Step 2 installs the pack, type these in a Kiro chat; each walks you through it with OAuth in your browser:
-  - **`/atlassian-setup`** (Jira and Confluence): used by `#standup`.
+  - **`/atlassian-setup`** (Jira and Confluence): used by `#standup`. It isn't in a package; install it from Explore in the directory app first.
   - **`/databricks-setup`**: used by `#sql-review` checks and the SQL guard.
   - Keep API keys and tokens in your user-level config. Never commit them.
 
@@ -37,9 +37,11 @@ Pick a package. Each one includes the one before it, so you can start small and 
 
 | Package | What you get | Best for |
 |---|---|---|
-| `starter` | Guardian (safety rules, destructive guard, secret scanner and commit scan), Overdrive Help, Standard File Header, Standup, Meeting Notes, Second Brain, Changelog and Docs, Onboard | Your first week in Kiro |
-| `intermediate` | Starter + SQL Review, Databricks Setup, Atlassian Setup | Shipping SQL and working Jira tickets weekly |
-| `all` (default) | Same as `intermediate` | Installing everything at once |
+| `starter` | Guardian (safety rules, destructive guard, secret scanner and commit scan), Overdrive Help, Second Brain, Changelog and Docs, Onboard | Your first week in Kiro |
+| `intermediate` | Starter + Standup, Standard File Header, SQL Review, Databricks Setup | Shipping SQL and posting daily standups |
+| `all` (default) | Same as `intermediate` | Installing both packages at once |
+
+Meeting Notes and Atlassian Setup aren't in any package. Install them on their own from Explore in the directory app.
 
 From the project root, run:
 
@@ -69,7 +71,7 @@ The installer finished with a setup check: a `PASS` line for everything it confi
 
 - [ ] **Start a chat.** Guardian's hooks run when it starts; the check looks for that.
 - [ ] **`#brain-setup`** (every package). It reads the repo for the stack, commands and layout, then asks you the rest: your role, working style, active projects, and rules that already matter here.
-- [ ] **`/atlassian-setup`** and **`/databricks-setup`** (Intermediate), if you haven't connected them yet.
+- [ ] **`/databricks-setup`** (Intermediate) and **`/atlassian-setup`** (if you installed it from Explore), if you haven't connected them yet.
 - [ ] **Run the check again** from the repo root: `bash .kiro/scripts/overdrive-check.sh` (Windows: `powershell -ExecutionPolicy Bypass -File .kiro\scripts\overdrive-check.ps1`). You're done when it says **Setup complete: all N checks passed**. A `FAIL` line ends with its fix after `->`.
 
 ## Step 4: Bring your existing knowledge across
@@ -109,6 +111,6 @@ Most of the value is in what you already know about your work. Move it in delibe
 Use this for each repo you set up:
 
 - [ ] Installer run (package: ______)
-- [ ] `#brain-setup` done, and the Atlassian / Databricks setups if your package has them
+- [ ] `#brain-setup` done, and the Atlassian / Databricks setups if you installed them
 - [ ] Setup check says **Setup complete** (`bash .kiro/scripts/overdrive-check.sh`)
 - [ ] Optional: `.kiro/` committed and pushed

@@ -16,24 +16,12 @@
         "why": "Forgot what you installed? `#overdrive-help` lists every command, rule, hook and connection in this repo, with one line on each."
       },
       {
-        "id": "file-header-on-create",
-        "why": "Every new file the agent creates starts with its purpose, owner, inputs, outputs and ticket, so the next person knows what it's for."
-      },
-      {
-        "id": "standup",
-        "why": "A daily standup drafted from your commits, specs and Jira, ready to paste."
-      },
-      {
         "id": "changelog-docs-kit",
         "why": "Flags docs your changes made stale, and drafts release notes and a Teams post after a merge."
       },
       {
-        "id": "meeting-notes",
-        "why": "Turns a Teams or Slack transcript into to-dos and decisions, and keeps one running file of what your meetings have agreed."
-      },
-      {
         "id": "second-brain-kit",
-        "why": "Kiro remembers your projects, conventions and decisions across sessions, and Meeting Notes needs it to log project learnings and write approved items to your global brain."
+        "why": "Kiro remembers your projects, conventions and decisions across sessions, so a new chat doesn't start from zero."
       },
       {
         "id": "onboard",
@@ -64,10 +52,18 @@
     "id": "intermediate",
     "name": "Intermediate",
     "level": 2,
-    "tagline": "For SQL and Jira work.",
+    "tagline": "For SQL work and daily standups.",
     "audience": "Once you're comfortable in Kiro and own tickets end to end.",
     "extends": "starter",
     "items": [
+      {
+        "id": "standup",
+        "why": "A daily standup drafted from your commits and specs, ready to paste. Add Atlassian Setup from Explore and it reads your Jira tickets too."
+      },
+      {
+        "id": "file-header-on-create",
+        "why": "Every new file the agent creates starts with its purpose, owner, inputs, outputs and ticket, so the next person knows what it's for."
+      },
       {
         "id": "sql-review-kit",
         "why": "Catches fan-out joins, NULL traps and date bugs before wrong numbers ship, on demand and on every save."
@@ -75,22 +71,10 @@
       {
         "id": "databricks-setup",
         "why": "Type /databricks-setup to install the Databricks AI Dev Kit, sign in with OAuth and run SQL from Kiro chat, with your OK on every command."
-      },
-      {
-        "id": "atlassian-setup",
-        "why": "Type /atlassian-setup to connect Jira and Confluence with OAuth, so `#standup` can read your tickets. Read tools only are auto-approved."
       }
     ],
     "updatedAt": 1796200932184,
     "setup": [
-      {
-        "id": "atlassian",
-        "title": "Run `/atlassian-setup` in a Kiro chat",
-        "body": "Connects Jira and Confluence with OAuth in your browser, so `#standup` can read your tickets.",
-        "entries": [
-          "atlassian-setup"
-        ]
-      },
       {
         "id": "databricks",
         "title": "Run `/databricks-setup` if you use Databricks",

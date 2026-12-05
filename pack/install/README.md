@@ -8,9 +8,11 @@ Packages are cumulative: each one includes everything in the one before it.
 
 | Package | Adds | Total |
 |---|---|---|
-| `starter` | Guardian (`no-surprises.md` + `destructive-guard.json` + `guardian-scan.json` + `scripts/guardian.py`, plus a git pre-commit hook), `file-header-on-create.json`, `standup.md`, Meeting Notes (`meeting-notes.md` + `meeting-knowledge.md` + `meeting-knowledge-on-create.json`), Second Brain, Changelog and Docs (`changelog.md` + `docs-reminder-on-stop.json`), `overdrive-help.md`, `onboard.md` | 8 items, 26 files |
-| `intermediate` | SQL Review (`sql-review.md` + `sql-check-on-save.json`), Databricks Setup (`databricks-setup.md`), Atlassian Setup (`atlassian-setup.md`) | 11 items |
-| `all` (default) | Same as `intermediate` | 11 items |
+| `starter` | Guardian (`no-surprises.md` + `destructive-guard.json` + `guardian-scan.json` + `scripts/guardian.py`, plus a git pre-commit hook), Second Brain, Changelog and Docs (`changelog.md` + `docs-reminder-on-stop.json`), `overdrive-help.md`, `onboard.md` | 5 items, 21 files |
+| `intermediate` | `standup.md`, `file-header-on-create.json`, SQL Review (`sql-review.md` + `sql-check-on-save.json`), Databricks Setup (`databricks-setup.md`) | 9 items |
+| `all` (default) | Same as `intermediate` | 9 items |
+
+Meeting Notes (`meeting-notes.md` + `meeting-knowledge.md` + `meeting-knowledge-on-create.json`) and Atlassian Setup (`atlassian-setup.md`) aren't in any package, so the installer doesn't copy them. Install them on their own from Explore in the directory app.
 
 The Kiro Overdrive directory app shows the same packages with a reason for each item, and an install command for each package.
 
@@ -27,10 +29,10 @@ The Kiro Overdrive directory app shows the same packages with a reason for each 
 | `#overdrive-help [topic \| check]` | Lists every command, always-on rule, hook and connection in the repo and your global folder, one line each; `check` runs the setup check after you say yes. | none |
 | `#onboard [business \| <area>]` | A tour for anyone new to the repo or taking it over: business context from `meeting-notes/` first (owners, decisions and why, business terms, open questions), then how to run it, the layout, rules and what's moving. Read-only. | git; Meeting Notes and Second Brain optional |
 | `#standup` | Three-line standup from your commits, decisions log, specs and Jira. | git; Atlassian MCP optional |
-| `#meeting-notes <file>` | Teams or Slack transcript → to-dos, decisions, project- and global-brain entries in `meeting-notes/`, with the original kept in `meeting-notes/original-meeting-notes/`. | Second Brain (in Starter) |
+| `#meeting-notes <file>` | Teams or Slack transcript → to-dos, decisions, project- and global-brain entries in `meeting-notes/`, with the original kept in `meeting-notes/original-meeting-notes/`. | Second Brain (in Starter); install from Explore |
 | `#meeting-knowledge [rebuild]` | Keeps `meeting-notes/knowledge.md`: one file with the decisions in force, definitions, owners, open questions and a timeline merged across every meeting summary. A hook runs it for each new summary; type it to catch up on summaries you added by hand, or `rebuild` to start over. | `#meeting-notes` summaries |
 | `#sql-review` | Reviews SQL for wrong numbers, with rewrites and read-only verification queries. | none |
-| `/atlassian-setup` (or `#atlassian-setup`) | Connects Jira and Confluence through Atlassian's official remote MCP server (`https://mcp.atlassian.com/v2/mcp`) with OAuth, runs a read-only test, and auto-approves only read tools. Writes to your personal `~/.kiro/settings/mcp.json`. | Atlassian Cloud site; Node.js 18+ only for the fallback |
+| `/atlassian-setup` (or `#atlassian-setup`) | Connects Jira and Confluence through Atlassian's official remote MCP server (`https://mcp.atlassian.com/v2/mcp`) with OAuth, runs a read-only test, and auto-approves only read tools. Writes to your personal `~/.kiro/settings/mcp.json`. | Atlassian Cloud site; Node.js 18+ only for the fallback; install from Explore |
 | `/databricks-setup` (or `#databricks-setup`) | Installs the Databricks AI Dev Kit, signs you in with OAuth, connects the Databricks MCP server and runs a test SQL file from chat. Shows every command and waits for your OK. | Databricks workspace access; git; the walkthrough installs the CLI and `uv` if missing |
 | `#changelog` | Merged PRs → `CHANGELOG.md` section + Teams post. | git; `gh` optional |
 
@@ -85,7 +87,7 @@ What it checks, per tool: each file is in place and steering files have front ma
 Setup is complete when it says **Setup complete: all N checks passed.** To get there:
 1. Open the repo in Kiro and start a new chat. Guardian's hooks leave a marker in `.git/` when they run, which the check looks for.
 2. Type `#brain-setup` in that chat.
-3. Intermediate: type `/atlassian-setup`, and `/databricks-setup` if you use Databricks.
+3. Intermediate: type `/databricks-setup` if you use Databricks. If you installed Atlassian Setup from Explore, type `/atlassian-setup`.
 4. Re-run the check from the repo root: `bash .kiro/scripts/overdrive-check.sh` (Windows: `powershell -ExecutionPolicy Bypass -File .kiro\scripts\overdrive-check.ps1`). It changes nothing. It remembers which tools you installed in `.kiro/scripts/overdrive-tools`, so a tool whose files go missing still fails. Delete a line there if you remove a tool on purpose.
 5. Optional: if others work in this repo too, commit `<repo>/.kiro/` so they get the pack on their next pull.
 

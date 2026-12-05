@@ -155,7 +155,7 @@ function installFilm() {
     el('div', { className: 'f-s1' }, [
       el('h4', { textContent: 'Pick a package' }),
       el('div', { className: 'f-pk f-pk1' }, [el('b', { textContent: 'Starter' }), span('', 'I’m just getting started. The essentials for every project.')]),
-      el('div', { className: 'f-pk f-pk2' }, [el('b', { textContent: 'Intermediate' }), span('', 'I write SQL or work from Jira. Starter + 3 tools.')]),
+      el('div', { className: 'f-pk f-pk2' }, [el('b', { textContent: 'Intermediate' }), span('', 'I write SQL or post daily standups. Starter + 4 tools.')]),
       el('div', { className: 'f-btn' }, [
         el('span', { className: 'f-l1' }, [icon('copy', 16), 'Copy the Starter command']),
         el('span', { className: 'f-l2' }, [icon('copy', 16), 'Copy the Intermediate command']),
@@ -175,7 +175,7 @@ function installFilm() {
           '$ : \'Kiro Overdrive · Intermediate (9 tools)\' …',
           'Installed: .kiro/steering/no-surprises.md',
           'Installed: .kiro/hooks/sql-check-on-save.json',
-          'Installed: .kiro/steering/atlassian-setup.md  +6 more',
+          'Installed: .kiro/steering/standup.md  +6 more',
           'Checking setup… files ✓ hooks ✓ Guardian ✓',
           'Setup complete: all checks passed'
         ].map((t, n) => el('div', { className: `f-tl f-t${n}${n === 5 ? ' ok' : ''}`, textContent: t }))

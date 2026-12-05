@@ -15,6 +15,10 @@ function installPackage(sb, id, shell = 'bash') {
   const p = pkg(id);
   return sb.paste(shell, buildPackageCommand(p, pkgEntries(p), mac, { entries, packages }));
 }
+function installTool(sb, id) {
+  const e = entries.find(x => x.id === id);
+  return sb.paste('bash', isKit(e) ? buildCommand(e, {}, mac, entries) : buildCommand(e, target(e, undefined, mac), mac, entries));
+}
 const check = (sb, ...args) => sb.run('bash', ['.kiro/scripts/overdrive-check.sh', ...args]);
 const titleOf = id => entries.find(e => e.id === id).title;
 
@@ -59,6 +63,7 @@ test('broken setups fail or go pending with the right message', () => {
   const sb = sandbox();
   try {
     installPackage(sb, 'intermediate');
+    installTool(sb, 'atlassian-setup');  // Explore-only, so the Atlassian checks run too
     finishKiroSteps(sb);
     assert.match(parse(check(sb).out).summary, /^Setup complete/);
     const k = rel => path.join(sb.repo, rel);

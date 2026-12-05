@@ -6,7 +6,7 @@ import { describeChecks, rerunCommand } from './checks.js';
 const SETUP_GUIDE = 'https://github.com/justryan321/kiro-overdrive/blob/main/docs/SETUP.md';
 const CHOICE = {
   starter: { title: 'I’m just getting started', body: 'The essentials for every project. You can add more any time.' },
-  intermediate: { title: 'I write SQL or work from Jira', body: 'Starter plus SQL Review, Databricks setup and Atlassian setup.' },
+  intermediate: { title: 'I write SQL or post daily standups', body: 'Starter plus Standup, file headers, SQL Review and Databricks setup.' },
 };
 const STEPS = ['Install', 'Check setup', 'Try it'];
 
@@ -267,7 +267,7 @@ function stepTry() {
       el('div', { className: 'bubble typing', attrs: { 'aria-hidden': 'true' } }, [el('span', { className: 'tdot' }), el('span', { className: 'tdot' }), el('span', { className: 'tdot' })]),
       el('div', { className: 'bubble kiro reply' }, [el('span', { className: 'kiro-tag', textContent: 'Kiro' }), el('pre', { textContent: (e && e.exampleReply) || 'Every command, rule and hook in this repo, one line each.' })])
     ]),
-    el('p', { className: 'step-foot' }, ['More to try: ', el('code', { textContent: '#standup' }), ' drafts your standup, ', el('code', { textContent: '#onboard' }), ' tours the repo, business context first, and ', el('code', { textContent: '#brain-recall' }), ' finds what Kiro already knows, with sources.'])
+    el('p', { className: 'step-foot' }, ['More to try: ', el('code', { textContent: '#changelog' }), ' drafts release notes after a merge, ', el('code', { textContent: '#onboard' }), ' tours the repo, business context first, and ', el('code', { textContent: '#brain-recall' }), ' finds what Kiro already knows, with sources.'])
   ];
 }
 

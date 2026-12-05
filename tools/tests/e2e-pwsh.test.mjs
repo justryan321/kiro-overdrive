@@ -50,6 +50,8 @@ test('PowerShell: broken setups fail, and exit codes match', { skip }, () => {
   try {
     const p = packages.find(x => x.id === 'intermediate');
     sb.paste('bash', buildPackageCommand(p, pkgEntries(p), mac, { entries, packages }));
+    const a = entries.find(x => x.id === 'atlassian-setup');  // Explore-only, so the Atlassian checks run too
+    sb.paste('bash', buildCommand(a, target(a, undefined, mac), mac, entries));
     finishKiroSteps(sb);
     const k = rel => path.join(sb.repo, rel);
     unlinkSync(k('.kiro/steering/standup.md'));

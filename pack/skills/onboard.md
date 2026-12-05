@@ -17,7 +17,6 @@ Target: one reply I can read in five minutes. Link to sources rather than pastin
 ## 1. Gather (read-only, in parallel)
 Note every source that doesn't exist; step 4 says what was skipped.
 
-- **Handoff:** the newest `docs/handoff/*.md`. If there is one, start from it: it was written for exactly this moment. Say who wrote it and when.
 - **Meeting notes** (for part A):
   - `meeting-notes/knowledge.md`: Topics, Decisions in force, Definitions and conventions, Who owns what, Open questions and risks, Superseded decisions, Meetings.
   - If there's no `knowledge.md` but there are meeting summaries (`meeting-notes/YYYY-MM-DD-<slug>.md`), read the summaries directly, newest first; where they disagree, the newest meeting wins.
@@ -41,7 +40,7 @@ Note every source that doesn't exist; step 4 says what was skipped.
 
 ```markdown
 # Welcome to <project>
-<one line: what it is and who it's for>. Sources: <handoff by X, dated …> · <n> meetings from <first> to <last> · project brain · git
+<one line: what it is and who it's for>. Sources: <n> meetings from <first> to <last> · project brain · git
 
 ## A. The business
 **What the business needs:** 2–4 lines from knowledge.md Topics and the latest meeting TL;DRs: the problem, who it serves, what success looks like.

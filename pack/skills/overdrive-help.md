@@ -41,7 +41,7 @@ Four groups, in this order. Leave out a group that has nothing.
 - **What it does:** one line, under about 15 words, from its description. Rewrite it in plain words; don't paste the description.
 - **Where:** `repo` or `global` (mine, in every repo). If the same file is in both, say the repo copy wins.
 - **Runs when:** in plain words: "when the agent saves a .sql file", "after each spec task", "when a chat ends".
-- **Used by:** which commands need that connection, for example "atlassian: `#standup`, `#handoff`, `#ticket-to-spec`".
+- **Used by:** which commands need that connection, for example "atlassian: `#standup`".
 - Brain routines (`#brain-*`) go in Commands, grouped together at the end.
 - Sort Commands by how often they're likely to be used: daily ones (`#standup`) first, setup ones (`/atlassian-setup`, `#brain-setup`) last.
 - After the tables, one line: "Ask about any of these by name, for example 'how do I use #meeting-notes?'"
@@ -53,8 +53,6 @@ Under **Needs attention**, at most five lines, only for things you can see witho
 - a command that needs a connection that isn't configured (say which setup command connects it)
 - an always-on file over about 2 KB, or always-on files over about 8 KB in total
 - `brain-index.md` or `project-brain.md` still has `<placeholders>`: suggest `#brain-setup`
-
-Then point to `#steering-doctor` for a full audit, if it's installed.
 
 ## 4. `#overdrive-help check`
 If `.kiro/scripts/overdrive-check.sh` (Mac and Linux) or `.kiro\scripts\overdrive-check.ps1` (Windows) exists, show me the command and run it only after I say yes:

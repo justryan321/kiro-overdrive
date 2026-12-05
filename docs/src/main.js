@@ -12,7 +12,7 @@ const VIEWS = ['start', 'explore'];
 const ABOUT = 'about';
 const PKG_PREFIX = 'pkg-';
 /* Entries that were merged or renamed: old links open the entry that replaced them. */
-const MOVED = { 'explain-mode': 'response-style', 'brief-mode': 'response-style', 'steering-doctor': 'repo-hygiene', 'future-purge': 'repo-hygiene', 'databricks-setup-kit': 'databricks-setup' };
+const MOVED = { 'databricks-setup-kit': 'databricks-setup' };
 const guessOS = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? 'mac' : 'win';
 
 const state = {
@@ -30,7 +30,7 @@ const ctx = {
   entry: id => state.entries.find(e => e.id === id),
   pkg: id => state.packages.find(p => p.id === id),
   pkgEntries: p => pkgItems(p, state.packages).map(x => state.entries.find(e => e.id === x.id)).filter(Boolean),
-  /* Which package first includes an entry: 'starter', 'intermediate', 'advanced', 'addon' or null. */
+  /* Which package first includes an entry: 'starter', 'intermediate', 'addon' or null. */
   tierOf(id) {
     const pkgs = [...state.packages].sort((a, b) => (a.level || 0) - (b.level || 0));
     for (const p of pkgs) if ((p.items || []).some(x => x.id === id)) return p.id;

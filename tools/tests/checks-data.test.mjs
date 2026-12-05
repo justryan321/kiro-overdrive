@@ -30,7 +30,8 @@ test('generated scripts in pack/scripts are up to date', () => {
 test('packages map to the same entries as the app', () => {
   const ids = packageIds(packages);
   for (const p of packages) assert.deepEqual(ids[p.id], pkgEntries(p).map(e => e.id));
-  assert.ok(ids.all.includes('response-style'));
+  const top = [...packages].sort((a, b) => (b.level || 0) - (a.level || 0))[0];
+  assert.deepEqual(ids.all, ids[top.id]);
 });
 
 test('every app command ends with a setup check, and package commands carry the full script', () => {

@@ -96,7 +96,7 @@ export function describeChecks(e, entries = []) {
   });
 }
 
-/* Which entry ids each installer package expects. "all" adds the advanced package's add-ons (personal files). */
+/* Which entry ids each installer package expects. "all" is the top package plus its add-ons. */
 export function packageIds(packages) {
   const out = {};
   packages.forEach(p => { out[p.id] = pkgItems(p, packages).map(x => x.id); });
@@ -322,8 +322,8 @@ export function buildShScript(entries, packages, { inline = false, rerun, all = 
     '# remember which tools were installed, in .kiro/scripts/overdrive-tools (delete a line there if you remove a tool).',
     '# Generated from app/public/data/entries.json by tools/build_checks.mjs. Don\'t edit by hand: run npm run sync.',
     '#   bash .kiro/scripts/overdrive-check.sh                       check every Kiro Overdrive tool found here',
-    '#   bash .kiro/scripts/overdrive-check.sh --package starter     expect a whole package (starter, intermediate, advanced, all)',
-    '#   bash .kiro/scripts/overdrive-check.sh --expect standup,handoff',
+    '#   bash .kiro/scripts/overdrive-check.sh --package starter     expect a whole package (starter, intermediate, all)',
+    '#   bash .kiro/scripts/overdrive-check.sh --expect standup,onboard',
     '# PASS: done. FAIL: broken, with the fix after "->" (exit 1). PENDING: a step to do in Kiro. INFO: optional.');
   L.push(`TRIGGERS=${shq(TRIGGERS.join(' '))}`);
   L.push(`ALL=${shq(entries.map(e => e.id).join(' '))}`);
@@ -589,7 +589,7 @@ export function buildPsScript(entries, packages) {
     '  Generated from app/public/data/entries.json by tools/build_checks.mjs. Don\'t edit by hand: run npm run sync.',
     '    powershell -ExecutionPolicy Bypass -File .kiro\\scripts\\overdrive-check.ps1                  every tool found here',
     '    powershell -ExecutionPolicy Bypass -File .kiro\\scripts\\overdrive-check.ps1 -Package starter  expect a whole package',
-    '    powershell -ExecutionPolicy Bypass -File .kiro\\scripts\\overdrive-check.ps1 -Expect standup,handoff',
+    '    powershell -ExecutionPolicy Bypass -File .kiro\\scripts\\overdrive-check.ps1 -Expect standup,onboard',
     '  PASS: done. FAIL: broken, with the fix after "->" (exit 1). PENDING: a step to do in Kiro. INFO: optional.',
     '#>',
     "param([string]$Expect = '', [string]$Package = '', [string]$Repo = '.')",

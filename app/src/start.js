@@ -267,7 +267,7 @@ function stepTry() {
       el('div', { className: 'bubble typing', attrs: { 'aria-hidden': 'true' } }, [el('span', { className: 'tdot' }), el('span', { className: 'tdot' }), el('span', { className: 'tdot' })]),
       el('div', { className: 'bubble kiro reply' }, [el('span', { className: 'kiro-tag', textContent: 'Kiro' }), el('pre', { textContent: (e && e.exampleReply) || 'Every command, rule and hook in this repo, one line each.' })])
     ]),
-    el('p', { className: 'step-foot' }, ['More to try: ', el('code', { textContent: '#standup' }), ' drafts your standup, ', el('code', { textContent: '#onboard' }), ' tours the repo, business context first, and ', el('code', { textContent: '#explain-this' }), ' walks through any selected code.'])
+    el('p', { className: 'step-foot' }, ['More to try: ', el('code', { textContent: '#standup' }), ' drafts your standup, ', el('code', { textContent: '#onboard' }), ' tours the repo, business context first, and ', el('code', { textContent: '#brain-recall' }), ' finds what Kiro already knows, with sources.'])
   ];
 }
 

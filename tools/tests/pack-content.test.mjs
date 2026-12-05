@@ -16,7 +16,7 @@ const entryPaths = entries.flatMap(e => e.files ? e.files.map(f => f.path) : [e.
 test('every skill is listed in the app, and every skill a package includes is in both installers', () => {
   const skills = readdirSync(pack('skills'));
   for (const f of skills) assert.ok(entryPaths.some(p => p.endsWith('/' + f)), `no entry in entries.json installs ${f}`);
-  // a skill in no package (Ticket to Spec) is installed from Explore only, so the installers may skip it
+  // a skill in no package would be installed from Explore only, so the installers may skip it
   const inPackages = new Set(packages.flatMap(p => pkgEntries(p)).flatMap(e => e.files ? e.files.map(f => f.path) : [e.path]).map(p => p.split('/').pop()));
   for (const f of skills.filter(f => inPackages.has(f))) {
     assert.ok(sh.includes(`skills/${f}`), `install.sh doesn't install skills/${f}`);
@@ -26,7 +26,7 @@ test('every skill is listed in the app, and every skill a package includes is in
 
 test('Starter has the getting-started tools, and Second Brain ships recall and share', () => {
   const starter = pkgEntries(packages.find(p => p.id === 'starter')).map(e => e.id);
-  for (const id of ['overdrive-help', 'onboard', 'explain-this', 'second-brain-kit', 'meeting-notes']) assert.ok(starter.includes(id), id);
+  for (const id of ['overdrive-help', 'onboard', 'second-brain-kit', 'meeting-notes']) assert.ok(starter.includes(id), id);
   const brain = entries.find(e => e.id === 'second-brain-kit').files.map(f => f.path);
   for (const f of ['brain-recall.md', 'brain-share.md']) {
     assert.ok(brain.includes(`~/.kiro/steering/${f}`), f);
@@ -80,7 +80,7 @@ test('the Starter installer puts the new skills in the repo and the new routines
   try {
     const r = sb.run('bash', [pack('install', 'install.sh'), '--repo', sb.repo, '--package', 'starter', '--no-check']);
     assert.equal(r.code, 0, r.out);
-    for (const f of ['overdrive-help.md', 'onboard.md', 'explain-this.md']) assert.ok(existsSync(path.join(sb.repo, '.kiro', 'steering', f)), f);
+    for (const f of ['overdrive-help.md', 'onboard.md']) assert.ok(existsSync(path.join(sb.repo, '.kiro', 'steering', f)), f);
     for (const f of ['brain-recall.md', 'brain-share.md']) assert.ok(existsSync(path.join(sb.home, '.kiro', 'steering', f)), f);
   } finally { sb.cleanup(); }
 });

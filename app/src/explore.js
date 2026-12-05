@@ -2,7 +2,7 @@
 import { el, icon, inlineMd, PURPOSES, OTHER_PURPOSE, purposeOf, catOf, TINT, PKG_TINT, isHashName, commandOf } from './ui.js';
 import { pkgItems, kitFiles } from './commands.js';
 
-const TIER_LABEL = { starter: 'In Starter', intermediate: 'Intermediate', advanced: 'Advanced', addon: 'Add-on' };
+const TIER_LABEL = { starter: 'In Starter', intermediate: 'Intermediate', addon: 'Add-on' };
 let ctx, parts = {}, firstPaint = true;
 
 export function mountExplore(root, c) {
@@ -52,6 +52,7 @@ function matching() {
 
 function renderPackages() {
   const pkgs = ctx.state.packages;
+  const top = Math.max(1, ...pkgs.map(p => p.level || 1));
   parts.packages.replaceChildren(...pkgs.map(p => {
     const items = pkgItems(p, pkgs).filter(x => ctx.entry(x.id));
     const parent = p.extends ? ctx.pkg(p.extends) : null;
@@ -59,7 +60,7 @@ function renderPackages() {
     return el('button', { type: 'button', className: 'pk-card tile', style: '--h:' + (PKG_TINT[p.id] || TINT.other), onClick: () => ctx.openDetail('pkg-' + p.id, 'items') }, [
       el('span', { className: 'pk-top' }, [
         el('span', { className: 'pk-icon' }, [icon('box', 20)]),
-        el('span', { className: 'pk-level', attrs: { 'aria-label': `Level ${p.level || 1} of 3` } }, [1, 2, 3].map(i => el('i', { className: i <= (p.level || 1) ? 'on' : '' })))
+        el('span', { className: 'pk-level', attrs: { 'aria-label': `Level ${p.level || 1} of ${top}` } }, Array.from({ length: top }, (_, k) => k + 1).map(i => el('i', { className: i <= (p.level || 1) ? 'on' : '' })))
       ]),
       el('span', { className: 'pk-name', textContent: p.name }),
       el('span', { className: 'pk-tag', textContent: p.tagline || '' }),

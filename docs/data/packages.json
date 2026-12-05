@@ -38,16 +38,6 @@
       {
         "id": "onboard",
         "why": "Anyone new to the repo, or taking it over, gets the business context from your meeting notes first (owners, decisions and why, business terms), then a tour of the code."
-      },
-      {
-        "id": "explain-this",
-        "why": "Select any query or script and get it explained in plain language, including what one row is and what it writes. Handy in code you didn’t write."
-      }
-    ],
-    "addons": [
-      {
-        "id": "response-style",
-        "why": "Turn on `#explain-mode` when you're new to a codebase or to SQL and Python, and `#brief-mode` when you want speed. Both are off until you ask."
       }
     ],
     "updatedAt": 1796354080243,
@@ -88,13 +78,7 @@
       },
       {
         "id": "atlassian-setup",
-        "why": "Type /atlassian-setup to connect Jira and Confluence with OAuth, so standups, ticket specs and handoffs can read your tickets. Read tools only are auto-approved."
-      }
-    ],
-    "addons": [
-      {
-        "id": "response-style",
-        "why": "`#explain-mode` for an unfamiliar repo, `#brief-mode` for answer-first replies once you know it."
+        "why": "Type /atlassian-setup to connect Jira and Confluence with OAuth, so `#standup` can read your tickets. Read tools only are auto-approved."
       }
     ],
     "updatedAt": 1796200932184,
@@ -102,7 +86,7 @@
       {
         "id": "atlassian",
         "title": "Run `/atlassian-setup` in a Kiro chat",
-        "body": "Connects Jira and Confluence with OAuth in your browser, so `#standup`, `#ticket-to-spec` and `#handoff` can read your tickets.",
+        "body": "Connects Jira and Confluence with OAuth in your browser, so `#standup` can read your tickets.",
         "entries": [
           "atlassian-setup"
         ]
@@ -115,34 +99,5 @@
         "entries": []
       }
     ]
-  },
-  {
-    "id": "advanced",
-    "name": "Advanced",
-    "level": 3,
-    "tagline": "For people who own a repo or review other people's changes.",
-    "audience": "For people who own repos, review a lot of changes, or need a metric to mean the same thing everywhere.",
-    "extends": "intermediate",
-    "items": [
-      {
-        "id": "repo-hygiene",
-        "why": "Finds broken or conflicting steering files and hooks, and clears out dead files safely with a 14-day holding period that catches anything still in use."
-      },
-      {
-        "id": "handoff",
-        "why": "Hand over in-flight work cleanly before PTO or a reassignment, with nothing left only on your machine."
-      },
-      {
-        "id": "metric-align",
-        "why": "Finds every version of a metric across repos, Databricks, Confluence and Excel, and shows where they disagree."
-      }
-    ],
-    "addons": [
-      {
-        "id": "response-style",
-        "why": "`#brief-mode` gives short, answer-first replies for people who review a lot of changes. Safety confirmations stay complete."
-      }
-    ],
-    "updatedAt": 1796200932184
   }
 ]

@@ -29,7 +29,7 @@ for (const shell of shells) {
         assert.deepEqual(res.of('FAIL'), [], r.out);
         assert.match(res.summary, /^Install verified: \d+ passed, 0 failed, \d+ pending/);
         const pendingTitles = new Set(res.of('PENDING').map(l => l.title));
-        const allowed = new Set(['Guardian', 'Second Brain', 'Databricks Setup', 'Atlassian Setup', 'Metric Align', 'Ticket to Spec']);
+        const allowed = new Set(['Guardian', 'Second Brain', 'Databricks Setup', 'Atlassian Setup']);
         for (const t of pendingTitles) assert.ok(allowed.has(t), `unexpected PENDING for ${t}`);
         assert.ok(pendingTitles.has('Second Brain'));
         // every tool in the package was checked
@@ -67,7 +67,6 @@ test('broken setups fail or go pending with the right message', () => {
       ['hook JSON broken', () => write(k('.kiro/hooks/sql-check-on-save.json'), '{ "version": "v1", "hooks": [ }'), 'FAIL', /isn't valid JSON|is not valid JSON/],
       ['unknown trigger', () => write(k('.kiro/hooks/sql-check-on-save.json'), read(k('.kiro/hooks/sql-check-on-save.json')).replace('PostFileSave', 'OnSaveTypo')), 'FAIL', /unexpected trigger: OnSaveTypo/],
       ['hook turned off', () => write(k('.kiro/hooks/docs-reminder-on-stop.json'), read(k('.kiro/hooks/docs-reminder-on-stop.json')).replace('"enabled": true', '"enabled": false')), 'PENDING', /1 hook\(s\) in docs-reminder-on-stop\.json turned off/],
-      ['no front matter', () => write(k('.kiro/steering/handoff.md'), 'x'), null, null],
       ['BOM before front matter', () => write(k('.kiro/steering/sql-review.md'), '﻿' + read(k('.kiro/steering/sql-review.md'))), 'FAIL', /byte-order mark/],
       ['git hook removed', () => unlinkSync(k('.git/hooks/pre-commit')), 'FAIL', /git pre-commit secret scan not installed/],
       ['foreign git hook', () => { write(k('.git/hooks/pre-commit'), '#!/bin/sh\nexit 0\n'); chmodSync(k('.git/hooks/pre-commit'), 0o755); }, 'FAIL', /doesn't run Guardian's secret scan/],
@@ -94,14 +93,14 @@ test('broken setups fail or go pending with the right message', () => {
       assert.match(parse(check(sb).out).summary, /^Setup complete/, `${name}: restore`);
     }
     // a steering file with its front matter removed
-    write(k('.kiro/steering/handoff.md'), 'no front matter');
-    const r = check(sb, '--expect', 'handoff');
+    write(k('.kiro/steering/onboard.md'), 'no front matter');
+    const r = check(sb, '--expect', 'onboard');
     assert.ok(parse(r.out).of('FAIL').some(l => /no front matter with inclusion/.test(l.msg)), r.out);
   } finally { sb.cleanup(); }
 });
 
 test('installer: every package verifies, --dry-run writes nothing, --no-check skips', () => {
-  for (const id of ['starter', 'intermediate', 'advanced', 'all']) {
+  for (const id of ['starter', 'intermediate', 'all']) {
     const sb = sandbox();
     try {
       const r = sb.run('bash', [path.join(ROOT, 'pack/install/install.sh'), '--repo', sb.repo, '--package', id]);
@@ -109,7 +108,6 @@ test('installer: every package verifies, --dry-run writes nothing, --no-check sk
       const res = parse(r.out);
       assert.deepEqual(res.of('FAIL'), [], r.out);
       assert.match(res.summary, /^Install verified/);
-      if (id === 'all') assert.ok(res.lines.some(l => l.title === 'Response Style'));
       assert.ok(existsSync(path.join(sb.repo, '.kiro/scripts/overdrive-check.sh')));
       finishKiroSteps(sb);
       assert.match(parse(check(sb, '--package', id).out).summary, /^Setup complete/);
@@ -121,11 +119,9 @@ test('installer: every package verifies, --dry-run writes nothing, --no-check sk
     assert.equal(dry.code, 0, dry.out);
     assert.match(dry.out, /Setup check: would copy/);
     assert.ok(!existsSync(path.join(sb.repo, '.kiro')), 'dry run wrote files');
-    const nc = sb.run('bash', [path.join(ROOT, 'pack/install/install.sh'), '--repo', sb.repo, '--package', 'starter', '--personal', '--no-check']);
+    const nc = sb.run('bash', [path.join(ROOT, 'pack/install/install.sh'), '--repo', sb.repo, '--package', 'starter', '--no-check']);
     assert.equal(nc.code, 0, nc.out);
     assert.doesNotMatch(nc.out, /Kiro Overdrive setup check/);
-    const personal = check(sb, '--package', 'starter', '--expect', 'response-style');
-    assert.ok(parse(personal.out).lines.some(l => l.title === 'Response Style'), personal.out);
   } finally { sb.cleanup(); }
 });
 

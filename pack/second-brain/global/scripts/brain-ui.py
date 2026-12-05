@@ -40,11 +40,12 @@ ENTRY_DATE = re.compile(r'^\s*[-*]\s+(\d{4}-\d{2}-\d{2})\b')
 # Kiro Overdrive's own steering files and skills: they describe how to do things, not what you know,
 # so they're never listed as brain files. (The tests check this covers every file in pack/.)
 OVERDRIVE_FILES = {
-    'project-brain.md', 'decisions-log.md', 'README.md',
-    'no-surprises.md', 'explain-mode.md', 'brief-mode.md',
-    'atlassian-setup.md', 'changelog.md', 'databricks-setup.md', 'explain-this.md', 'future-purge.md',
-    'handoff.md', 'meeting-knowledge.md', 'meeting-notes.md', 'metric-align.md', 'onboard.md',
-    'overdrive-help.md', 'sql-review.md', 'standup.md', 'steering-doctor.md', 'ticket-to-spec.md',
+    'project-brain.md', 'decisions-log.md', 'README.md', 'no-surprises.md',
+    'atlassian-setup.md', 'changelog.md', 'databricks-setup.md', 'meeting-knowledge.md', 'meeting-notes.md',
+    'onboard.md', 'overdrive-help.md', 'sql-review.md', 'standup.md',
+    # Tools that earlier versions shipped. Repos and global folders that installed them may still have the files.
+    'explain-mode.md', 'brief-mode.md', 'explain-this.md', 'future-purge.md', 'handoff.md', 'metric-align.md',
+    'steering-doctor.md', 'ticket-to-spec.md',
 }
 
 

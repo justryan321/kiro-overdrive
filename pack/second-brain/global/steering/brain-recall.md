@@ -15,7 +15,7 @@ Search every source below that exists. Note which ones don't, for step 4.
 | 2. Meeting decision | `meeting-notes/knowledge.md`; then the meeting summaries in `meeting-notes/` (files named `YYYY-MM-DD-<slug>.md`) only if `knowledge.md` doesn't cover the topic | What meetings have agreed, newest meeting wins |
 | 3. Global | My global `brain-index.md` and the topic files it lists (`~/.kiro/steering/` on Mac, `%USERPROFILE%\.kiro\steering\` on Windows) | What's true for me in any repo |
 | 4. Unreviewed | `.kiro/steering/decisions-log.md` | Raw capture. Not rules yet: `#brain-review` hasn't checked them |
-| 5. Other docs | `docs/handoff/*.md`, `docs/brain/*.md`, and `requirements.md` and `design.md` in `.kiro/specs/*/` | Context written for a moment in time |
+| 5. Other docs | `docs/brain/*.md`, and `requirements.md` and `design.md` in `.kiro/specs/*/` | Context written for a moment in time |
 
 - **Never read** `meeting-notes/original-meeting-notes/`. The summaries are already triaged and redacted; the originals are not.
 - Match on meaning, not just the exact words: synonyms, ticket keys, table names and metric names count. A question about "MAPE" should find "forecast accuracy" entries.

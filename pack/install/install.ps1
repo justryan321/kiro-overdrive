@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-  Kiro Overdrive installer. Installs a package (starter, intermediate, advanced or all)
-  into a repo, plus personal files into your global Kiro folder.
+  Kiro Overdrive installer. Installs a package (starter, intermediate or all) into a repo,
+  plus the second brain's personal files into your global Kiro folder.
 
 .EXAMPLE
-  # Everything: the Advanced package in the repo, the second brain, and your personal files
+  # Everything: the Intermediate package in the repo, and the second brain
   .\install\install.ps1 -Repo C:\code\dc-forecast
 
 .EXAMPLE
@@ -12,9 +12,8 @@
   .\install\install.ps1 -Repo C:\code\dc-forecast -Package starter -DryRun
 
 .NOTES
-  Packages are cumulative: intermediate includes starter, advanced includes intermediate.
+  Packages are cumulative: intermediate includes starter. "all" = intermediate.
   Every package includes the second brain (repo brain + your global brain).
-  "all" = advanced + personal files (explain-mode, brief-mode).
   Also adds Guardian's git pre-commit secret scan to the repo, unless -NoGitHook.
   Existing files are skipped unless -Force. Files that hold your notes
   (project-brain.md, decisions-log.md, brain-index.md) are never overwritten.
@@ -24,9 +23,8 @@
 param(
   [Parameter(Mandatory = $true)]
   [string]$Repo,
-  [ValidateSet('starter', 'intermediate', 'advanced', 'all')]
+  [ValidateSet('starter', 'intermediate', 'all')]
   [string]$Package = 'all',
-  [switch]$Personal,
   [switch]$Force,
   [switch]$DryRun,
   [switch]$NoGitHook,
@@ -50,20 +48,17 @@ foreach ($cmd in @('python', 'py')) {
 }
 $script:PyCmd = (@($script:Py) + $script:PyArgs) -join ' '
 
-$Levels = @{ starter = 1; intermediate = 2; advanced = 3; all = 3 }
+$Levels = @{ starter = 1; intermediate = 2; all = 2 }
 $Level = $Levels[$Package]
-if ($Package -eq 'all') { $Personal = $true }
 
 # Repo files per level (paths relative to the pack root)
 $RepoFiles = @{
   1 = @('steering\no-surprises.md', 'hooks\destructive-guard.json', 'hooks\guardian-scan.json', 'scripts\guardian.py',
         'hooks\file-header-on-create.json', 'skills\standup.md', 'skills\meeting-notes.md', 'skills\meeting-knowledge.md', 'hooks\meeting-knowledge-on-create.json', 'skills\changelog.md', 'hooks\docs-reminder-on-stop.json',
-        'skills\onboard.md', 'skills\explain-this.md', 'skills\overdrive-help.md')
+        'skills\onboard.md', 'skills\overdrive-help.md')
   2 = @('skills\sql-review.md', 'hooks\sql-check-on-save.json', 'skills\databricks-setup.md',
         'skills\atlassian-setup.md')
-  3 = @('skills\steering-doctor.md', 'skills\handoff.md', 'skills\metric-align.md', 'skills\future-purge.md')
 }
-$PersonalFiles = @('steering\explain-mode.md', 'steering\brief-mode.md')
 # Old files that newer versions replaced. If one is there, it's renamed to .bak so Kiro stops loading it.
 # Keep in step with "retiredFiles" in app/public/data/entries.json (npm run sync:check compares them).
 $Retired = @(
@@ -139,12 +134,6 @@ if ($Level -ge 1) {
   Copy-Pack -Files (Get-Files 'second-brain\global\scripts' '*.py') -Dest (Join-Path $GlobalKiro 'scripts')
 }
 
-# --- Personal files (explain-mode, brief-mode) ----------------------------
-if ($Personal) {
-  Write-Host "`nPersonal files -> $GlobalKiro"
-  Copy-Pack -Files ($PersonalFiles | ForEach-Object { Join-Path $Src $_ }) -Dest (Join-Path $GlobalKiro 'steering')
-}
-
 # --- Old files that newer versions replaced -------------------------------
 $shown = $false
 foreach ($r in $Retired) {
@@ -170,7 +159,6 @@ else {
 }
 if (-not $DryRun -and -not $NoCheck) {
   $checkArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $checkScript, '-Repo', (Resolve-Path $Repo).Path, '-Package', $Package)
-  if ($Personal -and $Package -ne 'all') { $checkArgs += @('-Expect', 'response-style') }
   $shell = if ($PSVersionTable.PSEdition -eq 'Core') { 'pwsh' } else { 'powershell' }
   & $shell @checkArgs
   $checkRc = $LASTEXITCODE
@@ -178,7 +166,6 @@ if (-not $DryRun -and -not $NoCheck) {
 Write-Host "`nNext:"
 Write-Host '  - Do any PENDING steps above in Kiro (for example #brain-setup in a new chat), then re-check from the repo root:'
 Write-Host '    powershell -ExecutionPolicy Bypass -File .kiro\scripts\overdrive-check.ps1'
-if ($Level -ge 3) { Write-Host '  - Type #steering-doctor to check nothing conflicts.' }
 Write-Host '  Optional: commit .kiro/ if others work in this repo too. Your global files stay personal.'
 Write-Host '  Anyone who clones it runs "python .kiro\scripts\guardian.py install-git-hook" once (Kiro reminds them).'
 exit $checkRc

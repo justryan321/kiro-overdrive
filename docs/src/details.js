@@ -4,7 +4,7 @@ import { isKit, kitFiles, fileName, target, displayDir, buildCommand, buildUpdat
 import { describeChecks, buildCheckBlock } from './checks.js';
 
 const PKG_PREFIX = 'pkg-';
-const TIER_LABEL = { starter: 'In Starter', intermediate: 'In Intermediate', advanced: 'In Advanced', addon: 'Optional add-on' };
+const TIER_LABEL = { starter: 'In Starter', intermediate: 'In Intermediate', addon: 'Optional add-on' };
 let ctx, openId = null, returnFocus = null;
 
 function onKey(ev) { if (ev.key === 'Escape' && ctx && ctx.state.detail) { ev.preventDefault(); ctx.closeDetail(); } }

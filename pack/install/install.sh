@@ -4,10 +4,10 @@
 # Usage:
 #   ./install/install.sh --repo ~/code/dc-forecast                       # everything
 #   ./install/install.sh --repo ~/code/dc-forecast --package starter --dry-run
-#   Options: --personal  --force  --dry-run  --no-git-hook  --no-check
+#   Options: --force  --dry-run  --no-git-hook  --no-check
 #
-# Packages are cumulative: intermediate includes starter, advanced includes intermediate.
-# Every package includes the second brain. "all" = advanced + personal files.
+# Packages are cumulative: intermediate includes starter. "all" = intermediate.
+# Every package includes the second brain.
 # Existing files are skipped unless --force. Files that hold your notes
 # (project-brain.md, decisions-log.md, brain-index.md) are never overwritten.
 # Ends with a setup check of everything it installed (skip with --no-check).
@@ -15,7 +15,7 @@ set -euo pipefail
 
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 GLOBAL_KIRO="$HOME/.kiro"
-REPO="" PACKAGE="all" PERSONAL=0 FORCE=0 DRY=0 GITHOOK=1 CHECK=1
+REPO="" PACKAGE="all" FORCE=0 DRY=0 GITHOOK=1 CHECK=1
 COPIED=0 SKIPPED=0
 
 usage() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
@@ -23,8 +23,7 @@ usage() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --repo) REPO="${2:?--repo needs a path}"; shift 2 ;;
-    --package) PACKAGE="${2:?--package needs starter|intermediate|advanced|all}"; shift 2 ;;
-    --personal) PERSONAL=1; shift ;;
+    --package) PACKAGE="${2:?--package needs starter|intermediate|all}"; shift 2 ;;
     --force) FORCE=1; shift ;;
     --dry-run) DRY=1; shift ;;
     --no-git-hook) GITHOOK=0; shift ;;
@@ -36,17 +35,15 @@ done
 
 [[ -n "$REPO" ]] || usage
 case "$PACKAGE" in
-  starter) LEVEL=1 ;; intermediate) LEVEL=2 ;; advanced) LEVEL=3 ;; all) LEVEL=3; PERSONAL=1 ;;
-  *) echo "--package must be starter, intermediate, advanced or all"; exit 1 ;;
+  starter) LEVEL=1 ;; intermediate|all) LEVEL=2 ;;
+  *) echo "--package must be starter, intermediate or all"; exit 1 ;;
 esac
 
 L1=(steering/no-surprises.md hooks/destructive-guard.json hooks/guardian-scan.json scripts/guardian.py
     hooks/file-header-on-create.json skills/standup.md skills/meeting-notes.md skills/meeting-knowledge.md hooks/meeting-knowledge-on-create.json skills/changelog.md hooks/docs-reminder-on-stop.json
-    skills/onboard.md skills/explain-this.md skills/overdrive-help.md)
+    skills/onboard.md skills/overdrive-help.md)
 L2=(skills/sql-review.md hooks/sql-check-on-save.json skills/databricks-setup.md
     skills/atlassian-setup.md)
-L3=(skills/steering-doctor.md skills/handoff.md skills/metric-align.md skills/future-purge.md)
-PERSONAL_FILES=(steering/explain-mode.md steering/brief-mode.md)
 # Old files that newer versions replaced: "path|why". If one is there, it's renamed to .bak so Kiro stops
 # loading it. Keep in step with "retiredFiles" in app/public/data/entries.json (npm run sync:check compares them).
 RETIRED=(
@@ -90,7 +87,7 @@ files_in() { local d="$SRC/$1"; [[ -d "$d" ]] || return 0; find "$d" -maxdepth 1
 REPO_ROOT="$(cd "$REPO" && pwd)"; REPO_KIRO="$REPO_ROOT/.kiro"
 [[ $DRY -eq 1 ]] && echo "DRY RUN: nothing will be written." && echo
 
-rel=("${L1[@]}"); (( LEVEL >= 2 )) && rel+=("${L2[@]}"); (( LEVEL >= 3 )) && rel+=("${L3[@]}")
+rel=("${L1[@]}"); (( LEVEL >= 2 )) && rel+=("${L2[@]}")
 steer=() hks=() scr=()
 for r in "${rel[@]}"; do
   case "$r" in hooks/*) hks+=("$SRC/$r") ;; scripts/*) scr+=("$SRC/$r") ;; *) steer+=("$SRC/$r") ;; esac
@@ -128,12 +125,6 @@ if (( LEVEL >= 1 )); then
   copy_pack "$GLOBAL_KIRO/scripts" $(files_in second-brain/global/scripts '*.py')
 fi
 
-if [[ $PERSONAL -eq 1 ]]; then
-  echo; echo "Personal files -> $GLOBAL_KIRO"
-  pf=(); for r in "${PERSONAL_FILES[@]}"; do pf+=("$SRC/$r"); done
-  copy_pack "$GLOBAL_KIRO/steering" "${pf[@]}"
-fi
-
 retire_old
 
 RM=""; (( REMOVED )) && RM=", $REMOVED $([[ $DRY -eq 1 ]] && echo "would be removed" || echo removed)"
@@ -147,14 +138,12 @@ else
   mkdir -p "$REPO_KIRO/scripts" && cp "$SRC/scripts/overdrive-check.sh" "$REPO_KIRO/scripts/overdrive-check.sh"
 fi
 if [[ $DRY -eq 0 && $CHECK -eq 1 ]]; then
-  EXTRA=""; [[ $PERSONAL -eq 1 && "$PACKAGE" != all ]] && EXTRA="response-style"
-  bash "$REPO_KIRO/scripts/overdrive-check.sh" --repo "$REPO_ROOT" --package "$PACKAGE" ${EXTRA:+--expect "$EXTRA"} || CHECK_RC=$?
+  bash "$REPO_KIRO/scripts/overdrive-check.sh" --repo "$REPO_ROOT" --package "$PACKAGE" || CHECK_RC=$?
 fi
 echo
 echo "Next:"
 echo "  - Do any PENDING steps above in Kiro (for example #brain-setup in a new chat), then re-check from the repo root:"
 echo "    bash .kiro/scripts/overdrive-check.sh"
-(( LEVEL >= 3 )) && echo "  - Type #steering-doctor to check nothing conflicts."
 echo "  Optional: commit .kiro/ if others work in this repo too. Your global files stay personal."
 echo "  Anyone who clones it runs 'python3 .kiro/scripts/guardian.py install-git-hook' once (Kiro reminds them)."
 exit $CHECK_RC

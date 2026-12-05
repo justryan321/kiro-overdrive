@@ -8,7 +8,7 @@ description: "/atlassian-setup: connects Kiro to Jira and Confluence through Atl
 
 Run this when I type `/atlassian-setup` or `#atlassian-setup`. Walk me through it one step at a time. Follow `no-surprises.md`.
 
-This connects the Atlassian Rovo MCP server (`https://mcp.atlassian.com/v2/mcp`). `#standup`, `#ticket-to-spec`, `#handoff` and `#metric-align` use it.
+This connects the Atlassian Rovo MCP server (`https://mcp.atlassian.com/v2/mcp`). `#standup` uses it.
 
 ## Ground rules
 - **Show every change before you make it, then wait for my yes.** That includes edits to `~/.kiro/settings/mcp.json`, which is my personal config.

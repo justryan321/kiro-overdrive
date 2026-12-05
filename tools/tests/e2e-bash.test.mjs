@@ -63,7 +63,7 @@ test('broken setups fail or go pending with the right message', () => {
   const sb = sandbox();
   try {
     installPackage(sb, 'intermediate');
-    installTool(sb, 'atlassian-setup');  // Explore-only, so the Atlassian checks run too
+    for (const id of ['standup', 'atlassian-setup']) installTool(sb, id);  // Explore-only, so their checks run too
     finishKiroSteps(sb);
     assert.match(parse(check(sb).out).summary, /^Setup complete/);
     const k = rel => path.join(sb.repo, rel);

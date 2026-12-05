@@ -38,10 +38,10 @@ Pick a package. Each one includes the one before it, so you can start small and 
 | Package | What you get | Best for |
 |---|---|---|
 | `starter` | Guardian (safety rules, destructive guard, secret scanner and commit scan), Overdrive Help, Second Brain, Changelog and Docs, Onboard | Your first week in Kiro |
-| `intermediate` | Starter + Standup, Standard File Header, SQL Review, Databricks Setup | Shipping SQL and posting daily standups |
+| `intermediate` | Starter + Standard File Header, SQL Review, Databricks Setup | Shipping SQL weekly |
 | `all` (default) | Same as `intermediate` | Installing both packages at once |
 
-Meeting Notes and Atlassian Setup aren't in any package. Install them on their own from Explore in the directory app.
+Standup, Meeting Notes and Atlassian Setup aren't in any package. Install them on their own from Explore in the directory app.
 
 From the project root, run:
 

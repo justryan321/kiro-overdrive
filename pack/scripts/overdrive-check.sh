@@ -184,8 +184,8 @@ rerun='bash .kiro/scripts/overdrive-check.sh'
 case "$PACKAGE" in
   "") ;;
   starter) EXPECT="safety-rails,overdrive-help,changelog-docs-kit,second-brain-kit,onboard${EXPECT:+,$EXPECT}"; rerun="$rerun --package starter" ;;
-  intermediate) EXPECT="safety-rails,overdrive-help,changelog-docs-kit,second-brain-kit,onboard,standup,file-header-on-create,sql-review-kit,databricks-setup${EXPECT:+,$EXPECT}"; rerun="$rerun --package intermediate" ;;
-  all) EXPECT="safety-rails,overdrive-help,changelog-docs-kit,second-brain-kit,onboard,standup,file-header-on-create,sql-review-kit,databricks-setup${EXPECT:+,$EXPECT}"; rerun="$rerun --package all" ;;
+  intermediate) EXPECT="safety-rails,overdrive-help,changelog-docs-kit,second-brain-kit,onboard,file-header-on-create,sql-review-kit,databricks-setup${EXPECT:+,$EXPECT}"; rerun="$rerun --package intermediate" ;;
+  all) EXPECT="safety-rails,overdrive-help,changelog-docs-kit,second-brain-kit,onboard,file-header-on-create,sql-review-kit,databricks-setup${EXPECT:+,$EXPECT}"; rerun="$rerun --package all" ;;
   *) echo "Unknown package: $PACKAGE"; exit 2 ;;
 esac
 installed_safety_rails() { [ -e "$(at '.kiro/steering/no-surprises.md')" ] || [ -e "$(at '.kiro/hooks/destructive-guard.json')" ] || [ -e "$(at '.kiro/hooks/guardian-scan.json')" ] || [ -e "$(at '.kiro/scripts/guardian.py')" ]; }

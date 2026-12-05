@@ -9,10 +9,10 @@ Packages are cumulative: each one includes everything in the one before it.
 | Package | Adds | Total |
 |---|---|---|
 | `starter` | Guardian (`no-surprises.md` + `destructive-guard.json` + `guardian-scan.json` + `scripts/guardian.py`, plus a git pre-commit hook), Second Brain, Changelog and Docs (`changelog.md` + `docs-reminder-on-stop.json`), `overdrive-help.md`, `onboard.md` | 5 items, 21 files |
-| `intermediate` | `standup.md`, `file-header-on-create.json`, SQL Review (`sql-review.md` + `sql-check-on-save.json`), Databricks Setup (`databricks-setup.md`) | 9 items |
-| `all` (default) | Same as `intermediate` | 9 items |
+| `intermediate` | `file-header-on-create.json`, SQL Review (`sql-review.md` + `sql-check-on-save.json`), Databricks Setup (`databricks-setup.md`) | 8 items |
+| `all` (default) | Same as `intermediate` | 8 items |
 
-Meeting Notes (`meeting-notes.md` + `meeting-knowledge.md` + `meeting-knowledge-on-create.json`) and Atlassian Setup (`atlassian-setup.md`) aren't in any package, so the installer doesn't copy them. Install them on their own from Explore in the directory app.
+Standup (`standup.md`), Meeting Notes (`meeting-notes.md` + `meeting-knowledge.md` + `meeting-knowledge-on-create.json`) and Atlassian Setup (`atlassian-setup.md`) aren't in any package, so the installer doesn't copy them. Install them on their own from Explore in the directory app.
 
 The Kiro Overdrive directory app shows the same packages with a reason for each item, and an install command for each package.
 
@@ -28,7 +28,7 @@ The Kiro Overdrive directory app shows the same packages with a reason for each 
 |---|---|---|
 | `#overdrive-help [topic \| check]` | Lists every command, always-on rule, hook and connection in the repo and your global folder, one line each; `check` runs the setup check after you say yes. | none |
 | `#onboard [business \| <area>]` | A tour for anyone new to the repo or taking it over: business context from `meeting-notes/` first (owners, decisions and why, business terms, open questions), then how to run it, the layout, rules and what's moving. Read-only. | git; Meeting Notes and Second Brain optional |
-| `#standup` | Three-line standup from your commits, decisions log, specs and Jira. | git; Atlassian MCP optional |
+| `#standup` | Three-line standup from your commits, decisions log, specs and Jira. | git; Atlassian MCP optional; install from Explore |
 | `#meeting-notes <file>` | Teams or Slack transcript → to-dos, decisions, project- and global-brain entries in `meeting-notes/`, with the original kept in `meeting-notes/original-meeting-notes/`. | Second Brain (in Starter); install from Explore |
 | `#meeting-knowledge [rebuild]` | Keeps `meeting-notes/knowledge.md`: one file with the decisions in force, definitions, owners, open questions and a timeline merged across every meeting summary. A hook runs it for each new summary; type it to catch up on summaries you added by hand, or `rebuild` to start over. | `#meeting-notes` summaries |
 | `#sql-review` | Reviews SQL for wrong numbers, with rewrites and read-only verification queries. | none |

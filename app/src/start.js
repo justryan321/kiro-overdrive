@@ -6,7 +6,7 @@ import { describeChecks, rerunCommand } from './checks.js';
 const SETUP_GUIDE = 'https://github.com/justryan321/kiro-overdrive/blob/main/docs/SETUP.md';
 const CHOICE = {
   starter: { title: 'I’m just getting started', body: 'The essentials for every project. You can add more any time.' },
-  intermediate: { title: 'I write SQL or post daily standups', body: 'Starter plus Standup, file headers, SQL Review and Databricks setup.' },
+  intermediate: { title: 'I write SQL or use Databricks', body: 'Starter plus file headers, SQL Review and Databricks setup.' },
 };
 const STEPS = ['Install', 'Check setup', 'Try it'];
 

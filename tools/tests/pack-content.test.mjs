@@ -24,11 +24,11 @@ test('every skill is listed in the app, and every skill a package includes is in
   }
 });
 
-test('Starter has the getting-started tools, Meeting Notes and Atlassian Setup are Explore-only, and Second Brain ships recall and share', () => {
+test('Starter has the getting-started tools, Standup, Meeting Notes and Atlassian Setup are Explore-only, and Second Brain ships recall and share', () => {
   const starter = pkgEntries(packages.find(p => p.id === 'starter')).map(e => e.id);
   for (const id of ['overdrive-help', 'onboard', 'second-brain-kit']) assert.ok(starter.includes(id), id);
   const inAny = new Set(packages.flatMap(p => pkgEntries(p)).map(e => e.id));
-  for (const id of ['meeting-notes', 'atlassian-setup']) {
+  for (const id of ['standup', 'meeting-notes', 'atlassian-setup']) {
     assert.ok(entries.some(e => e.id === id), `${id} is no longer in Explore`);
     assert.ok(!inAny.has(id), `${id} is in a package`);
   }

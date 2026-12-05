@@ -52,14 +52,10 @@
     "id": "intermediate",
     "name": "Intermediate",
     "level": 2,
-    "tagline": "For SQL work and daily standups.",
+    "tagline": "For SQL and Databricks work.",
     "audience": "Once you're comfortable in Kiro and own tickets end to end.",
     "extends": "starter",
     "items": [
-      {
-        "id": "standup",
-        "why": "A daily standup drafted from your commits and specs, ready to paste. Add Atlassian Setup from Explore and it reads your Jira tickets too."
-      },
       {
         "id": "file-header-on-create",
         "why": "Every new file the agent creates starts with its purpose, owner, inputs, outputs and ticket, so the next person knows what it's for."

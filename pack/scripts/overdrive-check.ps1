@@ -146,8 +146,8 @@ $rerun = 'powershell -ExecutionPolicy Bypass -File .kiro\scripts\overdrive-check
 $All = @('safety-rails', 'sql-review-kit', 'changelog-docs-kit', 'file-header-on-create', 'onboard', 'overdrive-help', 'standup', 'meeting-notes', 'second-brain-kit', 'databricks-setup', 'atlassian-setup')
 $Packages = @{
   'starter' = @('safety-rails', 'overdrive-help', 'changelog-docs-kit', 'second-brain-kit', 'onboard')
-  'intermediate' = @('safety-rails', 'overdrive-help', 'changelog-docs-kit', 'second-brain-kit', 'onboard', 'standup', 'file-header-on-create', 'sql-review-kit', 'databricks-setup')
-  'all' = @('safety-rails', 'overdrive-help', 'changelog-docs-kit', 'second-brain-kit', 'onboard', 'standup', 'file-header-on-create', 'sql-review-kit', 'databricks-setup')
+  'intermediate' = @('safety-rails', 'overdrive-help', 'changelog-docs-kit', 'second-brain-kit', 'onboard', 'file-header-on-create', 'sql-review-kit', 'databricks-setup')
+  'all' = @('safety-rails', 'overdrive-help', 'changelog-docs-kit', 'second-brain-kit', 'onboard', 'file-header-on-create', 'sql-review-kit', 'databricks-setup')
 }
 $Detect = @{
   'safety-rails' = { (Test-Path -LiteralPath (At '.kiro/steering/no-surprises.md')) -or (Test-Path -LiteralPath (At '.kiro/hooks/destructive-guard.json')) -or (Test-Path -LiteralPath (At '.kiro/hooks/guardian-scan.json')) -or (Test-Path -LiteralPath (At '.kiro/scripts/guardian.py')) }

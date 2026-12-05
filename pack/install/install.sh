@@ -41,8 +41,7 @@ esac
 
 L1=(steering/no-surprises.md hooks/destructive-guard.json hooks/guardian-scan.json scripts/guardian.py
     skills/changelog.md hooks/docs-reminder-on-stop.json skills/onboard.md skills/overdrive-help.md)
-L2=(skills/standup.md hooks/file-header-on-create.json
-    skills/sql-review.md hooks/sql-check-on-save.json skills/databricks-setup.md)
+L2=(hooks/file-header-on-create.json skills/sql-review.md hooks/sql-check-on-save.json skills/databricks-setup.md)
 # Old files that newer versions replaced: "path|why". If one is there, it's renamed to .bak so Kiro stops
 # loading it. Keep in step with "retiredFiles" in app/public/data/entries.json (npm run sync:check compares them).
 RETIRED=(

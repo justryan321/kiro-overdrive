@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Changelog check on chat start",
+      "description": "When a chat starts, look for PRs merged since the newest CHANGELOG.md entry. If there are any, draft the #changelog section and wait for an OK before writing it.",
+      "trigger": "SessionStart",
+      "enabled": true,
+      "action": {
+        "type": "agent",
+        "prompt": "Changelog check, once per chat. Do this only if .kiro/steering/changelog.md exists in this workspace. 1) Find the starting date, reading only: the newest `## YYYY-MM-DD` heading in CHANGELOG.md, or the date in .kiro/changelog-seen if that is later. If neither exists, use 14 days ago. 2) Count PRs merged since that date: try `gh pr list --state merged --search \"merged:>=DATE\" --json number,title --limit 100`; if gh is missing or not signed in, run `git fetch --quiet` and then `git log origin/<default-branch> --first-parent --merges --since=DATE --oneline`. Leave out PRs whose numbers are already in CHANGELOG.md. 3) If there are none, or both commands fail, say nothing at all. 4) If there are some, say in one line how many PRs were merged since DATE, then follow steps 1 to 3 of .kiro/steering/changelog.md: draft the section, show the diff to CHANGELOG.md and wait for my OK before writing it, then draft the Teams update. Never post anything. 5) If I reply skip, write today's date (YYYY-MM-DD) as the only line of .kiro/changelog-seen so later chats don't ask about the same PRs, and write nothing else. Apart from that file, never write any file without my yes."
+      }
+    }
+  ]
+}

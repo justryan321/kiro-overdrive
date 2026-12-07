@@ -152,7 +152,7 @@ $Packages = @{
 $Detect = @{
   'safety-rails' = { (Test-Path -LiteralPath (At '.kiro/steering/no-surprises.md')) -or (Test-Path -LiteralPath (At '.kiro/hooks/destructive-guard.json')) -or (Test-Path -LiteralPath (At '.kiro/hooks/guardian-scan.json')) -or (Test-Path -LiteralPath (At '.kiro/scripts/guardian.py')) }
   'sql-review-kit' = { (Test-Path -LiteralPath (At '.kiro/steering/sql-review.md')) -or (Test-Path -LiteralPath (At '.kiro/hooks/sql-check-on-save.json')) }
-  'changelog-docs-kit' = { (Test-Path -LiteralPath (At '.kiro/steering/changelog.md')) -or (Test-Path -LiteralPath (At '.kiro/hooks/docs-reminder-on-stop.json')) }
+  'changelog-docs-kit' = { (Test-Path -LiteralPath (At '.kiro/steering/changelog.md')) -or (Test-Path -LiteralPath (At '.kiro/hooks/docs-reminder-on-stop.json')) -or (Test-Path -LiteralPath (At '.kiro/hooks/changelog-check-on-start.json')) }
   'file-header-on-create' = { (Test-Path -LiteralPath (At '.kiro/hooks/file-header-on-create.json')) -or (Test-Path -LiteralPath (At '~/.kiro/hooks/file-header-on-create.json')) }
   'onboard' = { (Test-Path -LiteralPath (At '.kiro/steering/onboard.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/onboard.md')) }
   'overdrive-help' = { (Test-Path -LiteralPath (At '.kiro/steering/overdrive-help.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/overdrive-help.md')) }
@@ -188,6 +188,8 @@ $Checks = @{
     C-File 'Changelog and Docs' '.kiro/steering/changelog.md' $null
     C-File 'Changelog and Docs' '.kiro/hooks/docs-reminder-on-stop.json' $null
     C-Hook 'Changelog and Docs' '.kiro/hooks/docs-reminder-on-stop.json' $null
+    C-File 'Changelog and Docs' '.kiro/hooks/changelog-check-on-start.json' $null
+    C-Hook 'Changelog and Docs' '.kiro/hooks/changelog-check-on-start.json' $null
     if (Once 'tool:git:::') { C-Tool 'Changelog and Docs' 'git' 'required' }
     if (Once 'tool:gh:optional::') { C-Tool 'Changelog and Docs' 'gh' 'optional' }
   }

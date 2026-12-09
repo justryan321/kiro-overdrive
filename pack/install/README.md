@@ -8,7 +8,7 @@ Packages are cumulative: each one includes everything in the one before it.
 
 | Package | Adds | Total |
 |---|---|---|
-| `starter` | Guardian (`no-surprises.md` + `destructive-guard.json` + `guardian-scan.json` + `scripts/guardian.py`, plus a git pre-commit hook), `file-header-on-create.json`, `standup.md`, Meeting Notes (`meeting-notes.md` + `meeting-knowledge.md` + `meeting-knowledge-on-create.json`), Second Brain, Changelog and Docs (`changelog.md` + `docs-reminder-on-stop.json`), `overdrive-help.md`, `onboard.md` | 8 items, 26 files |
+| `starter` | Guardian (`no-surprises.md` + `destructive-guard.json` + `guardian-scan.json` + `scripts/guardian.py`, plus a git pre-commit hook), `file-header-on-create.json`, `standup.md`, Meeting Notes (`meeting-notes.md` + `meeting-knowledge.md` + `meeting-knowledge-on-create.json`), Second Brain, Changelog and Docs (`changelog.md` + `docs-reminder-on-stop.json` + `changelog-check-on-start.json`), `overdrive-help.md`, `onboard.md` | 8 items, 27 files |
 | `intermediate` | SQL Review (`sql-review.md` + `sql-check-on-save.json`), Databricks Setup (`databricks-setup.md`), Atlassian Setup (`atlassian-setup.md`) | 11 items |
 | `all` (default) | Same as `intermediate` | 11 items |
 
@@ -42,7 +42,8 @@ The Kiro Overdrive directory app shows the same packages with a reason for each 
 | `hooks/sql-check-on-save.json` | File save, `*.sql` | Quick high-severity SQL check. If `databricks-setup.md` is installed and Databricks isn't set up for Kiro yet, also suggests `/databricks-setup` once per chat. Silent when there's nothing to report. |
 | `hooks/file-header-on-create.json` | File create, `*.py`, `*.sql`, `*.ipynb` | Adds a standard header (purpose, owner, inputs, outputs, ticket). |
 | `hooks/meeting-knowledge-on-create.json` | File create, `meeting-notes/YYYY-MM-DD-*.md` | Merges the new meeting summary into `meeting-notes/knowledge.md` (newest meeting wins; superseded decisions and answered questions move to their own sections). |
-| `hooks/docs-reminder-on-stop.json` | Agent stop | Flags docs the changes made stale; suggests `#changelog` after a merge. |
+| `hooks/docs-reminder-on-stop.json` | Agent stop | Flags docs the changes made stale; after a merge in the chat, drafts the `#changelog` section and waits for your OK. |
+| `hooks/changelog-check-on-start.json` | Session start | Looks for PRs merged since the newest `CHANGELOG.md` entry (including ones merged on GitHub). If there are any, drafts the `#changelog` section and waits for your OK; say skip to stop it asking about those PRs. Silent when there's nothing new. |
 
 File hooks fire on the agent's edits, not on your own edits in the editor.
 

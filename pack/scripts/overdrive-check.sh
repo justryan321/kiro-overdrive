@@ -190,7 +190,7 @@ case "$PACKAGE" in
 esac
 installed_safety_rails() { [ -e "$(at '.kiro/steering/no-surprises.md')" ] || [ -e "$(at '.kiro/hooks/destructive-guard.json')" ] || [ -e "$(at '.kiro/hooks/guardian-scan.json')" ] || [ -e "$(at '.kiro/scripts/guardian.py')" ]; }
 installed_sql_review_kit() { [ -e "$(at '.kiro/steering/sql-review.md')" ] || [ -e "$(at '.kiro/hooks/sql-check-on-save.json')" ]; }
-installed_changelog_docs_kit() { [ -e "$(at '.kiro/steering/changelog.md')" ] || [ -e "$(at '.kiro/hooks/docs-reminder-on-stop.json')" ]; }
+installed_changelog_docs_kit() { [ -e "$(at '.kiro/steering/changelog.md')" ] || [ -e "$(at '.kiro/hooks/docs-reminder-on-stop.json')" ] || [ -e "$(at '.kiro/hooks/changelog-check-on-start.json')" ]; }
 installed_file_header_on_create() { [ -e "$(at '.kiro/hooks/file-header-on-create.json')" ] || [ -e "$(at '~/.kiro/hooks/file-header-on-create.json')" ]; }
 installed_onboard() { [ -e "$(at '.kiro/steering/onboard.md')" ] || [ -e "$(at '~/.kiro/steering/onboard.md')" ]; }
 installed_overdrive_help() { [ -e "$(at '.kiro/steering/overdrive-help.md')" ] || [ -e "$(at '~/.kiro/steering/overdrive-help.md')" ]; }
@@ -224,6 +224,8 @@ check_changelog_docs_kit() {
   c_file 'Changelog and Docs' '.kiro/steering/changelog.md'
   c_file 'Changelog and Docs' '.kiro/hooks/docs-reminder-on-stop.json'
   c_hook 'Changelog and Docs' '.kiro/hooks/docs-reminder-on-stop.json'
+  c_file 'Changelog and Docs' '.kiro/hooks/changelog-check-on-start.json'
+  c_hook 'Changelog and Docs' '.kiro/hooks/changelog-check-on-start.json'
   once 'tool:git:::' && c_tool 'Changelog and Docs' git required
   once 'tool:gh:optional::' && c_tool 'Changelog and Docs' gh optional
 }

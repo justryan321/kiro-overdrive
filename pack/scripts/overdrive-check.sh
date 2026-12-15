@@ -7,7 +7,7 @@
 #   bash .kiro/scripts/overdrive-check.sh --expect standup,onboard
 # PASS: done. FAIL: broken, with the fix after "->" (exit 1). PENDING: a step to do in Kiro. INFO: optional.
 TRIGGERS='PreToolUse PostToolUse Stop PostTaskExecution SessionStart PostFileSave PostFileCreate'
-ALL='safety-rails sql-review-kit changelog-docs-kit file-header-on-create onboard overdrive-help standup meeting-notes second-brain-kit databricks-setup atlassian-setup'
+ALL='sql-review-kit changelog-docs-kit file-header-on-create onboard overdrive-help standup meeting-notes second-brain-kit databricks-setup atlassian-setup'
 ROOT="." EXPECT="" PACKAGE=""
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -37,10 +37,6 @@ find_py() {
     if have "$c" && "$c" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)' >/dev/null 2>&1; then PY="$c"; return 0; fi
   done
   return 1
-}
-gitpath() {  # gitpath <name>: a path inside this clone's .git folder
-  local p; p="$(git -C "$ROOT" rev-parse --git-path "$1" 2>/dev/null)" || return 1
-  case "$p" in /*) printf '%s\n' "$p" ;; *) printf '%s\n' "$ROOT/$p" ;; esac
 }
 c_file() {  # title path [alt]
   local t="$1" rel="$2" f; f="$(at "$rel")"
@@ -117,43 +113,6 @@ c_git_repo() {
   if git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then say PASS "$1" "$ROOT is a git repo"
   else say FAIL "$1" "$ROOT isn't a git repo" "run this from your repo's root folder"; fi
 }
-c_git_hook() {
-  local t="$1" h; have git || return 0
-  h="$(gitpath hooks)" || return 0; h="$h/pre-commit"
-  find_py; local py="${PY:-python3}"
-  if [ -f "$h" ] && grep -q 'kiro-overdrive guardian' "$h"; then
-    if [ -x "$h" ]; then say PASS "$t" "git pre-commit secret scan installed"; else say FAIL "$t" "git pre-commit hook isn't executable" "chmod +x \"$h\""; fi
-  elif [ -f "$h" ] && grep -q 'guardian.py' "$h"; then say PASS "$t" "your pre-commit hook runs Guardian's secret scan"
-  elif [ -f "$h" ]; then say FAIL "$t" "your own pre-commit hook doesn't run Guardian's secret scan" "add this line near the top of $h: $py \"\$(git rev-parse --show-toplevel)/.kiro/scripts/guardian.py\" commit || exit 1"
-  else say FAIL "$t" "git pre-commit secret scan not installed" "$py .kiro/scripts/guardian.py install-git-hook"; fi
-}
-c_guardian_py() {
-  local t="$1" f cmd; f="$(at .kiro/hooks/guardian-scan.json)"; [ -s "$f" ] || return 0
-  cmd="$(sed -n 's/.*"command"[[:space:]]*:[[:space:]]*"\([^"]*\) \.kiro.scripts.guardian\.py.*/\1/p' "$f" | head -n 1)"
-  if [ -z "$cmd" ]; then say FAIL "$t" "couldn't find the Python command in guardian-scan.json" "install $t again"; return; fi
-  if $cmd -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)' >/dev/null 2>&1; then say PASS "$t" "Guardian's hooks run \"$cmd\", which is Python 3.8+"
-  else find_py; say FAIL "$t" "Guardian's hooks run \"$cmd\", which isn't Python 3.8+ on this machine" "install Python 3.8+, or change \"$cmd\" to ${PY:-a working Python command} in .kiro/hooks/guardian-scan.json"; fi
-}
-c_guardian_selftest() {
-  local t="$1" g out rc; g="$(at .kiro/scripts/guardian.py)"; [ -s "$g" ] || return 0
-  find_py || return 0
-  out="$(cd "$ROOT" && "$PY" "$g" selftest 2>&1)"; rc=$?
-  case "$out" in
-    *"Guardian selftest:"*)
-      if [ $rc -eq 0 ]; then say PASS "$t" "scanner blocks a test secret and sudo, and allows git status"
-      else say FAIL "$t" "scanner selftest failed: $(printf '%s\n' "$out" | grep '^FAIL' | head -n 1 | sed 's/^FAIL *//')" "install $t again, then run: $PY .kiro/scripts/guardian.py selftest"; fi ;;
-    *) printf '%s' '{"command":"sudo ls"}' | (cd "$ROOT" && "$PY" "$g" pre >/dev/null 2>&1); rc=$?
-       if [ $rc -eq 2 ]; then say PASS "$t" "scanner blocks sudo (older guardian.py: install $t again for the full selftest)"
-       else say FAIL "$t" "scanner didn't block a test command (sudo ls)" "install $t again"; fi ;;
-  esac
-}
-c_kiro_seen() {
-  local t="$1" g m; g="$(at .kiro/scripts/guardian.py)"; [ -s "$g" ] || return 0; have git || return 0
-  if ! grep -q 'kiro-overdrive-session' "$g"; then say INFO "$t" "can't tell whether Kiro has run Guardian's hooks: guardian.py is an older version" "install $t again"; return; fi
-  m="$(gitpath kiro-overdrive-session)" || return 0
-  if [ -f "$m" ]; then say PASS "$t" "Kiro has run Guardian's hooks in this repo"
-  else say PENDING "$t" "Kiro hasn't run Guardian's hooks here yet" "open this repo in Kiro and start a new chat, then run this check again. Still pending? Check the Kiro Hooks panel lists the Guardian hooks and they're on"; fi
-}
 c_placeholders() {  # title path fix token...
   local t="$1" rel="$2" fix="$3" f n=0 tok; f="$(at "$rel")"; shift 3
   [ -s "$f" ] || return 0
@@ -183,12 +142,11 @@ c_exists() {  # title path label fix
 rerun='bash .kiro/scripts/overdrive-check.sh'
 case "$PACKAGE" in
   "") ;;
-  starter) EXPECT="safety-rails,overdrive-help,file-header-on-create,standup,changelog-docs-kit,meeting-notes,second-brain-kit,onboard${EXPECT:+,$EXPECT}"; rerun="$rerun --package starter" ;;
-  intermediate) EXPECT="safety-rails,overdrive-help,file-header-on-create,standup,changelog-docs-kit,meeting-notes,second-brain-kit,onboard,sql-review-kit,databricks-setup,atlassian-setup${EXPECT:+,$EXPECT}"; rerun="$rerun --package intermediate" ;;
-  all) EXPECT="safety-rails,overdrive-help,file-header-on-create,standup,changelog-docs-kit,meeting-notes,second-brain-kit,onboard,sql-review-kit,databricks-setup,atlassian-setup${EXPECT:+,$EXPECT}"; rerun="$rerun --package all" ;;
+  starter) EXPECT="overdrive-help,file-header-on-create,standup,changelog-docs-kit,meeting-notes,second-brain-kit,onboard${EXPECT:+,$EXPECT}"; rerun="$rerun --package starter" ;;
+  intermediate) EXPECT="overdrive-help,file-header-on-create,standup,changelog-docs-kit,meeting-notes,second-brain-kit,onboard,sql-review-kit,databricks-setup,atlassian-setup${EXPECT:+,$EXPECT}"; rerun="$rerun --package intermediate" ;;
+  all) EXPECT="overdrive-help,file-header-on-create,standup,changelog-docs-kit,meeting-notes,second-brain-kit,onboard,sql-review-kit,databricks-setup,atlassian-setup${EXPECT:+,$EXPECT}"; rerun="$rerun --package all" ;;
   *) echo "Unknown package: $PACKAGE"; exit 2 ;;
 esac
-installed_safety_rails() { [ -e "$(at '.kiro/steering/no-surprises.md')" ] || [ -e "$(at '.kiro/hooks/destructive-guard.json')" ] || [ -e "$(at '.kiro/hooks/guardian-scan.json')" ] || [ -e "$(at '.kiro/scripts/guardian.py')" ]; }
 installed_sql_review_kit() { [ -e "$(at '.kiro/steering/sql-review.md')" ] || [ -e "$(at '.kiro/hooks/sql-check-on-save.json')" ]; }
 installed_changelog_docs_kit() { [ -e "$(at '.kiro/steering/changelog.md')" ] || [ -e "$(at '.kiro/hooks/docs-reminder-on-stop.json')" ] || [ -e "$(at '.kiro/hooks/changelog-check-on-start.json')" ]; }
 installed_file_header_on_create() { [ -e "$(at '.kiro/hooks/file-header-on-create.json')" ] || [ -e "$(at '~/.kiro/hooks/file-header-on-create.json')" ]; }
@@ -199,21 +157,6 @@ installed_meeting_notes() { [ -e "$(at '.kiro/steering/meeting-notes.md')" ] || 
 installed_second_brain_kit() { [ -e "$(at '.kiro/steering/project-brain.md')" ] || [ -e "$(at '.kiro/steering/decisions-log.md')" ] || [ -e "$(at '.kiro/hooks/brain-capture.json')" ]; }
 installed_databricks_setup() { [ -e "$(at '.kiro/steering/databricks-setup.md')" ] || [ -e "$(at '~/.kiro/steering/databricks-setup.md')" ]; }
 installed_atlassian_setup() { [ -e "$(at '.kiro/steering/atlassian-setup.md')" ] || [ -e "$(at '~/.kiro/steering/atlassian-setup.md')" ]; }
-check_safety_rails() {
-  c_file 'Guardian' '.kiro/steering/no-surprises.md'
-  c_file 'Guardian' '.kiro/hooks/destructive-guard.json'
-  c_hook 'Guardian' '.kiro/hooks/destructive-guard.json'
-  c_file 'Guardian' '.kiro/hooks/guardian-scan.json'
-  c_hook 'Guardian' '.kiro/hooks/guardian-scan.json'
-  c_file 'Guardian' '.kiro/scripts/guardian.py'
-  once 'tool:git:::' && c_tool 'Guardian' git required
-  once 'tool:python:::' && c_tool 'Guardian' python required
-  once git-repo && c_git_repo 'Guardian'
-  c_git_hook 'Guardian'
-  c_guardian_py 'Guardian'
-  c_guardian_selftest 'Guardian'
-  c_kiro_seen 'Guardian'
-}
 check_sql_review_kit() {
   c_file 'SQL Review' '.kiro/steering/sql-review.md'
   c_file 'SQL Review' '.kiro/hooks/sql-check-on-save.json'

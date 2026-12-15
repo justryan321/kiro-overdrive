@@ -58,11 +58,10 @@ test('PowerShell: broken setups fail, and exit codes match', { skip }, () => {
     write(path.join(sb.home, '.kiro/settings/mcp.json'), '{"mcpServers":{"atlassian":{"url":"https://mcp.atlassian.com/v1/sse"}}}');
     write(k('.kiro/hooks/databricks-setup-nudge.json'), '{}');
     write(k('.kiro/steering/sql-review.md'), '﻿' + read(k('.kiro/steering/sql-review.md')));
-    unlinkSync(k('.git/hooks/pre-commit'));
     const r = psCheck(sb);
     const res = parse(r.out);
     assert.equal(r.code, 1, r.out);
-    const expect = [/standup\.md is missing/, /sql-check-on-save\.json isn't valid JSON/, /byte-order mark/, /address that no longer works/, /databricks-setup-nudge\.json is still there/, /pre-commit secret scan not installed/];
+    const expect = [/standup\.md is missing/, /sql-check-on-save\.json isn't valid JSON/, /byte-order mark/, /address that no longer works/, /databricks-setup-nudge\.json is still there/];
     for (const m of expect) assert.ok(res.of('FAIL').some(l => m.test(l.msg)), `${m}\n${r.out}`);
     assert.ok(res.of('PENDING').some(l => /docs-reminder-on-stop\.json turned off/.test(l.msg)), r.out);
     assert.equal(psCheck(sb, '-Package', 'nope').code, 1);

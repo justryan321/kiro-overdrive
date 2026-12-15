@@ -27,7 +27,6 @@ const PATHS = {
   back: 'M19 12H5M11 6l-6 6 6 6',
   chevron: 'M6 9l6 6 6-6',
   box: 'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10',
-  safety: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
   plan: 'M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h4',
   quality: 'M9 12l2 2 4-4M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
   comms: 'M4 5h16v11H8l-4 4z',
@@ -58,7 +57,6 @@ export const CATEGORIES = [
 ];
 export const catOf = id => CATEGORIES.find(c => c.id === id) || { id: 'other', label: 'Other' };
 export const PURPOSES = [
-  { id: 'safety', label: 'Safety', desc: 'Stops destructive commands and leaked secrets.' },
   { id: 'plan', label: 'Plan & build', desc: 'See what’s installed and how to use it, and give new files a standard header.' },
   { id: 'quality', label: 'Quality & review', desc: 'Review SQL for wrong numbers, on demand and every time a .sql file is saved.' },
   { id: 'comms', label: 'Status updates', desc: 'Standups, changelogs and stale-doc reminders, ready to paste into Jira, Teams and Confluence.' },
@@ -68,7 +66,7 @@ export const PURPOSES = [
 export const OTHER_PURPOSE = { id: 'other', label: 'Other', desc: 'Entries that don’t have a purpose yet.' };
 export const purposeOf = e => PURPOSES.find(p => p.id === e.purpose) || OTHER_PURPOSE;
 /* Purpose and package colours. Set as --h on tiles; styles.css turns them into a pastel (light) or a glow and border (dark). */
-export const TINT = { safety: '#A78BFA', plan: '#38BDF8', quality: '#34D399', comms: '#FB923C', connect: '#FACC15', memory: '#A3E635', other: '#9AA0C3' };
+export const TINT = { plan: '#38BDF8', quality: '#34D399', comms: '#FB923C', connect: '#FACC15', memory: '#A3E635', other: '#9AA0C3' };
 export const PKG_TINT = { starter: '#34D399', intermediate: '#38BDF8' };
 export const isHashName = t => /^#/.test((t || '').trim());
 /* The command people type for an entry, e.g. "#standup" or "/atlassian-setup". */

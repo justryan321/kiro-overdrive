@@ -18,16 +18,15 @@ export function mountStart(node, c) {
     el('h1', { className: 'hero-title up' }, [
       'Make your Kiro project',
       el('span', { className: 'cycle-wrap' }, [el('span', { className: 'cycle' }, [
-        el('span', { className: 'w1', textContent: 'safer.' }), el('span', { className: 'w2', textContent: 'organised.' }),
-        el('span', { className: 'w3', textContent: 'faster.' }), el('span', { className: 'w1', textContent: 'safer.', attrs: { 'aria-hidden': 'true' } })
+        el('span', { className: 'w1', textContent: 'smarter.' }), el('span', { className: 'w2', textContent: 'organised.' }),
+        el('span', { className: 'w3', textContent: 'faster.' }), el('span', { className: 'w1', textContent: 'smarter.', attrs: { 'aria-hidden': 'true' } })
       ])])
     ]),
-    el('p', { className: 'hero-sub up d1', textContent: 'One terminal command adds safety checks, project memory and a set of chat commands to your repo. Allow up to 10 minutes, and it never overwrites your files.' }),
+    el('p', { className: 'hero-sub up d1', textContent: 'One terminal command adds project memory, a set of chat commands and automatic checks to your repo. Allow up to 10 minutes, and it never overwrites your files.' }),
     el('div', { className: 'prereq-row up d2' }, [
       el('span', { textContent: 'You’ll need' }),
       el('span', { className: 'chip-soft violet', textContent: 'Kiro' }),
       el('span', { className: 'chip-soft peach', textContent: 'git' }),
-      el('span', { className: 'chip-soft mint', textContent: 'Python 3.8+', title: 'Guardian’s secret scanner and commit check run on Python.' }),
       el('span', { className: 'dot-sep', textContent: '·', attrs: { 'aria-hidden': 'true' } }),
       el('button', { type: 'button', className: 'link-btn', textContent: 'What is this?', onClick: () => ctx.navigate('about') })
     ])
@@ -242,7 +241,7 @@ function stepCheck(p, setup) {
   ]);
   return [
     el('h2', { className: 'step-title', textContent: 'Check your setup' }),
-    el('p', { className: 'step-lead', textContent: 'The install command ended with a setup check that confirms each tool works: files in place, hooks valid and switched on, Guardian’s scanner blocking a test secret. No need to check anything by hand.' }),
+    el('p', { className: 'step-lead', textContent: 'The install command ended with a setup check that confirms each tool works: files in place, hooks valid and switched on, and what each tool needs installed. No need to check anything by hand.' }),
     el('ul', { className: 'verdicts' }, VERDICTS.map(([word, cls, text]) => el('li', {}, [el('code', { className: 'verdict ' + cls, textContent: word }), el('span', { textContent: text })]))),
     el('h3', { className: 'sec-title sub', textContent: 'Steps to do in Kiro' }),
     el('p', { className: 'step-lead sm', textContent: 'These show as PENDING until you’ve done them. The check notices on its own; just run it again.' }),

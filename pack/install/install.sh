@@ -4,7 +4,7 @@
 # Usage:
 #   ./install/install.sh --repo ~/code/dc-forecast                       # everything
 #   ./install/install.sh --repo ~/code/dc-forecast --package starter --dry-run
-#   Options: --force  --dry-run  --no-git-hook  --no-check
+#   Options: --force  --dry-run  --no-check
 #
 # Packages are cumulative: intermediate includes starter. "all" = intermediate.
 # Every package includes the second brain.
@@ -15,7 +15,7 @@ set -euo pipefail
 
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 GLOBAL_KIRO="$HOME/.kiro"
-REPO="" PACKAGE="all" FORCE=0 DRY=0 GITHOOK=1 CHECK=1
+REPO="" PACKAGE="all" FORCE=0 DRY=0 CHECK=1
 COPIED=0 SKIPPED=0
 
 usage() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
@@ -26,7 +26,6 @@ while [[ $# -gt 0 ]]; do
     --package) PACKAGE="${2:?--package needs starter|intermediate|all}"; shift 2 ;;
     --force) FORCE=1; shift ;;
     --dry-run) DRY=1; shift ;;
-    --no-git-hook) GITHOOK=0; shift ;;
     --no-check) CHECK=0; shift ;;
     -h|--help) usage ;;
     *) echo "Unknown option: $1"; usage ;;
@@ -39,8 +38,7 @@ case "$PACKAGE" in
   *) echo "--package must be starter, intermediate or all"; exit 1 ;;
 esac
 
-L1=(steering/no-surprises.md hooks/destructive-guard.json hooks/guardian-scan.json scripts/guardian.py
-    hooks/file-header-on-create.json skills/standup.md skills/meeting-notes.md skills/meeting-knowledge.md hooks/meeting-knowledge-on-create.json skills/changelog.md hooks/docs-reminder-on-stop.json hooks/changelog-check-on-start.json
+L1=(hooks/file-header-on-create.json skills/standup.md skills/meeting-notes.md skills/meeting-knowledge.md hooks/meeting-knowledge-on-create.json skills/changelog.md hooks/docs-reminder-on-stop.json hooks/changelog-check-on-start.json
     skills/onboard.md skills/overdrive-help.md)
 L2=(skills/sql-review.md hooks/sql-check-on-save.json skills/databricks-setup.md
     skills/atlassian-setup.md)
@@ -88,33 +86,16 @@ REPO_ROOT="$(cd "$REPO" && pwd)"; REPO_KIRO="$REPO_ROOT/.kiro"
 [[ $DRY -eq 1 ]] && echo "DRY RUN: nothing will be written." && echo
 
 rel=("${L1[@]}"); (( LEVEL >= 2 )) && rel+=("${L2[@]}")
-steer=() hks=() scr=()
+steer=() hks=()
 for r in "${rel[@]}"; do
-  case "$r" in hooks/*) hks+=("$SRC/$r") ;; scripts/*) scr+=("$SRC/$r") ;; *) steer+=("$SRC/$r") ;; esac
+  case "$r" in hooks/*) hks+=("$SRC/$r") ;; *) steer+=("$SRC/$r") ;; esac
 done
 
 LABEL="$(printf '%s' "${PACKAGE:0:1}" | tr '[:lower:]' '[:upper:]')${PACKAGE:1}"
 echo "$LABEL package -> $REPO_KIRO"
 copy_pack "$REPO_KIRO/steering" "${steer[@]}"
 copy_pack "$REPO_KIRO/hooks" "${hks[@]}"
-copy_pack "$REPO_KIRO/scripts" "${scr[@]}"
 
-# Guardian's git pre-commit secret scan (also covers commits from GitHub Desktop).
-echo; echo "Guardian commit scan -> $REPO/.git/hooks/pre-commit"
-PY=""
-for c in python3 python; do
-  if command -v "$c" >/dev/null 2>&1 && "$c" -c "import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)" >/dev/null 2>&1; then PY="$c"; break; fi
-done
-if [[ -z "$PY" ]]; then
-  echo "  warn   Python 3.8+ not found. Guardian's hooks and commit scan need it: install Python 3, then run"
-  echo "         python3 .kiro/scripts/guardian.py install-git-hook   (from the repo root)"
-elif [[ $GITHOOK -eq 0 ]]; then
-  echo "  skip   --no-git-hook given"
-elif [[ $DRY -eq 1 ]]; then
-  echo "  would run: $PY .kiro/scripts/guardian.py install-git-hook"
-else
-  (cd "$REPO" && "$PY" "$REPO_KIRO/scripts/guardian.py" install-git-hook) | sed 's/^/  /'
-fi
 
 if (( LEVEL >= 1 )); then
   echo; echo "Second brain -> $REPO_KIRO and $GLOBAL_KIRO"
@@ -145,5 +126,4 @@ echo "Next:"
 echo "  - Do any PENDING steps above in Kiro (for example #brain-setup in a new chat), then re-check from the repo root:"
 echo "    bash .kiro/scripts/overdrive-check.sh"
 echo "  Optional: commit .kiro/ if others work in this repo too. Your global files stay personal."
-echo "  Anyone who clones it runs 'python3 .kiro/scripts/guardian.py install-git-hook' once (Kiro reminds them)."
 exit $CHECK_RC

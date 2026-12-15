@@ -5,7 +5,7 @@
    Every installed file gets a `file` check, every .json file a `hook` check and every retired file a
    `retired` check automatically. An entry's own `checks` array adds the rest:
      { type: 'tool', name: 'git' | 'python' | 'gh' | 'openpyxl', need: 'required' | 'optional' }
-     { type: 'git-repo' }  { type: 'git-hook' }  { type: 'guardian-py' }  { type: 'guardian-selftest' }  { type: 'kiro-seen' }
+     { type: 'git-repo' }
      { type: 'placeholders', path, fix }                       PENDING until the template's <placeholders> are gone
      { type: 'mcp', name, match, bad?, files, label, fix, need? }  PENDING until an MCP server is configured
      { type: 'databricks-profile', fix }                       PENDING until ~/.databrickscfg has a profile
@@ -14,12 +14,12 @@
    Results: PASS, FAIL (exit 1), PENDING (a step done in Kiro; doesn't fail) and INFO (optional, never counted). */
 import { isKit, kitFiles, pkgItems } from './commands.js';
 
-export const CHECK_TYPES = ['file', 'hook', 'retired', 'tool', 'git-repo', 'git-hook', 'guardian-py', 'guardian-selftest', 'kiro-seen', 'placeholders', 'mcp', 'databricks-profile', 'exists', 'needs'];
+export const CHECK_TYPES = ['file', 'hook', 'retired', 'tool', 'git-repo', 'placeholders', 'mcp', 'databricks-profile', 'exists', 'needs'];
 export const TOOLS = ['git', 'python', 'gh', 'openpyxl'];
 // The hook triggers the pack uses. A hook file with any other trigger was edited or damaged.
 export const TRIGGERS = ['PreToolUse', 'PostToolUse', 'Stop', 'PostTaskExecution', 'SessionStart', 'PostFileSave', 'PostFileCreate'];
 export const SCRIPT = { mac: '.kiro/scripts/overdrive-check.sh', win: '.kiro\\scripts\\overdrive-check.ps1' };
-export const KEEP_IN_ENTRY = new Set(['tool', 'git-repo', 'git-hook', 'guardian-py', 'guardian-selftest', 'kiro-seen', 'placeholders', 'mcp', 'databricks-profile', 'exists', 'needs']);
+export const KEEP_IN_ENTRY = new Set(['tool', 'git-repo', 'placeholders', 'mcp', 'databricks-profile', 'exists', 'needs']);
 
 const firstPath = p => (p || '').split(/\s+or\s+|\s{2,}/)[0].trim().replace(/\\/g, '/').replace(/^%USERPROFILE%\/?/, '~/');
 const plain = s => String(s || '').replace(/\*\*|`/g, '');
@@ -82,10 +82,6 @@ export function describeChecks(e, entries = []) {
       case 'retired': return { kind: 'check', text: `The old \`${base(c.path)}\` is no longer loaded` };
       case 'tool': return { kind: opt ? 'info' : 'check', text: { git: 'git is installed', python: 'Python 3.8+ is installed', gh: 'GitHub CLI (`gh`) is installed', openpyxl: 'Python’s `openpyxl` is installed' }[c.name] + (opt ? ' (optional)' : '') };
       case 'git-repo': return { kind: 'check', text: 'The folder is a git repo' };
-      case 'git-hook': return { kind: 'check', text: 'The git pre-commit secret scan is installed' };
-      case 'guardian-py': return { kind: 'check', text: 'The Python command in Guardian’s hooks works on this machine' };
-      case 'guardian-selftest': return { kind: 'check', text: 'Guardian blocks a test secret and `sudo`, and lets `git status` through' };
-      case 'kiro-seen': return { kind: 'pending', text: 'Kiro has run Guardian’s hooks: open the repo in Kiro and start a chat' };
       case 'placeholders': return { kind: 'pending', text: `\`${base(c.path)}\` is filled in: ${c.fix}` };
       case 'mcp': return { kind: opt ? 'info' : 'pending', text: `${c.label}: ${c.fix}${opt ? ' (optional)' : ''}` };
       case 'databricks-profile': return { kind: 'pending', text: `A Databricks sign-in profile exists: ${c.fix}` };
@@ -139,10 +135,6 @@ find_py() {
     if have "$c" && "$c" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)' >/dev/null 2>&1; then PY="$c"; return 0; fi
   done
   return 1
-}
-gitpath() {  # gitpath <name>: a path inside this clone's .git folder
-  local p; p="$(git -C "$ROOT" rev-parse --git-path "$1" 2>/dev/null)" || return 1
-  case "$p" in /*) printf '%s\n' "$p" ;; *) printf '%s\n' "$ROOT/$p" ;; esac
 }
 c_file() {  # title path [alt]
   local t="$1" rel="$2" f; f="$(at "$rel")"
@@ -219,43 +211,6 @@ c_git_repo() {
   if git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then say PASS "$1" "$ROOT is a git repo"
   else say FAIL "$1" "$ROOT isn't a git repo" "run this from your repo's root folder"; fi
 }
-c_git_hook() {
-  local t="$1" h; have git || return 0
-  h="$(gitpath hooks)" || return 0; h="$h/pre-commit"
-  find_py; local py="${'$'}{PY:-python3}"
-  if [ -f "$h" ] && grep -q 'kiro-overdrive guardian' "$h"; then
-    if [ -x "$h" ]; then say PASS "$t" "git pre-commit secret scan installed"; else say FAIL "$t" "git pre-commit hook isn't executable" "chmod +x \"$h\""; fi
-  elif [ -f "$h" ] && grep -q 'guardian.py' "$h"; then say PASS "$t" "your pre-commit hook runs Guardian's secret scan"
-  elif [ -f "$h" ]; then say FAIL "$t" "your own pre-commit hook doesn't run Guardian's secret scan" "add this line near the top of $h: $py \"\$(git rev-parse --show-toplevel)/.kiro/scripts/guardian.py\" commit || exit 1"
-  else say FAIL "$t" "git pre-commit secret scan not installed" "$py .kiro/scripts/guardian.py install-git-hook"; fi
-}
-c_guardian_py() {
-  local t="$1" f cmd; f="$(at .kiro/hooks/guardian-scan.json)"; [ -s "$f" ] || return 0
-  cmd="$(sed -n 's/.*"command"[[:space:]]*:[[:space:]]*"\([^"]*\) \.kiro.scripts.guardian\.py.*/\1/p' "$f" | head -n 1)"
-  if [ -z "$cmd" ]; then say FAIL "$t" "couldn't find the Python command in guardian-scan.json" "install $t again"; return; fi
-  if $cmd -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)' >/dev/null 2>&1; then say PASS "$t" "Guardian's hooks run \"$cmd\", which is Python 3.8+"
-  else find_py; say FAIL "$t" "Guardian's hooks run \"$cmd\", which isn't Python 3.8+ on this machine" "install Python 3.8+, or change \"$cmd\" to ${'$'}{PY:-a working Python command} in .kiro/hooks/guardian-scan.json"; fi
-}
-c_guardian_selftest() {
-  local t="$1" g out rc; g="$(at .kiro/scripts/guardian.py)"; [ -s "$g" ] || return 0
-  find_py || return 0
-  out="$(cd "$ROOT" && "$PY" "$g" selftest 2>&1)"; rc=$?
-  case "$out" in
-    *"Guardian selftest:"*)
-      if [ $rc -eq 0 ]; then say PASS "$t" "scanner blocks a test secret and sudo, and allows git status"
-      else say FAIL "$t" "scanner selftest failed: $(printf '%s\n' "$out" | grep '^FAIL' | head -n 1 | sed 's/^FAIL *//')" "install $t again, then run: $PY .kiro/scripts/guardian.py selftest"; fi ;;
-    *) printf '%s' '{"command":"sudo ls"}' | (cd "$ROOT" && "$PY" "$g" pre >/dev/null 2>&1); rc=$?
-       if [ $rc -eq 2 ]; then say PASS "$t" "scanner blocks sudo (older guardian.py: install $t again for the full selftest)"
-       else say FAIL "$t" "scanner didn't block a test command (sudo ls)" "install $t again"; fi ;;
-  esac
-}
-c_kiro_seen() {
-  local t="$1" g m; g="$(at .kiro/scripts/guardian.py)"; [ -s "$g" ] || return 0; have git || return 0
-  if ! grep -q 'kiro-overdrive-session' "$g"; then say INFO "$t" "can't tell whether Kiro has run Guardian's hooks: guardian.py is an older version" "install $t again"; return; fi
-  m="$(gitpath kiro-overdrive-session)" || return 0
-  if [ -f "$m" ]; then say PASS "$t" "Kiro has run Guardian's hooks in this repo"
-  else say PENDING "$t" "Kiro hasn't run Guardian's hooks here yet" "open this repo in Kiro and start a new chat, then run this check again. Still pending? Check the Kiro Hooks panel lists the Guardian hooks and they're on"; fi
-}
 c_placeholders() {  # title path fix token...
   local t="$1" rel="$2" fix="$3" f n=0 tok; f="$(at "$rel")"; shift 3
   [ -s "$f" ] || return 0
@@ -292,10 +247,6 @@ function shCheck(c, e, entries) {
     case 'retired': return `c_retired ${T} ${shq(c.path)} ${shq(c.why)}`;
     case 'tool': return `once ${shq(key(c))} && c_tool ${T} ${c.name} ${c.need || 'required'}`;
     case 'git-repo': return `once git-repo && c_git_repo ${T}`;
-    case 'git-hook': return `c_git_hook ${T}`;
-    case 'guardian-py': return `c_guardian_py ${T}`;
-    case 'guardian-selftest': return `c_guardian_selftest ${T}`;
-    case 'kiro-seen': return `c_kiro_seen ${T}`;
     case 'placeholders': return `c_placeholders ${T} ${shq(c.path)} ${shq(plain(c.fix))} ${c.tokens.map(shq).join(' ')}`;
     case 'mcp': return `once ${shq(key(c))} && c_mcp ${T} ${c.need || 'required'} ${shq(plain(c.label))} ${shq(c.match)} ${shq(c.bad || '')} ${shq(plain(c.fix))} ${c.files.map(shq).join(' ')}`;
     case 'databricks-profile': return `once databricks-profile && c_databricks_profile ${T} ${shq(plain(c.fix))}`;
@@ -388,12 +339,6 @@ function Have($c) { [bool](Get-Command $c -ErrorAction SilentlyContinue) }
 function Run-Cmd([string]$cmd, [string[]]$a) { $p = @($cmd -split ' '); $rest = @($p | Select-Object -Skip 1) + $a; & $p[0] @rest }
 function Py-Ok([string]$cmd) { try { Run-Cmd $cmd @('-c', 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)') 2>$null | Out-Null; return ($LASTEXITCODE -eq 0) } catch { return $false } }
 function Find-Py { if ($S.ContainsKey('Py')) { return $S.Py }; $S.Py = $null; foreach ($c in @('python', 'py -3', 'python3')) { if (Py-Ok $c) { $S.Py = $c; break } }; return $S.Py }
-function Git-Path($name) {
-  if (-not (Have git)) { return $null }
-  $p = git -C $S.Root rev-parse --git-path $name 2>$null
-  if ($LASTEXITCODE -ne 0 -or -not $p) { return $null }
-  if ([IO.Path]::IsPathRooted($p)) { $p } else { Join-Path $S.Root $p }
-}
 function Has-Bom($f) { $b = [IO.File]::ReadAllBytes($f); $b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF }
 function C-File($t, $rel, $alt) {
   $f = At $rel
@@ -447,44 +392,6 @@ function C-GitRepo($t) {
   git -C $S.Root rev-parse --is-inside-work-tree 2>$null | Out-Null
   if ($LASTEXITCODE -eq 0) { Say PASS $t "$($S.Root) is a git repo" } else { Say FAIL $t "$($S.Root) isn't a git repo" "run this from your repo's root folder" }
 }
-function C-GitHook($t) {
-  $h = Git-Path 'hooks'; if (-not $h) { return }; $h = Join-Path $h 'pre-commit'
-  $py = Find-Py; if (-not $py) { $py = 'python' }
-  $has = Test-Path -LiteralPath $h -PathType Leaf
-  if ($has -and (Select-String -LiteralPath $h -SimpleMatch 'kiro-overdrive guardian' -Quiet)) { Say PASS $t 'git pre-commit secret scan installed' }
-  elseif ($has -and (Select-String -LiteralPath $h -SimpleMatch 'guardian.py' -Quiet)) { Say PASS $t "your pre-commit hook runs Guardian's secret scan" }
-  elseif ($has) { Say FAIL $t "your own pre-commit hook doesn't run Guardian's secret scan" ('add this line near the top of ' + $h + ': ' + $py + ' "$(git rev-parse --show-toplevel)/.kiro/scripts/guardian.py" commit || exit 1') }
-  else { Say FAIL $t 'git pre-commit secret scan not installed' "$py .kiro\scripts\guardian.py install-git-hook" }
-}
-function C-GuardianPy($t) {
-  $f = At '.kiro/hooks/guardian-scan.json'; if (-not (Test-Path -LiteralPath $f -PathType Leaf)) { return }
-  $m = [regex]::Match([IO.File]::ReadAllText($f), '"command"\s*:\s*"([^"]*?)\s+\.kiro[\\/]+scripts[\\/]+guardian\.py')
-  if (-not $m.Success) { Say FAIL $t "couldn't find the Python command in guardian-scan.json" "install $t again"; return }
-  $cmd = $m.Groups[1].Value
-  if (Py-Ok $cmd) { Say PASS $t "Guardian's hooks run ""$cmd"", which is Python 3.8+" }
-  else { $py = Find-Py; if (-not $py) { $py = 'a working Python command' }; Say FAIL $t "Guardian's hooks run ""$cmd"", which isn't Python 3.8+ on this machine" "install Python 3.8+, or change ""$cmd"" to $py in .kiro\hooks\guardian-scan.json" }
-}
-function C-GuardianSelftest($t) {
-  $g = At '.kiro/scripts/guardian.py'; if (-not (Test-Path -LiteralPath $g -PathType Leaf)) { return }
-  $py = Find-Py; if (-not $py) { return }
-  Push-Location -LiteralPath $S.Root
-  try { $out = (Run-Cmd $py @($g, 'selftest') 2>&1 | Out-String); $rc = $LASTEXITCODE } finally { Pop-Location }
-  if ($out -match 'Guardian selftest:') {
-    if ($rc -eq 0) { Say PASS $t 'scanner blocks a test secret and sudo, and allows git status' }
-    else { $first = ($out -split "\r?\n" | Where-Object { $_ -like 'FAIL*' } | Select-Object -First 1) -replace '^FAIL\s*', ''; Say FAIL $t "scanner selftest failed: $first" "install $t again, then run: $py .kiro\scripts\guardian.py selftest" }
-  } else {
-    Push-Location -LiteralPath $S.Root
-    try { '{"command":"sudo ls"}' | Run-Cmd $py @($g, 'pre') 2>$null | Out-Null; $rc = $LASTEXITCODE } finally { Pop-Location }
-    if ($rc -eq 2) { Say PASS $t "scanner blocks sudo (older guardian.py: install $t again for the full selftest)" } else { Say FAIL $t "scanner didn't block a test command (sudo ls)" "install $t again" }
-  }
-}
-function C-KiroSeen($t) {
-  $g = At '.kiro/scripts/guardian.py'; if (-not (Test-Path -LiteralPath $g -PathType Leaf)) { return }
-  if (-not (Select-String -LiteralPath $g -SimpleMatch 'kiro-overdrive-session' -Quiet)) { Say INFO $t "can't tell whether Kiro has run Guardian's hooks: guardian.py is an older version" "install $t again"; return }
-  $m = Git-Path 'kiro-overdrive-session'; if (-not $m) { return }
-  if (Test-Path -LiteralPath $m -PathType Leaf) { Say PASS $t "Kiro has run Guardian's hooks in this repo" }
-  else { Say PENDING $t "Kiro hasn't run Guardian's hooks here yet" "open this repo in Kiro and start a new chat, then run this check again. Still pending? Check the Kiro Hooks panel lists the Guardian hooks and they're on" }
-}
 function C-Placeholders($t, $rel, $fix, [string[]]$tokens) {
   $f = At $rel; if (-not (Test-Path -LiteralPath $f -PathType Leaf)) { return }
   $text = [IO.File]::ReadAllText($f); $n = @($tokens | Where-Object { $text.Contains($_) }).Count
@@ -514,10 +421,6 @@ function psCheck(c, e, entries) {
     case 'retired': return `C-Retired ${T} ${psq(c.path)} ${psq(c.why)}`;
     case 'tool': return `if (Once ${psq(key(c))}) { C-Tool ${T} '${c.name}' '${c.need || 'required'}' }`;
     case 'git-repo': return `if (Once 'git-repo') { C-GitRepo ${T} }`;
-    case 'git-hook': return `C-GitHook ${T}`;
-    case 'guardian-py': return `C-GuardianPy ${T}`;
-    case 'guardian-selftest': return `C-GuardianSelftest ${T}`;
-    case 'kiro-seen': return `C-KiroSeen ${T}`;
     case 'placeholders': return `C-Placeholders ${T} ${psq(c.path)} ${psq(plain(c.fix))} @(${c.tokens.map(psq).join(', ')})`;
     case 'mcp': return `if (Once ${psq(key(c))}) { C-Mcp ${T} '${c.need || 'required'}' ${psq(plain(c.label))} ${psq(c.match)} ${psq(c.bad || '')} ${psq(plain(c.fix))} @(${c.files.map(psq).join(', ')}) }`;
     case 'databricks-profile': return `if (Once 'databricks-profile') { C-DatabricksProfile ${T} ${psq(plain(c.fix))} }`;

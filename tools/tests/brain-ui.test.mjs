@@ -112,7 +112,7 @@ test('Overdrive’s own files never show as brain files, so only my own extra no
   try {
     brains(sb);
     // every steering file and skill in the pack, installed in both places
-    const packMd = [path.join(PACK, 'steering'), path.join(PACK, 'skills'), path.join(PACK, 'second-brain/global/steering'), path.join(PACK, 'second-brain/project/steering')]
+    const packMd = [path.join(PACK, 'skills'), path.join(PACK, 'second-brain/global/steering'), path.join(PACK, 'second-brain/project/steering')]
       .flatMap(d => readdirSync(d).filter(f => f.endsWith('.md')).map(f => path.join(d, f)));
     for (const f of packMd) {
       for (const dir of [path.join(sb.home, '.kiro/steering'), path.join(sb.repo, '.kiro/steering')]) {

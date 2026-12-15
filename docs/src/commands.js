@@ -24,10 +24,8 @@ export function displayDir(t, o) {
   if (o.os === 'win') return (t.global ? '%USERPROFILE%\\' : '') + rel + '\\';
   return (t.global ? '~/' : '') + rel + '/';
 }
-// Windows has no python3 command, so Guardian's hooks call python there.
-function osContent(content, t, o) {
-  const c = (content || '').replace(/\r\n/g, '\n').replace(/\n*$/, '\n');
-  return o.os === 'win' && t && t.file === 'guardian-scan.json' ? c.replace(/"python3 /g, '"python ') : c;
+function osContent(content) {
+  return (content || '').replace(/\r\n/g, '\n').replace(/\n*$/, '\n');
 }
 export function cmt(text, o) { return o.os === 'mac' ? ': ' + shq(text) : '# ' + text; }
 function shq(x) { return "'" + String(x).replace(/'/g, "'\\''") + "'"; }
@@ -37,7 +35,7 @@ export function postInstall(e, o) {
   return cmd ? ['', cmt(`${e.title}: one more step`, o), cmd] : [];
 }
 export function fileBlock(content, t, o) {
-  const body = osContent(content, t, o);
+  const body = osContent(content);
   if (o.os === 'mac') {
     const dir = (t.global ? '"$HOME/' : '"') + t.dirParts.join('/') + '"';
     let eof = 'KIRO_EOF'; while (body.includes(eof)) eof += '_';
@@ -61,7 +59,7 @@ export function fileBlock(content, t, o) {
   ].join('\n');
 }
 function updateBlock(content, t, o) {
-  const body = osContent(content, t, o);
+  const body = osContent(content);
   if (o.os === 'mac') {
     const dir = (t.global ? '"$HOME/' : '"') + t.dirParts.join('/') + '"';
     let eof = 'KIRO_EOF'; while (body.includes(eof)) eof += '_';

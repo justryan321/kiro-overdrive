@@ -424,8 +424,6 @@ kbd { font-family: var(--mono); font-size: 13px; padding: 1px 7px; border: 1px s
 .wc-q { display: flex; gap: 8px; margin-top: 10px; }
 .wc-q span { flex: 1; text-align: center; border-radius: 999px; padding: 6px 0; font-weight: 700; font-size: 13px; border: 1px solid var(--line); }
 .wc-q span.go { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
-.wc-block { margin-top: 10px; display: flex; gap: 10px; align-items: center; background: var(--bad-soft); color: var(--bad-ink); border-radius: 14px; padding: 10px 12px; font-size: 13px; font-weight: 600; }
-.wc-block svg { flex: none; } .wc-block code { background: transparent; padding: 0; color: inherit; }
 .wc-chip { display: inline-block; font-family: var(--mono); font-size: 12px; background: var(--subtle); border-radius: 8px; padding: 2px 8px; margin: 2px 4px 2px 0; }
 .wc-draft { margin-top: 10px; border-top: 1px dashed var(--line-strong); padding-top: 10px; display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); }
 .wc-draft b { color: var(--ink); }

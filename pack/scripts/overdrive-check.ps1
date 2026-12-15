@@ -25,12 +25,6 @@ function Have($c) { [bool](Get-Command $c -ErrorAction SilentlyContinue) }
 function Run-Cmd([string]$cmd, [string[]]$a) { $p = @($cmd -split ' '); $rest = @($p | Select-Object -Skip 1) + $a; & $p[0] @rest }
 function Py-Ok([string]$cmd) { try { Run-Cmd $cmd @('-c', 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)') 2>$null | Out-Null; return ($LASTEXITCODE -eq 0) } catch { return $false } }
 function Find-Py { if ($S.ContainsKey('Py')) { return $S.Py }; $S.Py = $null; foreach ($c in @('python', 'py -3', 'python3')) { if (Py-Ok $c) { $S.Py = $c; break } }; return $S.Py }
-function Git-Path($name) {
-  if (-not (Have git)) { return $null }
-  $p = git -C $S.Root rev-parse --git-path $name 2>$null
-  if ($LASTEXITCODE -ne 0 -or -not $p) { return $null }
-  if ([IO.Path]::IsPathRooted($p)) { $p } else { Join-Path $S.Root $p }
-}
 function Has-Bom($f) { $b = [IO.File]::ReadAllBytes($f); $b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF }
 function C-File($t, $rel, $alt) {
   $f = At $rel
@@ -84,44 +78,6 @@ function C-GitRepo($t) {
   git -C $S.Root rev-parse --is-inside-work-tree 2>$null | Out-Null
   if ($LASTEXITCODE -eq 0) { Say PASS $t "$($S.Root) is a git repo" } else { Say FAIL $t "$($S.Root) isn't a git repo" "run this from your repo's root folder" }
 }
-function C-GitHook($t) {
-  $h = Git-Path 'hooks'; if (-not $h) { return }; $h = Join-Path $h 'pre-commit'
-  $py = Find-Py; if (-not $py) { $py = 'python' }
-  $has = Test-Path -LiteralPath $h -PathType Leaf
-  if ($has -and (Select-String -LiteralPath $h -SimpleMatch 'kiro-overdrive guardian' -Quiet)) { Say PASS $t 'git pre-commit secret scan installed' }
-  elseif ($has -and (Select-String -LiteralPath $h -SimpleMatch 'guardian.py' -Quiet)) { Say PASS $t "your pre-commit hook runs Guardian's secret scan" }
-  elseif ($has) { Say FAIL $t "your own pre-commit hook doesn't run Guardian's secret scan" ('add this line near the top of ' + $h + ': ' + $py + ' "$(git rev-parse --show-toplevel)/.kiro/scripts/guardian.py" commit || exit 1') }
-  else { Say FAIL $t 'git pre-commit secret scan not installed' "$py .kiro\scripts\guardian.py install-git-hook" }
-}
-function C-GuardianPy($t) {
-  $f = At '.kiro/hooks/guardian-scan.json'; if (-not (Test-Path -LiteralPath $f -PathType Leaf)) { return }
-  $m = [regex]::Match([IO.File]::ReadAllText($f), '"command"\s*:\s*"([^"]*?)\s+\.kiro[\\/]+scripts[\\/]+guardian\.py')
-  if (-not $m.Success) { Say FAIL $t "couldn't find the Python command in guardian-scan.json" "install $t again"; return }
-  $cmd = $m.Groups[1].Value
-  if (Py-Ok $cmd) { Say PASS $t "Guardian's hooks run ""$cmd"", which is Python 3.8+" }
-  else { $py = Find-Py; if (-not $py) { $py = 'a working Python command' }; Say FAIL $t "Guardian's hooks run ""$cmd"", which isn't Python 3.8+ on this machine" "install Python 3.8+, or change ""$cmd"" to $py in .kiro\hooks\guardian-scan.json" }
-}
-function C-GuardianSelftest($t) {
-  $g = At '.kiro/scripts/guardian.py'; if (-not (Test-Path -LiteralPath $g -PathType Leaf)) { return }
-  $py = Find-Py; if (-not $py) { return }
-  Push-Location -LiteralPath $S.Root
-  try { $out = (Run-Cmd $py @($g, 'selftest') 2>&1 | Out-String); $rc = $LASTEXITCODE } finally { Pop-Location }
-  if ($out -match 'Guardian selftest:') {
-    if ($rc -eq 0) { Say PASS $t 'scanner blocks a test secret and sudo, and allows git status' }
-    else { $first = ($out -split "\r?\n" | Where-Object { $_ -like 'FAIL*' } | Select-Object -First 1) -replace '^FAIL\s*', ''; Say FAIL $t "scanner selftest failed: $first" "install $t again, then run: $py .kiro\scripts\guardian.py selftest" }
-  } else {
-    Push-Location -LiteralPath $S.Root
-    try { '{"command":"sudo ls"}' | Run-Cmd $py @($g, 'pre') 2>$null | Out-Null; $rc = $LASTEXITCODE } finally { Pop-Location }
-    if ($rc -eq 2) { Say PASS $t "scanner blocks sudo (older guardian.py: install $t again for the full selftest)" } else { Say FAIL $t "scanner didn't block a test command (sudo ls)" "install $t again" }
-  }
-}
-function C-KiroSeen($t) {
-  $g = At '.kiro/scripts/guardian.py'; if (-not (Test-Path -LiteralPath $g -PathType Leaf)) { return }
-  if (-not (Select-String -LiteralPath $g -SimpleMatch 'kiro-overdrive-session' -Quiet)) { Say INFO $t "can't tell whether Kiro has run Guardian's hooks: guardian.py is an older version" "install $t again"; return }
-  $m = Git-Path 'kiro-overdrive-session'; if (-not $m) { return }
-  if (Test-Path -LiteralPath $m -PathType Leaf) { Say PASS $t "Kiro has run Guardian's hooks in this repo" }
-  else { Say PENDING $t "Kiro hasn't run Guardian's hooks here yet" "open this repo in Kiro and start a new chat, then run this check again. Still pending? Check the Kiro Hooks panel lists the Guardian hooks and they're on" }
-}
 function C-Placeholders($t, $rel, $fix, [string[]]$tokens) {
   $f = At $rel; if (-not (Test-Path -LiteralPath $f -PathType Leaf)) { return }
   $text = [IO.File]::ReadAllText($f); $n = @($tokens | Where-Object { $text.Contains($_) }).Count
@@ -143,14 +99,13 @@ function C-DatabricksProfile($t, $fix) {
 function C-Exists($t, $rel, $label, $fix) { if (Test-Path -LiteralPath (At $rel)) { Say PASS $t $label } else { Say PENDING $t "$rel doesn't exist yet" $fix } }
 $S.Triggers = @('PreToolUse', 'PostToolUse', 'Stop', 'PostTaskExecution', 'SessionStart', 'PostFileSave', 'PostFileCreate')
 $rerun = 'powershell -ExecutionPolicy Bypass -File .kiro\scripts\overdrive-check.ps1'
-$All = @('safety-rails', 'sql-review-kit', 'changelog-docs-kit', 'file-header-on-create', 'onboard', 'overdrive-help', 'standup', 'meeting-notes', 'second-brain-kit', 'databricks-setup', 'atlassian-setup')
+$All = @('sql-review-kit', 'changelog-docs-kit', 'file-header-on-create', 'onboard', 'overdrive-help', 'standup', 'meeting-notes', 'second-brain-kit', 'databricks-setup', 'atlassian-setup')
 $Packages = @{
-  'starter' = @('safety-rails', 'overdrive-help', 'file-header-on-create', 'standup', 'changelog-docs-kit', 'meeting-notes', 'second-brain-kit', 'onboard')
-  'intermediate' = @('safety-rails', 'overdrive-help', 'file-header-on-create', 'standup', 'changelog-docs-kit', 'meeting-notes', 'second-brain-kit', 'onboard', 'sql-review-kit', 'databricks-setup', 'atlassian-setup')
-  'all' = @('safety-rails', 'overdrive-help', 'file-header-on-create', 'standup', 'changelog-docs-kit', 'meeting-notes', 'second-brain-kit', 'onboard', 'sql-review-kit', 'databricks-setup', 'atlassian-setup')
+  'starter' = @('overdrive-help', 'file-header-on-create', 'standup', 'changelog-docs-kit', 'meeting-notes', 'second-brain-kit', 'onboard')
+  'intermediate' = @('overdrive-help', 'file-header-on-create', 'standup', 'changelog-docs-kit', 'meeting-notes', 'second-brain-kit', 'onboard', 'sql-review-kit', 'databricks-setup', 'atlassian-setup')
+  'all' = @('overdrive-help', 'file-header-on-create', 'standup', 'changelog-docs-kit', 'meeting-notes', 'second-brain-kit', 'onboard', 'sql-review-kit', 'databricks-setup', 'atlassian-setup')
 }
 $Detect = @{
-  'safety-rails' = { (Test-Path -LiteralPath (At '.kiro/steering/no-surprises.md')) -or (Test-Path -LiteralPath (At '.kiro/hooks/destructive-guard.json')) -or (Test-Path -LiteralPath (At '.kiro/hooks/guardian-scan.json')) -or (Test-Path -LiteralPath (At '.kiro/scripts/guardian.py')) }
   'sql-review-kit' = { (Test-Path -LiteralPath (At '.kiro/steering/sql-review.md')) -or (Test-Path -LiteralPath (At '.kiro/hooks/sql-check-on-save.json')) }
   'changelog-docs-kit' = { (Test-Path -LiteralPath (At '.kiro/steering/changelog.md')) -or (Test-Path -LiteralPath (At '.kiro/hooks/docs-reminder-on-stop.json')) -or (Test-Path -LiteralPath (At '.kiro/hooks/changelog-check-on-start.json')) }
   'file-header-on-create' = { (Test-Path -LiteralPath (At '.kiro/hooks/file-header-on-create.json')) -or (Test-Path -LiteralPath (At '~/.kiro/hooks/file-header-on-create.json')) }
@@ -163,21 +118,6 @@ $Detect = @{
   'atlassian-setup' = { (Test-Path -LiteralPath (At '.kiro/steering/atlassian-setup.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/atlassian-setup.md')) }
 }
 $Checks = @{
-  'safety-rails' = {
-    C-File 'Guardian' '.kiro/steering/no-surprises.md' $null
-    C-File 'Guardian' '.kiro/hooks/destructive-guard.json' $null
-    C-Hook 'Guardian' '.kiro/hooks/destructive-guard.json' $null
-    C-File 'Guardian' '.kiro/hooks/guardian-scan.json' $null
-    C-Hook 'Guardian' '.kiro/hooks/guardian-scan.json' $null
-    C-File 'Guardian' '.kiro/scripts/guardian.py' $null
-    if (Once 'tool:git:::') { C-Tool 'Guardian' 'git' 'required' }
-    if (Once 'tool:python:::') { C-Tool 'Guardian' 'python' 'required' }
-    if (Once 'git-repo') { C-GitRepo 'Guardian' }
-    C-GitHook 'Guardian'
-    C-GuardianPy 'Guardian'
-    C-GuardianSelftest 'Guardian'
-    C-KiroSeen 'Guardian'
-  }
   'sql-review-kit' = {
     C-File 'SQL Review' '.kiro/steering/sql-review.md' $null
     C-File 'SQL Review' '.kiro/hooks/sql-check-on-save.json' $null

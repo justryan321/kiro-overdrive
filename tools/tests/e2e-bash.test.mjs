@@ -2,7 +2,7 @@
 // then check the setup check's verdicts, including after breaking things on purpose.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, unlinkSync, mkdirSync, symlinkSync, readdirSync } from 'node:fs';
+import { unlinkSync, mkdirSync, symlinkSync, readdirSync } from 'node:fs';
 import { entries, packages, pkgEntries } from './commands-matrix.mjs';
 import { buildCommand, buildPackageCommand, buildUpdateCommand, target, isKit } from '../../app/src/commands.js';
 import { sandbox, parse, finishKiroSteps, read, write, existsSync, path, ROOT, has } from './helpers.mjs';
@@ -29,7 +29,7 @@ for (const shell of shells) {
         assert.deepEqual(res.of('FAIL'), [], r.out);
         assert.match(res.summary, /^Install verified: \d+ passed, 0 failed, \d+ pending/);
         const pendingTitles = new Set(res.of('PENDING').map(l => l.title));
-        const allowed = new Set(['Guardian', 'Second Brain', 'Databricks Setup', 'Atlassian Setup']);
+        const allowed = new Set(['Second Brain', 'Databricks Setup', 'Atlassian Setup']);
         for (const t of pendingTitles) assert.ok(allowed.has(t), `unexpected PENDING for ${t}`);
         assert.ok(pendingTitles.has('Second Brain'));
         // every tool in the package was checked
@@ -68,18 +68,15 @@ test('broken setups fail or go pending with the right message', () => {
       ['unknown trigger', () => write(k('.kiro/hooks/sql-check-on-save.json'), read(k('.kiro/hooks/sql-check-on-save.json')).replace('PostFileSave', 'OnSaveTypo')), 'FAIL', /unexpected trigger: OnSaveTypo/],
       ['hook turned off', () => write(k('.kiro/hooks/docs-reminder-on-stop.json'), read(k('.kiro/hooks/docs-reminder-on-stop.json')).replace('"enabled": true', '"enabled": false')), 'PENDING', /1 hook\(s\) in docs-reminder-on-stop\.json turned off/],
       ['BOM before front matter', () => write(k('.kiro/steering/sql-review.md'), '﻿' + read(k('.kiro/steering/sql-review.md'))), 'FAIL', /byte-order mark/],
-      ['git hook removed', () => unlinkSync(k('.git/hooks/pre-commit')), 'FAIL', /git pre-commit secret scan not installed/],
-      ['foreign git hook', () => { write(k('.git/hooks/pre-commit'), '#!/bin/sh\nexit 0\n'); chmodSync(k('.git/hooks/pre-commit'), 0o755); }, 'FAIL', /doesn't run Guardian's secret scan/],
       ['Atlassian v1 address', () => write(path.join(sb.home, '.kiro/settings/mcp.json'), '{"mcpServers":{"atlassian":{"url":"https://mcp.atlassian.com/v1/sse"}}}'), 'FAIL', /address that no longer works/],
       ['retired file present', () => write(k('.kiro/hooks/databricks-setup-nudge.json'), '{}'), 'FAIL', /old \.kiro\/hooks\/databricks-setup-nudge\.json is still there/],
       ['placeholders back', () => write(k('.kiro/steering/project-brain.md'), read(k('.kiro/steering/project-brain.md')) + '\n<project name>\n'), 'PENDING', /project-brain\.md still has 1 template placeholder/],
-      ['hook python broken', () => write(k('.kiro/hooks/guardian-scan.json'), read(k('.kiro/hooks/guardian-scan.json')).replaceAll('python3 .kiro', 'nopython .kiro')), 'FAIL', /run "nopython", which isn't Python 3\.8\+/],
     ];
     for (const [name, breakIt, status, msg] of cases) {
       if (!status) continue;
       const snapshot = new Map();
       const watch = [k('.kiro/steering/standup.md'), k('.kiro/hooks/sql-check-on-save.json'), k('.kiro/hooks/docs-reminder-on-stop.json'), k('.kiro/steering/sql-review.md'),
-        k('.git/hooks/pre-commit'), path.join(sb.home, '.kiro/settings/mcp.json'), k('.kiro/steering/project-brain.md'), k('.kiro/hooks/guardian-scan.json')];
+        path.join(sb.home, '.kiro/settings/mcp.json'), k('.kiro/steering/project-brain.md')];
       watch.forEach(f => snapshot.set(f, existsSync(f) ? read(f) : null));
       breakIt();
       const r = check(sb);
@@ -88,7 +85,7 @@ test('broken setups fail or go pending with the right message', () => {
       assert.equal(r.code, status === 'FAIL' ? 1 : 0, `${name}: exit code`);
       assert.match(parse(r.out).summary, status === 'FAIL' ? /^Setup not complete/ : /^Install verified/, name);
       // put it back
-      snapshot.forEach((text, f) => { if (text === null) { if (existsSync(f)) unlinkSync(f); } else { write(f, text); if (f.endsWith('pre-commit')) chmodSync(f, 0o755); } });
+      snapshot.forEach((text, f) => { if (text === null) { if (existsSync(f)) unlinkSync(f); } else write(f, text); });
       if (name === 'retired file present') unlinkSync(k('.kiro/hooks/databricks-setup-nudge.json'));
       assert.match(parse(check(sb).out).summary, /^Setup complete/, `${name}: restore`);
     }
@@ -178,7 +175,7 @@ test('without --expect it checks only what is installed', () => {
   } finally { sb.cleanup(); }
 });
 
-test('without Python: hooks still get a basic check and Guardian says Python is missing', () => {
+test('without Python: the Starter check still passes and hooks still get a basic check', () => {
   const sb = sandbox();
   try {
     installPackage(sb, 'starter');
@@ -195,8 +192,8 @@ test('without Python: hooks still get a basic check and Guardian says Python is 
     const out = sb.run(path.join(bin, 'bash'), ['.kiro/scripts/overdrive-check.sh', '--package', 'starter'], { env: { ...sb.env, PATH: bin } });
     const res = parse(out.out);
     assert.equal(r.code, 0);
-    assert.equal(out.code, 1, out.out);
-    assert.ok(res.of('FAIL').some(l => /Python 3\.8\+ not found/.test(l.msg)), out.out);
+    assert.equal(out.code, 0, out.out);
+    assert.deepEqual(res.of('FAIL'), [], out.out);
     assert.ok(res.lines.some(l => l.status === 'PASS' && /brain-capture\.json hooks are valid and on/.test(l.msg)), out.out);
   } finally { sb.cleanup(); }
 });

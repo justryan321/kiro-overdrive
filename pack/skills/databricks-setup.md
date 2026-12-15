@@ -6,7 +6,7 @@ description: "/databricks-setup: installs the Databricks AI Dev Kit (skills and 
 
 # /databricks-setup
 
-Run this when I type `/databricks-setup` or `#databricks-setup`. Walk me through it one step at a time. Follow `no-surprises.md`.
+Run this when I type `/databricks-setup` or `#databricks-setup`. Walk me through it one step at a time.
 
 ## Ground rules
 - **Show every command before it runs, then wait for my yes.** One command per approval. Never chain installs behind one yes.
@@ -28,7 +28,7 @@ If a `databricks` MCP entry and a working profile already exist, say so and ask:
 ## 2. Install the prerequisites I'm missing
 Only for what step 1 found missing or too old. Show the command, wait for yes.
 - **Databricks CLI:** macOS/Linux `brew install databricks`, or the install script from https://docs.databricks.com/dev-tools/cli/install.html. Windows `winget install Databricks.DatabricksCLI`. Upgrade: `brew upgrade databricks`.
-- **uv:** download the installer to a file first, show its first lines, then run the file after my yes. macOS/Linux: `curl -LsSf https://astral.sh/uv/install.sh -o /tmp/uv-install.sh`, then `sh /tmp/uv-install.sh`. Windows: `irm https://astral.sh/uv/install.ps1 -OutFile uv-install.ps1`, then `powershell -ExecutionPolicy Bypass -File .\uv-install.ps1`. Never pipe a download into a shell; Guardian blocks it.
+- **uv:** download the installer to a file first, show its first lines, then run the file after my yes. macOS/Linux: `curl -LsSf https://astral.sh/uv/install.sh -o /tmp/uv-install.sh`, then `sh /tmp/uv-install.sh`. Windows: `irm https://astral.sh/uv/install.ps1 -OutFile uv-install.ps1`, then `powershell -ExecutionPolicy Bypass -File .\uv-install.ps1`. Never pipe a download into a shell.
 - **git:** point me to https://git-scm.com/downloads. Don't install it for me.
 
 Then re-run the version checks.
@@ -70,7 +70,7 @@ This is a separate installer. It builds a Python environment and **must stay on 
 4. Run it with the MCP `execute_sql` tool and show the result as a table. This is a read-only query.
 5. Offer one more read-only check, such as `SHOW CATALOGS` or `SHOW SCHEMAS IN <catalog> LIMIT 20`, and run it if I say yes.
 
-The `destructive-guard` hook still asks before anything that writes or drops. Don't try to get around it.
+Always ask me before running anything that writes or drops.
 
 ## 7. Wrap up
 Report in a short list: profile and host, CLI version, skills installed (yes/no), MCP server path and connection status, warehouse used, smoke test result. Then say:

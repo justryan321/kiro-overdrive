@@ -14,7 +14,6 @@
 .NOTES
   Packages are cumulative: intermediate includes starter. "all" = intermediate.
   Every package includes the second brain (repo brain + your global brain).
-  Also adds Guardian's git pre-commit secret scan to the repo, unless -NoGitHook.
   Existing files are skipped unless -Force. Files that hold your notes
   (project-brain.md, decisions-log.md, brain-index.md) are never overwritten.
   Ends with a setup check of everything it installed, unless -NoCheck.
@@ -27,7 +26,6 @@ param(
   [string]$Package = 'all',
   [switch]$Force,
   [switch]$DryRun,
-  [switch]$NoGitHook,
   [switch]$NoCheck
 )
 
@@ -37,24 +35,12 @@ $GlobalKiro = Join-Path $HOME '.kiro'
 $Protected = @('project-brain.md', 'decisions-log.md', 'brain-index.md')
 $script:copied = 0; $script:skipped = 0
 
-# Python for Guardian. Windows has no python3 command, so the hook file is rewritten to use whatever works here.
-$script:Py = $null; $script:PyArgs = @()
-foreach ($cmd in @('python', 'py')) {
-  $pre = if ($cmd -eq 'py') { @('-3') } else { @() }
-  try {
-    & $cmd @pre -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)' 2>$null | Out-Null
-    if ($LASTEXITCODE -eq 0) { $script:Py = $cmd; $script:PyArgs = $pre; break }
-  } catch { }
-}
-$script:PyCmd = (@($script:Py) + $script:PyArgs) -join ' '
-
 $Levels = @{ starter = 1; intermediate = 2; all = 2 }
 $Level = $Levels[$Package]
 
 # Repo files per level (paths relative to the pack root)
 $RepoFiles = @{
-  1 = @('steering\no-surprises.md', 'hooks\destructive-guard.json', 'hooks\guardian-scan.json', 'scripts\guardian.py',
-        'hooks\file-header-on-create.json', 'skills\standup.md', 'skills\meeting-notes.md', 'skills\meeting-knowledge.md', 'hooks\meeting-knowledge-on-create.json', 'skills\changelog.md', 'hooks\docs-reminder-on-stop.json', 'hooks\changelog-check-on-start.json',
+  1 = @('hooks\file-header-on-create.json', 'skills\standup.md', 'skills\meeting-notes.md', 'skills\meeting-knowledge.md', 'hooks\meeting-knowledge-on-create.json', 'skills\changelog.md', 'hooks\docs-reminder-on-stop.json', 'hooks\changelog-check-on-start.json',
         'skills\onboard.md', 'skills\overdrive-help.md')
   2 = @('skills\sql-review.md', 'hooks\sql-check-on-save.json', 'skills\databricks-setup.md',
         'skills\atlassian-setup.md')
@@ -84,10 +70,6 @@ function Copy-Pack {
     $verb = if ($exists) { 'update' } else { 'add   ' }
     if ($DryRun) { Write-Host "  would $verb $name" } else {
       Copy-Item -Path $f -Destination $target -Force
-      if ($name -eq 'guardian-scan.json') {
-        $py = if ($script:Py) { $script:PyCmd } else { 'python' }
-        [IO.File]::WriteAllText($target, ([IO.File]::ReadAllText($target)).Replace('"python3 ', '"' + $py + ' '))
-      }
       Write-Host "  $verb $name"
     }
     $script:copied++
@@ -101,29 +83,16 @@ if ($DryRun) { Write-Host "DRY RUN: nothing will be written.`n" }
 
 # --- Package files into the repo -------------------------------------------
 Write-Host "$label package -> $repoKiro"
-$steering = @(); $hooks = @(); $scripts = @()
+$steering = @(); $hooks = @()
 foreach ($lvl in 1..$Level) {
   foreach ($rel in $RepoFiles[$lvl]) {
     $full = Join-Path $Src $rel
-    if ($rel -like 'hooks\*') { $hooks += $full } elseif ($rel -like 'scripts\*') { $scripts += $full } else { $steering += $full }
+    if ($rel -like 'hooks\*') { $hooks += $full } else { $steering += $full }
   }
 }
 Copy-Pack -Files $steering -Dest (Join-Path $repoKiro 'steering')
 Copy-Pack -Files $hooks -Dest (Join-Path $repoKiro 'hooks')
-Copy-Pack -Files $scripts -Dest (Join-Path $repoKiro 'scripts')
 
-# --- Guardian's git pre-commit secret scan (also covers GitHub Desktop) -----
-Write-Host "`nGuardian commit scan -> $Repo\.git\hooks\pre-commit"
-if (-not $script:Py) {
-  Write-Warning 'Python 3.8+ not found. Guardian''s hooks and commit scan need it: install Python 3, then run'
-  Write-Host '         python .kiro\scripts\guardian.py install-git-hook   (from the repo root)'
-} elseif ($NoGitHook) { Write-Host '  skip   -NoGitHook given' }
-elseif ($DryRun) { Write-Host "  would run: $script:PyCmd .kiro\scripts\guardian.py install-git-hook" }
-else {
-  Push-Location $Repo
-  try { & $script:Py @script:PyArgs (Join-Path $repoKiro 'scripts\guardian.py') install-git-hook | ForEach-Object { "  $_" } }
-  finally { Pop-Location }
-}
 
 # --- Second brain (every package) ------------------------------------------
 if ($Level -ge 1) {
@@ -167,5 +136,4 @@ Write-Host "`nNext:"
 Write-Host '  - Do any PENDING steps above in Kiro (for example #brain-setup in a new chat), then re-check from the repo root:'
 Write-Host '    powershell -ExecutionPolicy Bypass -File .kiro\scripts\overdrive-check.ps1'
 Write-Host '  Optional: commit .kiro/ if others work in this repo too. Your global files stay personal.'
-Write-Host '  Anyone who clones it runs "python .kiro\scripts\guardian.py install-git-hook" once (Kiro reminds them).'
 exit $checkRc

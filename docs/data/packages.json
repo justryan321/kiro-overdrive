@@ -8,10 +8,6 @@
     "extends": null,
     "items": [
       {
-        "id": "safety-rails",
-        "why": "The agent asks before anything destructive, anything in prod, or posting on your behalf. Guardian blocks secrets from reaching files, tickets or commits."
-      },
-      {
         "id": "overdrive-help",
         "why": "Forgot what you installed? `#overdrive-help` lists every command, rule, hook and connection in this repo, with one line on each."
       },
@@ -48,14 +44,6 @@
         "body": "It fills in your project memory by reading your repo, and asks you only for the rest. Until then, every chat loads template text like `<your role>`.",
         "entries": [
           "second-brain-kit"
-        ]
-      },
-      {
-        "id": "kiro-chat",
-        "title": "Open the repo in Kiro and start a new chat",
-        "body": "Guardian’s hooks run when a chat starts. The check looks for that, so its Guardian line says PENDING until you’ve done it once.",
-        "entries": [
-          "safety-rails"
         ]
       }
     ]

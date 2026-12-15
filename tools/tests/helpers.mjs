@@ -42,8 +42,6 @@ export { existsSync, path };
 
 /* Do every Kiro-side step the check leaves PENDING, the way Kiro would leave them on disk. */
 export function finishKiroSteps(sb) {
-  const gitDir = path.join(sb.repo, '.git');
-  if (existsSync(gitDir)) writeFileSync(path.join(gitDir, 'kiro-overdrive-session'), 'seen\n');
   for (const f of [path.join(sb.home, '.kiro/steering/brain-index.md'), path.join(sb.repo, '.kiro/steering/project-brain.md')]) {
     if (existsSync(f)) writeFileSync(f, read(f).replace(/<[a-z][^<>\n]*>/g, 'filled in'));
   }

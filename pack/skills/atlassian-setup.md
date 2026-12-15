@@ -6,7 +6,7 @@ description: "/atlassian-setup: connects Kiro to Jira and Confluence through Atl
 
 # /atlassian-setup
 
-Run this when I type `/atlassian-setup` or `#atlassian-setup`. Walk me through it one step at a time. Follow `no-surprises.md`.
+Run this when I type `/atlassian-setup` or `#atlassian-setup`. Walk me through it one step at a time.
 
 This connects the Atlassian Rovo MCP server (`https://mcp.atlassian.com/v2/mcp`). `#standup` uses it.
 
@@ -75,7 +75,7 @@ If any call fails, go to Troubleshooting.
 
 ## 5. Tighten approvals
 Propose an `autoApprove` list with only the **read and search** tools from step 4 (names like get, search, lookup, fetch, list, read). Show the list and wait for my yes.
-- Never auto-approve tools that create, edit, comment, transition, move, delete, upload or post. `no-surprises.md` already makes you ask before posting; keeping writes out of `autoApprove` makes Kiro ask too.
+- Never auto-approve tools that create, edit, comment, transition, move, delete, upload or post. Keeping writes out of `autoApprove` makes Kiro ask before it posts anything.
 - Offer read-only mode: put the write tools in `"disabledTools"`. Recommend it for anyone who only reads tickets.
 
 ## 6. Save project defaults (optional)

@@ -10,10 +10,9 @@ pack/
 │  ├─ install.ps1          Windows installer
 │  ├─ install.sh           macOS / Linux installer
 │  └─ README.md            reference: every file, flag and troubleshooting tip
-├─ steering/               rules (no-surprises)
 ├─ skills/                 #commands (standup, meeting-notes, sql-review, changelog, onboard, …)
-├─ hooks/                  automatic checks (destructive guard, Guardian scan, SQL check, file header, docs reminder)
-├─ scripts/                guardian.py, the secret and command scanner
+├─ hooks/                  automatic checks (SQL check, file header, docs reminder, changelog, meeting knowledge)
+├─ scripts/                overdrive-check.sh/.ps1, the setup check
 └─ second-brain/           memory: your global brain + a brain per repo
 ```
 
@@ -21,12 +20,12 @@ pack/
 
 - [ ] Install Kiro and sign in.
 - [ ] Install git, and make sure you can clone your repos.
-- [ ] Install Python 3.8 or later (`python3 --version`, or `python --version` on Windows). Guardian's scanner and commit scan need it. No packages required.
 - [ ] Optional, but some skills get better with them:
+  - Python 3.8 or later (`python3 --version`, or `python --version` on Windows): `#brain-browse` builds its page with it. No packages required.
   - GitHub CLI (`gh`), signed in: `#changelog` reads PR descriptions.
 - [ ] Connect MCP servers. After Step 2 installs the pack, type these in a Kiro chat; each walks you through it with OAuth in your browser:
   - **`/atlassian-setup`** (Jira and Confluence): used by `#standup`.
-  - **`/databricks-setup`**: used by `#sql-review` checks and the SQL guard.
+  - **`/databricks-setup`**: used by `#sql-review` checks.
   - Keep API keys and tokens in your user-level config. Never commit them.
 
 Every skill still works without these connections; it says what it skipped.
@@ -37,7 +36,7 @@ Pick a package. Each one includes the one before it, so you can start small and 
 
 | Package | What you get | Best for |
 |---|---|---|
-| `starter` | Guardian (safety rules, destructive guard, secret scanner and commit scan), Overdrive Help, Standard File Header, Standup, Meeting Notes, Second Brain, Changelog and Docs, Onboard | Your first week in Kiro |
+| `starter` | Overdrive Help, Standard File Header, Standup, Meeting Notes, Second Brain, Changelog and Docs, Onboard | Your first week in Kiro |
 | `intermediate` | Starter + SQL Review, Databricks Setup, Atlassian Setup | Shipping SQL and working Jira tickets weekly |
 | `all` (default) | Same as `intermediate` | Installing everything at once |
 
@@ -59,16 +58,13 @@ From the project root, run:
 
 Use `-Package starter` (or `--package starter`) to install a smaller set. If PowerShell blocks the script, run it once with `powershell -ExecutionPolicy Bypass -File .\pack\install\install.ps1 -Repo C:\code\your-repo`.
 
-The installer also adds Guardian's git pre-commit hook, which scans every commit in that clone for secrets, including commits from GitHub Desktop. Add `-NoGitHook` (or `--no-git-hook`) to skip it.
-
 Existing files are skipped unless you add `-Force`. Your brain notes (`project-brain.md`, `decisions-log.md`, `brain-index.md`) are never overwritten.
 
 ## Step 3: First session in each repo (about 10 minutes)
 
-The installer finished with a setup check: a `PASS` line for everything it confirmed (files in place, hooks valid and on, Guardian's scanner blocking a test secret, the commit scan installed), and a `PENDING` line for each step only you can do in Kiro. Open the repo in Kiro and work through those in a new chat:
+The installer finished with a setup check: a `PASS` line for everything it confirmed (files in place, hooks valid and on, the tools each one needs), and a `PENDING` line for each step only you can do in Kiro. Open the repo in Kiro and work through those in a new chat:
 
-- [ ] **Start a chat.** Guardian's hooks run when it starts; the check looks for that.
-- [ ] **`#brain-setup`** (every package). It reads the repo for the stack, commands and layout, then asks you the rest: your role, working style, active projects, and rules that already matter here.
+- [ ] **`#brain-setup`** (every package), in a new chat. It reads the repo for the stack, commands and layout, then asks you the rest: your role, working style, active projects, and rules that already matter here.
 - [ ] **`/atlassian-setup`** and **`/databricks-setup`** (Intermediate), if you haven't connected them yet.
 - [ ] **Run the check again** from the repo root: `bash .kiro/scripts/overdrive-check.sh` (Windows: `powershell -ExecutionPolicy Bypass -File .kiro\scripts\overdrive-check.ps1`). You're done when it says **Setup complete: all N checks passed**. A `FAIL` line ends with its fix after `->`.
 
@@ -102,7 +98,7 @@ Most of the value is in what you already know about your work. Move it in delibe
 
 - You can commit the repo's `.kiro/` folder so everyone who works in it gets the same rules, skills and hooks on their next pull. You don't have to; each person can install the same packages themselves. Your global files (`~/.kiro/steering/`) stay personal.
 - If you commit it, review changes to `.kiro/` in pull requests like code. `#brain-review` already puts its changes on a branch.
-- Anyone new to the repo: if `.kiro/` is committed, they clone and open in Kiro and get the same setup. They still run `python3 .kiro/scripts/guardian.py install-git-hook` once (Kiro reminds them), plus `/atlassian-setup` and `/databricks-setup` on their own machine. Then `#onboard` gives them the business context from your meeting notes and a tour of the code, and `#brain-share page` writes the same context up for people who don't use Kiro.
+- Anyone new to the repo: if `.kiro/` is committed, they clone and open in Kiro and get the same setup. They still run `/atlassian-setup` and `/databricks-setup` on their own machine. Then `#onboard` gives them the business context from your meeting notes and a tour of the code, and `#brain-share page` writes the same context up for people who don't use Kiro.
 
 ## Per-repo checklist
 

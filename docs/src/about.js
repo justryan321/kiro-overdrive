@@ -1,12 +1,11 @@
 /* About: the welcome slide-card. It opens on every visit and from the About tab, over whatever page is underneath.
-   Five slides (what it is, Security, Memory, Efficiency, Get started); the last one has a 5-second looping animation
+   Four slides (what it is, Memory, Efficiency, Get started); the last one has a 5-second looping animation
    of copying the Intermediate command and installing it in Kiro. The animation is CSS (styles.css, "welcome"), not a video. */
 import { $, el, icon } from './ui.js';
 import { updateStart } from './start.js';
 
 const SLIDES = [
   { tint: 'brand', icon: 'box', kicker: 'Welcome', title: 'What is Kiro Overdrive?', body: 'A set of steering files, commands and hooks to jump-start your next Kiro project. You install it with one terminal command, and you’re ready to go.', points: ['Added to your repo, never overwrites your files', 'Works on Mac and Windows', 'Pick only the tools you want later in Explore'], visual: introVisual },
-  { tint: 'violet', icon: 'safety', kicker: 'Security', title: 'Kiro asks before anything risky', body: 'Kiro checks with you before it deletes, truncates or touches production, and Guardian blocks secrets from reaching files, tickets or commits.', points: ['Asks before destructive or prod commands', 'Guardian scans for keys and tokens', 'Never posts on your behalf without asking'], visual: securityVisual },
   { tint: 'peach', icon: 'memory', kicker: 'Memory', title: 'A new chat doesn’t start from zero', body: 'Your stack, conventions and decisions are kept in the repo, so Kiro picks up where you left off. New files get a header saying what they’re for.', points: ['Project brain and decisions log in .kiro/', 'Meeting decisions saved to one running file', '#brain-recall finds what it knows, with sources'], visual: memoryVisual },
   { tint: 'mint', icon: 'comms', kicker: 'Efficiency', title: 'Status updates in one command', body: 'Type #standup, #meeting-notes or #changelog and get a draft you can paste into Teams or Jira.', points: ['Standups from your commits and Jira', 'Meeting transcripts into to-dos and decisions', 'Changelogs and a Teams post after a merge'], visual: efficiencyVisual },
   { tint: 'sky', icon: 'arrow', kicker: 'Get started', title: 'Install Intermediate in under 10 minutes', body: 'Pick Intermediate, copy the command, and paste it in Kiro’s terminal. The paste can take several minutes to go through. It ends with a setup check, so you know it worked.', visual: installFilm, cta: true },
@@ -119,15 +118,6 @@ function introVisual() {
   ]);
 }
 
-function securityVisual() {
-  return el('div', { className: 'wc-mini' }, [
-    span('wc-who', 'Kiro'),
-    el('p', {}, ['This runs ', code('DELETE FROM orders'), ' on ', el('b', { textContent: 'prod' }), '. Go ahead?']),
-    el('div', { className: 'wc-q' }, [span('', 'Cancel'), span('go', 'Run it')]),
-    el('div', { className: 'wc-block' }, [icon('safety', 18), el('span', {}, ['Guardian blocked an AWS key in ', code('config.py')])])
-  ]);
-}
-
 function memoryVisual() {
   const line = (k, v) => el('div', {}, [el('b', { textContent: k }), ' ' + v]);
   return el('div', { className: 'wc-mini' }, [
@@ -172,11 +162,11 @@ function installFilm() {
       el('div', { className: 'f-term' }, [
         el('div', { className: 'f-th', textContent: 'TERMINAL · zsh' }),
         ...[
-          '$ : \'Kiro Overdrive · Intermediate (9 tools)\' …',
-          'Installed: .kiro/steering/no-surprises.md',
+          '$ : \'Kiro Overdrive · Intermediate (10 tools)\' …',
+          'Installed: .kiro/steering/standup.md',
           'Installed: .kiro/hooks/sql-check-on-save.json',
           'Installed: .kiro/steering/atlassian-setup.md  +6 more',
-          'Checking setup… files ✓ hooks ✓ Guardian ✓',
+          'Checking setup… files ✓ hooks ✓ tools ✓',
           'Setup complete: all checks passed'
         ].map((t, n) => el('div', { className: `f-tl f-t${n}${n === 5 ? ' ok' : ''}`, textContent: t }))
       ]),

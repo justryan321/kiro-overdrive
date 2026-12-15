@@ -14,7 +14,7 @@ The project brain already travels with the repo when `.kiro/` is committed, so n
 - **Never include** from `brain-index.md`: About me, Active projects, or anything about me as a person.
 - **Never read** `meeting-notes/original-meeting-notes/`. Use the meeting summaries and `knowledge.md` only; they're already redacted.
 - **No unreviewed entries.** Leave out `decisions-log.md` lines unless I ask for them; they haven't been through `#brain-review`.
-- **Scan before writing.** If `.kiro/scripts/guardian.py` exists, write to a temporary folder first, run `python3 .kiro/scripts/guardian.py scan <folder>` (`python` on Windows), and drop or redact every finding before showing me the preview. Without Guardian, check for keys, tokens, passwords, connection strings and private hostnames yourself.
+- **Scan before writing.** Check for keys, tokens, passwords, connection strings and private hostnames, and drop or redact every finding before showing me the preview.
 - Show every redaction in the preview: file, line, what kind of thing was removed.
 
 ## `#brain-share page`

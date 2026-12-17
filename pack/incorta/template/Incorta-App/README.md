@@ -10,6 +10,8 @@ Each folder here is one Incorta app. `Run Clone.html` runs any of them in Edge o
 | `Exports/` | Put newer packages from Incorta here. Not shared through Git. |
 | `APP-MAP.md` | Where things are in this app. |
 
+The same steps with pictures: https://justryan321.github.io/kiro-overdrive/incorta/guide/
+
 ## First time here
 
 Get the project from Git and open its top folder in Kiro, not this one, so the rules and commands load. You don't need to set anything up. To add another app, install **Incorta App Mirror** from Kiro Overdrive and type `/setup-incorta-app-clone`.

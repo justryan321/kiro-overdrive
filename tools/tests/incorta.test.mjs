@@ -118,3 +118,14 @@ rm -rf .incorta-mirror`);
     assert.deepEqual(listed.out.trim().split('\n').sort(), ['Incorta-App/Sales/Exports/README.md', 'Incorta-App/Sales/Exports/application-2.zip', 'Incorta-App/Stock/Exports/README.md']);
   } finally { sb.cleanup(); }
 });
+
+test('the prompt for Incorta asks for edits and a list of changed files, not for commands', async () => {
+  const { writeUp } = await import('../incorta-clone/src/handoff.js').catch(() => ({}));
+  const src = read(path.join(ROOT, 'tools', 'incorta-clone', 'src', 'handoff.js'));
+  for (const c of ['bun run build', 'bun install', 'appdb push']) assert.ok(!src.includes(c), c);
+  if (!writeUp) return; // needs the page's own packages
+  const files = t => new Map([['src/a.ts', { text: t }]]);
+  const doc = writeUp({ incorta: files('export const a = 1;\n'), dev: files('export const a = 2;\n'), app: 'Sales', title: 'T', notes: '', date: '2026-01-01' });
+  assert.match(doc, /\*\*Incorta app: Sales\.\*\*/);
+  assert.equal(doc.split('## After applying')[1].trim(), 'Reply with the list of files you changed and anything that differs from the edits above.');
+});

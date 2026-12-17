@@ -21,7 +21,7 @@ Get the project from Git and open its top folder in Kiro, not this one, so the r
 3. Tell Kiro which app and what you want. Saved edits appear in the clone, and problems are listed at the top with the file. If the button says **Reload folder**, pick the folder again after saving.
 4. Commit, and merge the latest main branch into yours.
 5. Choose **Changes for Incorta**, name the change and choose **Write the Incorta prompt**. Check that the app named at the top is the right one, then paste it into that app's AI builder in Incorta.
-6. In Incorta, check the result with a real login and live data, then publish.
+6. In Incorta, check that the app builds without errors, then check the result with a real login and live data, then publish.
 7. Export the app again, put the package in its `Exports` folder and type `/refresh-incorta-app` in Kiro.
 8. Commit, push and merge your branch.
 
@@ -32,7 +32,7 @@ Get the project from Git and open its top folder in Kiro, not this one, so the r
 | Part of the app | In the clone |
 | --- | --- |
 | Incorta tables | Read from `Sample data`. |
-| Type errors | Not checked. Incorta's build is stricter, and the prompt asks it to run that build. |
+| Type errors | Not checked here. Look for errors in Incorta after the prompt is applied, before you publish. |
 | Login, permissions, row security | Not tested. |
 | The Incorta API client, the app's own database, packages outside Incorta's standard template | Don't run. |
 

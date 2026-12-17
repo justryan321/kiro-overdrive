@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incorta clone</title>
+<style>
+:root { --ink: #1d2730; --soft: #56636e; --line: #cfd7dc; --ground: #eef2f4; --paper: #fff; --act: #1f6fc4; --warn: #8a3b12; --warn-ground: #fdf1ea; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; height: 100dvh; display: flex; flex-direction: column; background: var(--ground); color: var(--ink); font: 14px/1.5 system-ui, "Segoe UI", sans-serif; }
+[hidden] { display: none !important; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 16px; border-bottom: 1px solid var(--line); }
+header b { font-weight: 650; white-space: nowrap; }
+header p { margin: 0; color: var(--soft); flex: 1 1 220px; }
+button { font: inherit; font-weight: 550; min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); cursor: pointer; white-space: nowrap; }
+button:hover { border-color: var(--soft); }
+button.main { background: var(--act); border-color: var(--act); color: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid var(--act); outline-offset: 2px; }
+#made-up { color: var(--warn); font-weight: 550; }
+#problems, #notice { margin: 0; padding: 10px 16px; background: var(--warn-ground); color: var(--warn); border-bottom: 1px solid #efcdb9; max-height: 35vh; overflow: auto; }
+#problems p { margin: 4px 0 0; overflow-wrap: anywhere; }
+code { font: 13px/1.5 ui-monospace, Consolas, monospace; }
+#stage { flex: 1; min-height: 0; }
+#start { max-width: 520px; margin: 0 auto; padding: 12vh 24px 0; }
+#start h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.3; }
+#start p { margin: 0 0 20px; color: var(--soft); }
+iframe { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+dialog { width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); padding: 24px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); }
+dialog::backdrop { background: rgb(20 30 38 / .45); }
+dialog h1 { margin: 0 0 12px; font-size: 20px; }
+dialog p { margin: 0 0 12px; max-width: 62ch; }
+.top { display: flex; justify-content: space-between; gap: 16px; align-items: start; }
+ul { list-style: none; margin: 0 0 16px; padding: 0; border-block: 1px solid var(--line); max-height: 240px; overflow: auto; }
+li { display: flex; gap: 12px; padding: 6px 0; }
+li span { width: 64px; flex: none; color: var(--soft); }
+li code { overflow-wrap: anywhere; }
+label { display: block; font-weight: 550; margin-bottom: 4px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+input[type=text] { flex: 1 1 240px; min-height: 36px; padding: 0 10px; font: inherit; border: 1px solid var(--line); border-radius: 6px; }
+textarea { width: 100%; height: 260px; padding: 12px; border: 1px solid var(--line); border-radius: 6px; font: 12.5px/1.5 ui-monospace, Consolas, monospace; resize: vertical; }
+.warn { color: var(--warn); }
+#apps { display: grid; gap: 8px; margin: 0; }
+#apps button { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 24px; padding: 10px 14px; text-align: left; white-space: normal; }
+#apps strong { font-weight: 650; }
+#apps span { color: var(--soft); font-weight: 400; }
+#for-app:empty { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <b id="name">Incorta clone</b>
+  <p><span id="source"></span> <span id="made-up" hidden></span></p>
+  <button id="connect" type="button">Open Incorta-App folder</button>
+  <button id="switch" type="button" hidden>Switch app</button>
+  <button id="changes" type="button" hidden>Changes for Incorta</button>
+</header>
+<p id="notice" role="alert" hidden></p>
+<div id="problems" role="alert" hidden></div>
+<div id="stage"><section id="start">
+  <h1>Run an Incorta app from your files</h1>
+  <p>Pick the <code>Incorta-App</code> folder and choose an app. Edits you save in its clone show up here.</p>
+  <button id="begin" class="main" type="button" disabled>Open Incorta-App folder</button>
+</section></div>
+<input id="picker" type="file" webkitdirectory hidden>
+<dialog id="choose" aria-labelledby="choose-title">
+  <div class="top"><h1 id="choose-title">Which app?</h1><button id="choose-close" type="button">Cancel</button></div>
+  <div id="apps" class="row"></div>
+</dialog>
+<dialog id="panel" aria-labelledby="panel-title">
+  <div class="top"><h1 id="panel-title">Changes for Incorta</h1><button id="close" type="button">Close</button></div>
+  <p id="for-app"></p>
+  <p id="none">The clone matches Incorta, so there is nothing to send. Edit files in the clone's <code>src</code> folder first.</p>
+  <div id="some">
+    <ul id="files"></ul>
+    <p id="blocked" class="warn">Fix the problems listed at the top of the page first.</p>
+    <p id="no-notes" class="warn">The clone's <code>CHANGE-NOTES.md</code> is empty, so the prompt won't say why anything changed.</p>
+    <label for="title">Name this set of changes</label>
+    <div class="row"><input id="title" type="text" placeholder="Weekly trend line graph"><button id="write" class="main" type="button">Write the Incorta prompt</button></div>
+    <div id="result" hidden>
+      <div class="row"><button id="download" type="button">Download</button><button id="copy" type="button">Copy all</button></div>
+      <textarea id="doc" readonly aria-label="Incorta prompt"></textarea>
+    </div>
+  </div>
+</dialog>
+<!--DATA-->
+<script type="module">/*PAGE*/</script>
+</body>
+</html>

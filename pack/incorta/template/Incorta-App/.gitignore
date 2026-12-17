@@ -1,0 +1,14 @@
+# Share everything in here, whatever the project's own .gitignore skips (many skip lib/, data/ or *.csv).
+!**
+
+# Except these.
+node_modules/
+dist/
+.env
+.env.*
+.DS_Store
+/*/Backups/
+/*/Exports/*
+!/*/Exports/README.md
+/*/Sample data/*.csv
+!/*/Sample data/*.made-up.csv

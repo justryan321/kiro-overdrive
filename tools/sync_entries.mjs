@@ -9,6 +9,7 @@ import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildChecks } from './build_checks.mjs';
+import { buildIncorta } from './build_incorta.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PACK = path.join(ROOT, 'pack');
@@ -22,14 +23,14 @@ function* walk(dir) {
   }
 }
 
-// Map each file name to its path under pack/ (installer files excluded).
+// Map each file name to its path under pack/ (installer files and the Incorta template excluded).
 function indexPack() {
   const found = new Map();
   for (const p of walk(PACK)) {
     const rel = path.relative(PACK, p).split(path.sep);
     const ext = path.extname(p);
     const base = path.basename(p);
-    if (rel.includes('install') || !['.md', '.json', '.py'].includes(ext) || base === 'README.md') continue;
+    if (rel.includes('install') || rel[0] === 'incorta' || !['.md', '.json', '.py'].includes(ext) || base === 'README.md') continue;
     if (found.has(base)) console.log(`warning: two files named ${base}: ${found.get(base)} and ${p}`);
     found.set(base, p);
   }
@@ -86,7 +87,7 @@ for (const line of problems) console.log('retired files: ' + line);
 for (const line of missing) console.log('no matching file in pack/: ' + line);
 if (!changed.length) console.log('entries.json already matches pack/.');
 else if (!checkOnly) writeFileSync(DATA, JSON.stringify(entries, null, 2) + '\n', 'utf8');
-const scripts = syncChecks();
+const scripts = [...syncChecks(), ...buildIncorta({ check: checkOnly })];
 for (const line of scripts) console.log((checkOnly ? 'out of date: ' : 'updated: ') + line);
 for (const line of problems.filter(p => p.startsWith('checks: '))) console.log(line);
 process.exit((checkOnly && (changed.length || scripts.length)) || problems.length ? 1 : 0);

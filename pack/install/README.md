@@ -27,6 +27,7 @@ The Kiro Overdrive directory app shows the same packages with a reason for each 
 | `#sql-review` | Reviews SQL for wrong numbers, with rewrites and read-only verification queries. | none |
 | `/atlassian-setup` (or `#atlassian-setup`) | Connects Jira and Confluence through Atlassian's official remote MCP server (`https://mcp.atlassian.com/v2/mcp`) with OAuth, runs a read-only test, and auto-approves only read tools. Writes to your personal `~/.kiro/settings/mcp.json`. | Atlassian Cloud site; Node.js 18+ only for the fallback |
 | `/databricks-setup` (or `#databricks-setup`) | Installs the Databricks AI Dev Kit, signs you in with OAuth, connects the Databricks MCP server and runs a test SQL file from chat. Shows every command and waits for your OK. | Databricks workspace access; git; the walkthrough installs the CLI and `uv` if missing |
+| `/setup-incorta-app-clone` (or `#setup-incorta-app-clone`) | Adds an Incorta app to a project: an untouched copy of its code package and a clone the team edits in Kiro and tries in a browser. Asks for the package, the project, the app's name and the clone's name. Run it once per app. **In no package:** install it from Explore in the app. | git; Edge or Chrome |
 | `#changelog` | Merged PRs → `CHANGELOG.md` section + Teams post. | git; `gh` optional |
 
 ### Hooks (automatic)

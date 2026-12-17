@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "find-new-exports",
+      "description": "Lists what is in each Incorta app's Exports folder when a session starts, so Kiro can offer to run /refresh-incorta-app.",
+      "trigger": "SessionStart",
+      "action": {
+        "type": "command",
+        "command": "git grep --no-index -l -e . -- \":(glob)Incorta-App/*/Exports/*\""
+      }
+    }
+  ]
+}

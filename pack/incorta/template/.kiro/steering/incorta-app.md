@@ -12,6 +12,12 @@ These rules apply only to `Incorta-App/`. Each folder in it is one app that runs
 
 If the session starts with a list of files in `Exports/` folders beyond `README.md`, a newer package is waiting. Name the app and offer once to run `/refresh-incorta-app`. Don't start it without a yes.
 
+## When to ask
+
+- Go ahead without asking when you read, search or compare files, edit the clone, or update its notes, map and sample data. The user's request is the yes.
+- Ask first only for something big or hard to undo: deleting a page or feature the user didn't mention, replacing files during a refresh, the platform files and packages named under Rules, or a commit, push or merge.
+- Ask once for the whole job, not once per file or command.
+
 ## One app at a time
 
 - Work out which app the user means from what they said or the file they have open. If more than one could fit, ask before editing. Say which app you're changing.
@@ -37,7 +43,7 @@ If the session starts with a list of files in `Exports/` folders beyond `README.
 - Don't edit `src/server/auth.ts` (platform-owned) or remove the login gate in `src/server.ts`. Avoid `src/server/incorta.ts`, `vite.config.ts`, `run.sh` and `bunfig.toml`. If one really must change, ask first.
 - Don't edit `src/routeTree.gen.ts`, `db/snapshot.json` or `bun.lock`. They are generated. To add a page, add its file in `src/routes/`.
 - Files in `src/components/` and `src/routes/` must not import from `src/server/`. Go through a server function in `src/lib/api/`.
-- After every change, add an entry to the clone's `CHANGE-NOTES.md` in the format shown in that file.
+- After every change, add an entry at the top of the list in the clone's `CHANGE-NOTES.md`: a heading with today's date and a short title, one sentence, then one short bullet per change. No file names and no paragraphs. If you adjust a change that is already listed, update its entry and date instead of adding another.
 - Never put passwords, tokens or keys in any file.
 
 ## Incorta data

@@ -176,8 +176,8 @@ export function writeUp({ incorta, dev, app, title, notes, date }) {
     if (PLATFORM[f]) notice.push(`**Platform file changed:** \`${f}\` ${PLATFORM[f]}. Ask me to confirm before editing it.`);
   if (newTables.length) notice.push(`**New Incorta tables used:** ${list(newTables)}. They must exist, and users need access to them.`);
   if (newSettings.length) notice.push(`**New settings needed:** ${list(newSettings)}. Set them in Incorta; values are not in this document.`);
-  if (packages.length) notice.push(`**Packages changed:** ${packages.join("; ")}. Run \`bun install\` afterwards so \`bun.lock\` updates itself.`);
-  if (diff.all.includes("db/schema.ts")) notice.push("**App database changed:** after editing `db/schema.ts`, run `appdb push`. It also updates `db/snapshot.json`.");
+  if (packages.length) notice.push(`**Packages changed:** ${packages.join("; ")}. \`bun.lock\` has to match, but it isn't part of these edits. Tell me, and don't run an install unless I ask.`);
+  if (diff.all.includes("db/schema.ts")) notice.push("**App database changed:** `db/schema.ts` is edited below. The database itself and `db/snapshot.json` are not. Tell me, and don't update them unless I ask.");
   if ([...diff.added, ...diff.removed].some((f) => f.startsWith("src/routes/")))
     notice.push("Pages were added or removed. `src/routeTree.gen.ts` regenerates itself; do not edit it.");
 
@@ -238,7 +238,6 @@ ${sections.join("\n\n")}
 
 ## After applying
 
-1. ${packages.length ? "Run `bun install`, then run" : "Run"} \`bun run build\`. This is the first full type-check of these edits. If it reports a type error, make the smallest fix and tell me what you changed.
-2. Reply with the list of files you changed and anything that differs from the edits above.
+Reply with the list of files you changed and anything that differs from the edits above.
 `;
 }

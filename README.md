@@ -86,7 +86,7 @@ If `sync:check` fails, run `npm run sync`, then `npm run build` again.
 | To change… | Edit | Then |
 |---|---|---|
 | What a steering file, skill or hook says | the file under `pack/` | `npm run sync` (from `app/`) so the app shows the new text |
-| The rules, `/refresh-incorta-app` command or README that a project with Incorta apps gets | `pack/incorta/template/` | `npm run sync` (from `app/`) repacks `template.zip`. New projects get it from `/setup-incorta-app-clone`. Projects that already have the files keep theirs |
+| The rules, `/refresh-incorta-app` command or README that a project with Incorta apps gets | `pack/incorta/template/` | `npm run sync` (from `app/`) repacks `template.zip`. New projects get it from `/setup-incorta-app-clone`. Existing projects get it with `/setup-incorta-app-clone update` |
 | The page that runs an Incorta clone in the browser | `tools/incorta-clone/src/` | `npm install` and `npm run build` in `tools/incorta-clone/` |
 | A directory entry's title, summary, example, install notes or test | `app/public/data/entries.json` | Refresh the page |
 | What's in a package, or the reason for an item | `app/public/data/packages.json` | Refresh the page |

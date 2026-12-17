@@ -19,7 +19,7 @@ Get the project from Git and open its top folder in Kiro, not this one, so the r
 ## Change an app
 
 1. Pull the latest, then start a branch for this one change.
-2. Open `Run Clone.html`, choose **Open Incorta-App folder**, pick this folder, then pick the app.
+2. Open `Run Clone.html` and choose the app under **Your apps**. The first time, choose **Open Incorta-App folder** and pick this folder. Edge and Chrome then remember it, and list the apps of every `Incorta-App` folder you have opened, including apps added later.
 3. Tell Kiro which app and what you want. Saved edits appear in the clone, and problems are listed at the top with the file. If the button says **Reload folder**, pick the folder again after saving.
 4. Commit, and merge the latest main branch into yours.
 5. Choose **Changes for Incorta**, name the change and choose **Write the Incorta prompt**. Check that the app named at the top is the right one, then paste it into that app's AI builder in Incorta.

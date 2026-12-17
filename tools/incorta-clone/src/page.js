@@ -18,7 +18,7 @@ const state = {
   app: "", // the app it belongs to: the name of the folder around it
   root: "", // path of that folder inside the one that was picked
   dir: null, // the folder that was picked, when the browser supports live reading
-  several: false, // more than one clone in it
+  several: false, // more than one app to switch to
   connected: false,
   url: "/",
   errors: [],
@@ -89,6 +89,157 @@ async function take(files, root, clone) {
   const appChanged = !same(state.dev, next.dev) || !same(state.samples, next.samples);
   Object.assign(state, next);
   return appChanged;
+}
+
+// ---------- folders opened before ----------
+// Browsers don't let a page open a folder by its path, so the page keeps what it
+// was allowed to open instead: every Incorta-App folder picked here, and the apps
+// in it. All copies of Run Clone.html in this browser share the list.
+const opened = (() => {
+  let db;
+  const ask = (r) => new Promise((ok, no) => ((r.onsuccess = () => ok(r.result)), (r.onerror = () => no(r.error))));
+  const store = async (mode) => {
+    db ??= await new Promise((ok, no) => {
+      const r = indexedDB.open("incorta-clone", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("folders", { keyPath: "id" });
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => no(r.error);
+    });
+    return db.transaction("folders", mode).objectStore("folders");
+  };
+  return {
+    all: async () => {
+      try {
+        return await ask((await store("readonly")).getAll());
+      } catch {
+        return []; // storage switched off: the page works as before
+      }
+    },
+    put: async (f) => ask((await store("readwrite")).put(f)).catch(() => {}),
+    drop: async (id) => ask((await store("readwrite")).delete(id)).catch(() => {}),
+  };
+})();
+let saved = []; // what `opened` holds
+
+/** Where this page is, as the computer shows it, when it was opened from a file. */
+const pageFile = location.protocol === "file:" ? decodeURIComponent(location.pathname) : "";
+const pageFolder = (() => {
+  const p = pageFile.replace(/\/[^/]*$/, "");
+  return /^\/[A-Za-z]:/.test(p) ? p.slice(1).replace(/\//g, "\\") : p;
+})();
+
+/** True if the picked folder holds this very page, so its path is known. */
+async function holdsThisPage(dir) {
+  if (!pageFile) return false;
+  try {
+    const file = await (await dir.getFileHandle(pageFile.split("/").at(-1))).getFile();
+    return Math.abs(file.lastModified - Date.parse(document.lastModified)) < 2000;
+  } catch {
+    return false;
+  }
+}
+const appKey = (c) => `${c.root}|${c.clone}`;
+
+/** Remembers a picked folder and the apps in it. Returns its record. */
+async function remember(dir, clones) {
+  const apps = clones.map(({ root, app, clone }) => ({ root, app, clone }));
+  let f;
+  for (const o of saved) if (await o.handle.isSameEntry(dir).catch(() => false)) f = o;
+  f ??= { id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, where: "", hidden: [] };
+  Object.assign(f, { handle: dir, apps, where: (await holdsThisPage(dir)) ? pageFolder : f.where });
+  f.name = dir.name;
+  if (!saved.includes(f)) saved.push(f);
+  await opened.put(f);
+  showSaved();
+  return f;
+}
+
+/** Takes an app off the list. It comes back if it is chosen from its folder again. */
+async function forget(f, c) {
+  f.hidden = [...(f.hidden ?? []), appKey(c)];
+  if (f.apps.some((a) => !f.hidden.includes(appKey(a)))) await opened.put(f);
+  else {
+    saved = saved.filter((o) => o !== f);
+    await opened.drop(f.id);
+  }
+  showSaved();
+  paint();
+}
+
+/** Every remembered app, in one list. */
+const savedApps = () =>
+  saved
+    .flatMap((f) => f.apps.filter((c) => !f.hidden?.includes(appKey(c))).map((c) => ({ f, c })))
+    .sort((x, y) => x.c.app.localeCompare(y.c.app) || x.c.clone.localeCompare(y.c.clone) || (x.f.where || x.f.name).localeCompare(y.f.where || y.f.name));
+
+const placeOf = (f) => f.where || `In a folder called ${f.name}`;
+
+function appButton({ f, c }, onclick) {
+  return el(
+    "button",
+    { type: "button", onclick },
+    ...(c.app ? [el("strong", { textContent: c.app }), el("span", { textContent: c.clone })] : [el("strong", { textContent: c.clone })]),
+    el("small", { textContent: placeOf(f) }),
+  );
+}
+
+function showSaved() {
+  const list = $("saved");
+  if (!list) return; // an app is open
+  const all = savedApps();
+  $("saved-box").hidden = !all.length;
+  list.replaceChildren(
+    ...all.map((s) =>
+      el(
+        "div",
+        { className: "app" },
+        appButton(s, () => openSaved(s.f, s.c)),
+        el("button", { type: "button", className: "forget", textContent: "Forget", title: `Take ${s.c.app || s.c.clone} off this list. Its files stay.`, onclick: () => forget(s.f, s.c) }),
+      ),
+    ),
+  );
+  $("begin").textContent = all.length ? "Open another Incorta-App folder" : "Open Incorta-App folder";
+  $("begin").classList.toggle("main", !all.length);
+}
+
+/** Opens a remembered app. The browser asks once per visit unless allowed on every visit. */
+async function openSaved(f, c) {
+  say("");
+  $("choose").close();
+  try {
+    if ((await f.handle.queryPermission({ mode: "read" })) !== "granted" && (await f.handle.requestPermission({ mode: "read" })) !== "granted")
+      return say(`The browser wasn't allowed to read ${f.name}. Choose the app again and allow it.`);
+  } catch {
+    return say(`${f.name} can't be opened from here any more. Choose Open Incorta-App folder and pick it again.`);
+  }
+  await follow(f.handle, false, c);
+}
+
+/** Folders in the list that the browser may still read get their app list brought up to date. */
+async function refreshSaved() {
+  for (const f of saved) {
+    try {
+      if ((await f.handle.queryPermission({ mode: "read" })) !== "granted") continue;
+      const files = [];
+      for await (const p of packages(f.handle)) files.push([p]);
+      const apps = clonesIn(files, f.name).map(({ root, app, clone }) => ({ root, app, clone }));
+      if (JSON.stringify(apps) === JSON.stringify(f.apps)) continue;
+      f.apps = apps;
+      await opened.put(f);
+    } catch {
+      // moved or deleted: it stays listed until opened or forgotten
+    }
+  }
+  showSaved();
+  paint();
+}
+
+/** The package.json files a folder's apps would have, without reading the rest. */
+async function* packages(dir, prefix = "", depth = 0) {
+  for await (const [name, handle] of dir.entries()) {
+    if (handle.kind === "file" && name === "package.json") yield prefix + name;
+    else if (handle.kind === "directory" && depth < 2 && !/^(node_modules|\.git|dist|Backups|src)$/.test(name)) yield* packages(handle, `${prefix}${name}/`, depth + 1);
+  }
 }
 
 // ---------- local database ----------
@@ -256,22 +407,30 @@ async function refresh(files, root, force) {
   else paint();
 }
 
-/** Opens the one clone in the folder, or asks which when there are several. */
-function choose(files, picked, ask, open) {
+/**
+ * Opens `want`, or the one clone in the folder, or asks which. The list also
+ * holds the apps remembered from other folders, when `here` is one of them.
+ */
+function choose(files, picked, { ask, want, here, switching }, open) {
   const clones = clonesIn(files, picked);
   if (!clones.length)
     throw new Error('No clone found there. Pick the "Incorta-App" folder, which holds a folder for each app.');
+  const elsewhere = here ? savedApps().filter((s) => s.f !== here) : [];
   const isOpen = (c) => c.clone === state.name && c.root === state.root && c.app === state.app;
   const go = async (c) => {
     $("choose").close();
     say("");
+    if (here?.hidden?.includes(appKey(c))) {
+      here.hidden = here.hidden.filter((k) => k !== appKey(c));
+      opened.put(here);
+    }
     if (!isOpen(c)) {
       state.url = "/";
       // Nothing written for one app may carry over to another.
       $("title").value = $("doc").value = "";
       $("result").hidden = true;
     }
-    Object.assign(state, { name: c.clone, app: c.app, root: c.root, several: clones.length > 1 });
+    Object.assign(state, { name: c.clone, app: c.app, root: c.root, several: clones.length + elsewhere.length > 1 });
     try {
       await open(c.root);
     } catch (e) {
@@ -281,24 +440,26 @@ function choose(files, picked, ask, open) {
     }
   };
   // Reloading keeps the app that is already open. "Switch app" asks again.
+  const wanted = want && clones.find((c) => c.clone === want.clone && c.root === want.root);
+  if (want && !wanted) say(`${want.app || want.clone} is no longer in ${picked}. Choose another app.`);
   const again = !ask && state.connected && clones.find(isOpen);
-  if (again || clones.length === 1) return go(again || clones[0]);
-  const key = (c) => `${c.app}/${c.clone}`;
+  if (wanted || again || (clones.length === 1 && !switching)) return go(wanted || again || clones[0]);
+  const f = here ?? { name: picked, where: "" };
   $("apps").replaceChildren(
-    ...clones.map((c) => {
-      const where = clones.filter((o) => key(o) === key(c)).length > 1 ? `${c.clone} (${c.root.replace(/\/$/, "")})` : c.clone;
-      return el("button", { type: "button", onclick: () => go(c) }, ...(c.app ? [el("strong", { textContent: c.app }), el("span", { textContent: where })] : [where]));
-    }),
+    ...clones.map((c) => appButton({ f, c }, () => go(c))),
+    ...elsewhere.map((s) => appButton(s, () => openSaved(s.f, s.c))),
   );
   $("choose").showModal();
 }
 
 /** Reads the picked folder and follows the chosen app in it. */
-async function follow(dir, ask) {
+async function follow(dir, ask, want, switching) {
   try {
     const files = [];
     for await (const f of walk(dir)) files.push(f);
-    await choose(files, dir.name, ask, async (root) => {
+    const clones = clonesIn(files, dir.name);
+    const here = clones.length ? await remember(dir, clones) : undefined;
+    await choose(files, dir.name, { ask, want, here, switching }, async (root) => {
       let home = dir;
       for (const part of root.split("/").filter(Boolean)) home = await home.getDirectoryHandle(part);
       state.folder = null; // stop following the app that was open while this one loads
@@ -308,7 +469,7 @@ async function follow(dir, ask) {
       paint();
     });
   } catch (e) {
-    say(e.message);
+    say(e.name === "NotFoundError" ? `${dir.name} was moved or deleted. Choose Open Incorta-App folder and pick it where it is now.` : e.message);
   }
 }
 
@@ -333,7 +494,7 @@ $("picker").onchange = async (e) => {
   if (!picked.length) return;
   const files = picked.map((f) => [f.webkitRelativePath.split("/").slice(1).join("/"), f]);
   try {
-    await choose(files, picked[0].webkitRelativePath.split("/")[0], askWhich, async (root) => {
+    await choose(files, picked[0].webkitRelativePath.split("/")[0], { ask: askWhich }, async (root) => {
       Object.assign(state, { folder: null, dir: null });
       seen.clear();
       await refresh(files, root, true);
@@ -360,7 +521,7 @@ setInterval(async () => {
 
 $("connect").onclick = () => connect(false);
 $("begin").onclick = () => connect(false);
-$("switch").onclick = () => (state.dir ? follow(state.dir, true) : connect(true));
+$("switch").onclick = () => (state.dir ? follow(state.dir, true, undefined, true) : connect(true));
 $("choose-close").onclick = () => $("choose").close();
 $("changes").onclick = () => $("panel").showModal();
 $("close").onclick = () => $("panel").close();
@@ -370,5 +531,9 @@ const [names, css] = await Promise.all(["names", "css"].map((id) => unzip(bytesO
 vendorNames = new Set([...names, "@tanstack/react-router", "@tanstack/react-start", "@tanstack/react-start/server", "@incorta/auth", "@incorta/sdk", "pg", "pg-connection-string", "node:process", "process"]);
 vendorCss = css;
 $("begin").disabled = false;
+if (pageFolder) $("here").textContent = `This page is in ${pageFolder}.`;
+saved = await opened.all();
+showSaved();
 paint();
+refreshSaved();
 document.documentElement.dataset.loaded = "";

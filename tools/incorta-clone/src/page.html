@@ -45,6 +45,17 @@ textarea { width: 100%; height: 260px; padding: 12px; border: 1px solid var(--li
 #apps strong { font-weight: 650; }
 #apps span { color: var(--soft); font-weight: 400; }
 #for-app:empty { display: none; }
+#apps button, #saved .app > button:first-child { flex: 1; }
+#apps small, #saved small { flex-basis: 100%; color: var(--soft); font-weight: 400; font-size: 12.5px; overflow-wrap: anywhere; }
+#saved-box { margin-bottom: 24px; }
+#saved-box h2 { margin: 0 0 8px; font-size: 16px; }
+#saved { display: grid; gap: 8px; }
+#saved .app { display: flex; gap: 8px; }
+#saved .app > button:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 24px; padding: 10px 14px; text-align: left; white-space: normal; }
+#saved strong { font-weight: 650; }
+#saved span { color: var(--soft); font-weight: 400; }
+#saved .forget { color: var(--soft); font-weight: 400; }
+#here:empty { display: none; }
 </style>
 </head>
 <body>
@@ -59,7 +70,9 @@ textarea { width: 100%; height: 260px; padding: 12px; border: 1px solid var(--li
 <div id="problems" role="alert" hidden></div>
 <div id="stage"><section id="start">
   <h1>Run an Incorta app from your files</h1>
-  <p>Pick the <code>Incorta-App</code> folder and choose an app. Edits you save in its clone show up here.</p>
+  <p>Pick the <code>Incorta-App</code> folder and choose an app. Edits you save in its clone show up here. This browser remembers every folder you open, so next time its apps are listed here.</p>
+  <div id="saved-box" hidden><h2>Your apps</h2><div id="saved"></div></div>
+  <p id="here"></p>
   <button id="begin" class="main" type="button" disabled>Open Incorta-App folder</button>
 </section></div>
 <input id="picker" type="file" webkitdirectory hidden>

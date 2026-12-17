@@ -7,7 +7,7 @@
 #   bash .kiro/scripts/overdrive-check.sh --expect standup,onboard
 # PASS: done. FAIL: broken, with the fix after "->" (exit 1). PENDING: a step to do in Kiro. INFO: optional.
 TRIGGERS='PreToolUse PostToolUse Stop PostTaskExecution SessionStart PostFileSave PostFileCreate'
-ALL='sql-review-kit changelog-docs-kit file-header-on-create onboard overdrive-help standup meeting-notes second-brain-kit databricks-setup atlassian-setup'
+ALL='sql-review-kit changelog-docs-kit file-header-on-create onboard overdrive-help standup meeting-notes second-brain-kit databricks-setup setup-incorta-app-clone atlassian-setup'
 ROOT="." EXPECT="" PACKAGE=""
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -156,6 +156,7 @@ installed_standup() { [ -e "$(at '.kiro/steering/standup.md')" ] || [ -e "$(at '
 installed_meeting_notes() { [ -e "$(at '.kiro/steering/meeting-notes.md')" ] || [ -e "$(at '.kiro/steering/meeting-knowledge.md')" ] || [ -e "$(at '.kiro/hooks/meeting-knowledge-on-create.json')" ]; }
 installed_second_brain_kit() { [ -e "$(at '.kiro/steering/project-brain.md')" ] || [ -e "$(at '.kiro/steering/decisions-log.md')" ] || [ -e "$(at '.kiro/hooks/brain-capture.json')" ]; }
 installed_databricks_setup() { [ -e "$(at '.kiro/steering/databricks-setup.md')" ] || [ -e "$(at '~/.kiro/steering/databricks-setup.md')" ]; }
+installed_setup_incorta_app_clone() { [ -e "$(at '.kiro/steering/setup-incorta-app-clone.md')" ] || [ -e "$(at '~/.kiro/steering/setup-incorta-app-clone.md')" ]; }
 installed_atlassian_setup() { [ -e "$(at '.kiro/steering/atlassian-setup.md')" ] || [ -e "$(at '~/.kiro/steering/atlassian-setup.md')" ]; }
 check_sql_review_kit() {
   c_file 'SQL Review' '.kiro/steering/sql-review.md'
@@ -220,6 +221,10 @@ check_databricks_setup() {
   once 'tool:git:::' && c_tool 'Databricks Setup' git required
   once 'mcp:databricks:::.kiro/settings/mcp.json,~/.kiro/settings/mcp.json' && c_mcp 'Databricks Setup' required 'Databricks MCP server' '"databricks[^"]*"[^,{}"]*:' '' 'type /databricks-setup in a Kiro chat' '.kiro/settings/mcp.json' '~/.kiro/settings/mcp.json'
   once databricks-profile && c_databricks_profile 'Databricks Setup' 'type /databricks-setup in a Kiro chat'
+}
+check_setup_incorta_app_clone() {
+  c_file 'Incorta App Mirror' '.kiro/steering/setup-incorta-app-clone.md' '~/.kiro/steering/setup-incorta-app-clone.md'
+  once 'tool:git:::' && c_tool 'Incorta App Mirror' git required
 }
 check_atlassian_setup() {
   c_file 'Atlassian Setup' '.kiro/steering/atlassian-setup.md' '~/.kiro/steering/atlassian-setup.md'

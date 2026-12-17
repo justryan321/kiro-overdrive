@@ -1,0 +1,1 @@
+After Incorta publishes a change, export the app again and put the package here. Then type `/refresh-incorta-app` in Kiro chat. Git ignores the packages, so teammates get the update from the refreshed copy.

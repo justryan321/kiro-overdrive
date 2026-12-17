@@ -1,0 +1,3 @@
+/* The same imports as src/styles.css in an Incorta app, minus its own theme file. Used only to collect the stylesheets they pull in. */
+@import "@incorta/ui/globals.css";
+@import "tw-animate-css";

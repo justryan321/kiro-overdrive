@@ -99,7 +99,7 @@ function C-DatabricksProfile($t, $fix) {
 function C-Exists($t, $rel, $label, $fix) { if (Test-Path -LiteralPath (At $rel)) { Say PASS $t $label } else { Say PENDING $t "$rel doesn't exist yet" $fix } }
 $S.Triggers = @('PreToolUse', 'PostToolUse', 'Stop', 'PostTaskExecution', 'SessionStart', 'PostFileSave', 'PostFileCreate')
 $rerun = 'powershell -ExecutionPolicy Bypass -File .kiro\scripts\overdrive-check.ps1'
-$All = @('sql-review-kit', 'changelog-docs-kit', 'file-header-on-create', 'onboard', 'overdrive-help', 'standup', 'meeting-notes', 'second-brain-kit', 'databricks-setup', 'atlassian-setup')
+$All = @('sql-review-kit', 'changelog-docs-kit', 'file-header-on-create', 'onboard', 'overdrive-help', 'standup', 'meeting-notes', 'second-brain-kit', 'databricks-setup', 'setup-incorta-app-clone', 'atlassian-setup')
 $Packages = @{
   'starter' = @('overdrive-help', 'file-header-on-create', 'standup', 'changelog-docs-kit', 'meeting-notes', 'second-brain-kit', 'onboard')
   'intermediate' = @('overdrive-help', 'file-header-on-create', 'standup', 'changelog-docs-kit', 'meeting-notes', 'second-brain-kit', 'onboard', 'sql-review-kit', 'databricks-setup', 'atlassian-setup')
@@ -115,6 +115,7 @@ $Detect = @{
   'meeting-notes' = { (Test-Path -LiteralPath (At '.kiro/steering/meeting-notes.md')) -or (Test-Path -LiteralPath (At '.kiro/steering/meeting-knowledge.md')) -or (Test-Path -LiteralPath (At '.kiro/hooks/meeting-knowledge-on-create.json')) }
   'second-brain-kit' = { (Test-Path -LiteralPath (At '.kiro/steering/project-brain.md')) -or (Test-Path -LiteralPath (At '.kiro/steering/decisions-log.md')) -or (Test-Path -LiteralPath (At '.kiro/hooks/brain-capture.json')) }
   'databricks-setup' = { (Test-Path -LiteralPath (At '.kiro/steering/databricks-setup.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/databricks-setup.md')) }
+  'setup-incorta-app-clone' = { (Test-Path -LiteralPath (At '.kiro/steering/setup-incorta-app-clone.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/setup-incorta-app-clone.md')) }
   'atlassian-setup' = { (Test-Path -LiteralPath (At '.kiro/steering/atlassian-setup.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/atlassian-setup.md')) }
 }
 $Checks = @{
@@ -181,6 +182,10 @@ $Checks = @{
     if (Once 'tool:git:::') { C-Tool 'Databricks Setup' 'git' 'required' }
     if (Once 'mcp:databricks:::.kiro/settings/mcp.json,~/.kiro/settings/mcp.json') { C-Mcp 'Databricks Setup' 'required' 'Databricks MCP server' '"databricks[^"]*"[^,{}"]*:' '' 'type /databricks-setup in a Kiro chat' @('.kiro/settings/mcp.json', '~/.kiro/settings/mcp.json') }
     if (Once 'databricks-profile') { C-DatabricksProfile 'Databricks Setup' 'type /databricks-setup in a Kiro chat' }
+  }
+  'setup-incorta-app-clone' = {
+    C-File 'Incorta App Mirror' '.kiro/steering/setup-incorta-app-clone.md' '~/.kiro/steering/setup-incorta-app-clone.md'
+    if (Once 'tool:git:::') { C-Tool 'Incorta App Mirror' 'git' 'required' }
   }
   'atlassian-setup' = {
     C-File 'Atlassian Setup' '.kiro/steering/atlassian-setup.md' '~/.kiro/steering/atlassian-setup.md'

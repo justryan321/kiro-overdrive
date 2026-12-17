@@ -30,6 +30,8 @@ pack/
 
 Every skill still works without these connections; it says what it skipped.
 
+If you edit Incorta apps, install **Incorta App Mirror** from Explore on the site. It isn't in a package, because most repos don't need it. Choose **All my projects**, then type `/setup-incorta-app-clone` once for each Incorta app. Commit the result to a private repo. Teammates who only edit the apps pull it and install nothing.
+
 ## Step 2: Install a package into each repo
 
 Pick a package. Each one includes the one before it, so you can start small and upgrade later by running a bigger package: it only adds what's new.

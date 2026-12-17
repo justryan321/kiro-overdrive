@@ -129,3 +129,13 @@ test('the prompt for Incorta asks for edits and a list of changed files, not for
   assert.match(doc, /\*\*Incorta app: Sales\.\*\*/);
   assert.equal(doc.split('## After applying')[1].trim(), 'Reply with the list of files you changed and anything that differs from the edits above.');
 });
+
+test('the guides on the Overview tab are all there', () => {
+  const e = entries.find(x => x.id === 'setup-incorta-app-clone');
+  const page = read(pub('incorta', 'guide', 'index.html'));
+  assert.ok(existsSync(pub(e.guides.pdf)));
+  for (const g of e.guides.pages) {
+    assert.ok(existsSync(pub(g.image)), g.image);
+    assert.ok(page.includes(`id="${g.href.split('#')[1]}"`), g.href);
+  }
+});

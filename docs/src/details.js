@@ -164,8 +164,23 @@ function renderPrereqs(e) {
     el('ul', { className: 'prereqs' }, rows)
   ]);
 }
+/* Guides that ship with a tool: picture cards that open a page, and an optional PDF. */
+function renderGuides(e) {
+  const g = e.guides;
+  if (!g || !Array.isArray(g.pages) || !g.pages.length) return null;
+  const newTab = { target: '_blank', rel: 'noopener' };
+  return el('div', { className: 'sec' }, [
+    el('div', { className: 'sec-row' }, [el('h3', { className: 'sec-title', textContent: 'Step-by-step guides' }), g.pdf ? el('a', { className: 'link-btn sm', textContent: 'Download PDF', attrs: { href: g.pdf, download: '' } }) : null]),
+    el('ul', { className: 'guides' }, g.pages.map(x => el('li', {}, [el('a', { className: 'guide', attrs: { href: x.href, ...newTab } }, [
+      el('img', { attrs: { src: x.image, alt: '', loading: 'lazy', width: 660, height: 500 } }),
+      el('span', { className: 'guide-title', textContent: x.title }),
+      el('span', { className: 'guide-why', textContent: x.text })
+    ])])))
+  ]);
+}
 function renderOverview(e) {
   const box = el('div', { className: 'tab-panel' });
+  const guides = renderGuides(e); if (guides) box.append(guides);
   const [badge, words] = loadInfo(e);
   box.append(section('When Kiro uses it', el('div', { className: 'load' }, [badge ? el('span', { className: 'pill violet', textContent: badge }) : null, el('p', {}, words)])));
   const pre = renderPrereqs(e); if (pre) box.append(pre);

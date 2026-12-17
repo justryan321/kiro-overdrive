@@ -151,7 +151,7 @@ Run `git -C "PROJECT" status --short --ignored -- .kiro Incorta-App`. Lines star
 ## 13. Wrap up
 Tell me:
 
-- Where the app is, and to open the project folder in Kiro from now on, not `Incorta-App`, so the rules load. `Incorta-App/README.md` covers making a change, writing the Incorta prompt and refreshing from a newer export.
+- Where the app is, and to open the project folder in Kiro from now on, not `Incorta-App`, so the rules load. `Incorta-App/README.md` covers making a change, writing the Incorta prompt and refreshing from a newer export. The same steps with pictures are at https://justryan321.github.io/kiro-overdrive/incorta/guide/.
 - To see the clone, open `Incorta-App/Run Clone.html` in Edge or Chrome, choose **Open Incorta-App folder**, pick that folder and then the app.
 - What teammates do: pull the project and open it in Kiro. They don't run this command or install anything. It's only for adding another app.
 - Which tables have made-up data, and that a real export replaces it on my computer only (see `Sample data/README.md`).

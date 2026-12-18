@@ -10,6 +10,11 @@ and schemas/<id>_loader.xml) and writes, for each schema in it:
       schema-joins.md    joins between Incorta tables (Joins tab, incl. other schemas)
                          and the joins inside each table's query
 
+A business schema export (business views, no loader) gets one <view>.sql per business view instead:
+CREATE OR REPLACE VIEW over the physical tables it reads, with Incorta formulas translated to SQL.
+Formulas that use dashboard variables ($pv_...) or aggregates go at the end of the file as an
+example query, because a view can't hold them.
+
 Python standard library only. Installed by Kiro Overdrive to ~/.kiro/scripts/. Run from the Kiro project root.
 
   python ~/.kiro/scripts/incorta_schema_extract.py inspect "<export>"
@@ -491,6 +496,12 @@ def load_schemas(export: Path) -> list[dict]:
             schema = parse_schema_xml(pair["schema"])
             loader = parse_loader_xml(pair.get("loader"))
             name = schema["name"] or pair["name"]
+            views = parse_business_views(pair["schema"])
+            if views and not schema["tables"]:
+                schemas.append({"name": name, "id": pair.get("id"), "tenant": pair.get("tenant"), "kind": "business",
+                                "views": [analyse_business_view(v, name) for v in views], "tables": {}, "joins": [],
+                                "untranslated": [t for t in schema["other_elements"] if t != "businessViews"]})
+                continue
             tables = {}
             for tname, table in schema["tables"].items():
                 datasets = loader.get(tname, [])
@@ -498,7 +509,7 @@ def load_schemas(export: Path) -> list[dict]:
                 analysis = analyse_sql(ds["query"]) if ds and ds["query"].strip() else None
                 tables[tname] = {"table": table, "datasets": datasets, "ds": ds,
                                  "analysis": analysis, "warnings": table_warnings(table, datasets, analysis)}
-            schemas.append({"name": name, "id": pair.get("id"), "tenant": pair.get("tenant"),
+            schemas.append({"name": name, "id": pair.get("id"), "tenant": pair.get("tenant"), "kind": "physical",
                             "tables": tables, "joins": parse_schema_joins(pair["schema"], name),
                             "untranslated": schema["other_elements"]})
         return schemas
@@ -662,7 +673,8 @@ def target_dir(root: Path, stype: str, schema_name: str) -> Path:
 
 def plan_for(schema: dict, root: Path, stype: str) -> dict:
     d = target_dir(root, stype, schema["name"])
-    files = [f"{t}.sql" for t in schema["tables"]] + ["schema-joins.md"]
+    names = [v["name"] for v in schema["views"]] if schema["kind"] == "business" else list(schema["tables"])
+    files = [f"{t}.sql" for t in names] + ["schema-joins.md"]
     existing = sorted(p.name for p in d.iterdir() if p.is_file()) if d.exists() else []
     return {"schema": schema["name"], "folder": d.as_posix(), "folder_exists": d.exists(),
             "files": files,
@@ -701,6 +713,414 @@ def summary_md(schema: dict, plan: dict, stype: str, target: str) -> str:
     return "\n".join(L) + "\n"
 
 
+
+# --------------------------------------------------------------------------- business schemas
+#
+# A business schema has no tables or SQL of its own. Each business view lists columns that either
+# point at a column of a physical schema table (source="schema.table.column") or are an Incorta
+# formula. Formulas can use dashboard variables ($pv_...) and aggregates (sum(...)) over the view's
+# own columns, which a Databricks view can't hold, so those are written as example query SQL.
+
+AGGREGATES = {"sum", "avg", "average", "count", "distinct", "distinctcount", "min", "max", "median",
+              "stdev", "stdevp", "variance", "aggregate", "countdistinct"}
+
+FORMULA_TOKEN = re.compile(r"""
+    (?P<str>'(?:[^']|'')*'|"(?:[^"])*")
+  | (?P<var>\$[A-Za-z_]\w*)
+  | (?P<num>\d+(?:\.\d+)?)
+  | (?P<ident>[A-Za-z_][\w$]*(?:\.[A-Za-z_][\w$]*)*)
+  | (?P<op><=|>=|<>|!=|=|<|>|\+|-|\*|/|%)
+  | (?P<lp>\()
+  | (?P<rp>\))
+  | (?P<comma>,)
+  | (?P<ws>\s+)
+""", re.X)
+
+
+def formula_tokens(text: str) -> list:
+    out, pos = [], 0
+    while pos < len(text):
+        m = FORMULA_TOKEN.match(text, pos)
+        if not m:
+            out.append(("other", text[pos]))
+            pos += 1
+            continue
+        pos = m.end()
+        if m.lastgroup != "ws":
+            out.append((m.lastgroup, m.group()))
+    return out
+
+
+def formula_tree(tokens: list) -> list:
+    """Nested nodes: ('call', name, [arg nodes...]), ('group', nodes), (kind, text)."""
+    def seq(i):
+        nodes = []
+        while i < len(tokens):
+            kind, text = tokens[i]
+            if kind in ("rp", "comma"):
+                return nodes, i
+            if kind == "ident" and i + 1 < len(tokens) and tokens[i + 1][0] == "lp":
+                args, i = call_args(i + 2)
+                nodes.append(("call", text, args))
+                continue
+            if kind == "lp":
+                inner, i = seq(i + 1)
+                nodes.append(("group", inner))
+                i += 1  # the ')'
+                continue
+            nodes.append((kind, text))
+            i += 1
+        return nodes, i
+
+    def call_args(i):
+        args = []
+        if i < len(tokens) and tokens[i][0] == "rp":
+            return args, i + 1
+        while i < len(tokens):
+            a, i = seq(i)
+            args.append(a)
+            if i < len(tokens) and tokens[i][0] == "comma":
+                i += 1
+                continue
+            return args, i + 1  # the ')'
+        return args, i
+
+    nodes, _ = seq(0)
+    return nodes
+
+
+class FormulaSQL:
+    """Render an Incorta formula tree as Databricks SQL.
+
+    ref(schema, table, column) decides how a column reference is written."""
+
+    def __init__(self, ref):
+        self.ref = ref
+        self.variables, self.aggregates, self.view_refs = set(), set(), set()
+
+    def nodes(self, nodes, ind=0):
+        parts = [self.node(n, ind) for n in nodes]
+        text = ""
+        for p in parts:
+            text += ("" if not text or text.endswith("(") else " ") + p
+        return text
+
+    def node(self, n, ind):
+        kind = n[0]
+        if kind == "call":
+            return self.call(n[1], n[2], ind)
+        if kind == "group":
+            return "(" + self.nodes(n[1], ind) + ")"
+        text = n[1]
+        if kind == "str":
+            body = text[1:-1]
+            return "'" + (body.replace("'", "''") if text[0] == '"' else body) + "'"
+        if kind == "var":
+            self.variables.add(text[1:])
+            return ":" + text[1:]
+        if kind == "ident":
+            parts = text.split(".")
+            if len(parts) == 3:
+                return self.ref(*parts)
+            if text.lower() in ("true", "false", "null"):
+                return text.upper()
+        return text
+
+    def call(self, name, args, ind):
+        low = name.lower()
+        pad, pad2 = "  " * ind, "  " * (ind + 1)
+        if low == "case" or low == "if":
+            rendered = [self.nodes(a, ind + 1) for a in args]
+            pairs, rest = rendered[:len(rendered) // 2 * 2], rendered[len(rendered) // 2 * 2:]
+            lines = [f"\n{pad2}WHEN {pairs[k]} THEN {pairs[k + 1]}" for k in range(0, len(pairs), 2)]
+            if rest:
+                lines.append(f"\n{pad2}ELSE {rest[0]}")
+            return "CASE" + "".join(lines) + f"\n{pad}END"
+        if low in ("and", "or"):
+            return "(" + f" {low.upper()} ".join(self.nodes(a, ind) for a in args) + ")"
+        if low == "not":
+            return "NOT (" + self.nodes(args[0], ind) + ")" if args else "NOT"
+        if low in AGGREGATES:
+            self.aggregates.add(low)
+        fn = {"average": "AVG", "distinct": "COUNT(DISTINCT", "distinctcount": "COUNT(DISTINCT",
+              "countdistinct": "COUNT(DISTINCT"}.get(low, name.upper())
+        inner = ", ".join(self.nodes(a, ind) for a in args)
+        return f"{fn} {inner})" if fn.startswith("COUNT(DISTINCT") else f"{fn}({inner})"
+
+
+def parse_business_views(path: Path) -> list:
+    root = ET.parse(path).getroot()
+    views = []
+    for bv in root.iter("businessView"):
+        cols = []
+        for c in bv.findall("column"):
+            fmt = c.find("defaultFormat")
+            cols.append({"name": c.get("name"), "label": c.get("label"), "function": c.get("function"),
+                         "source": c.get("source"), "formula": c.get("formula"),
+                         "format": fmt.get("value") if fmt is not None else None})
+        views.append({"name": bv.get("name"), "order": int(bv.get("viewOrder") or 0), "columns": cols})
+    views.sort(key=lambda v: v["order"])
+    return views
+
+
+def analyse_business_view(view: dict, schema_name: str) -> dict:
+    """Work out source tables, aliases, and how each formula column can be written."""
+    tables = []
+    for c in view["columns"]:
+        refs = [c["source"]] if c["source"] else re.findall(
+            r"\b([A-Za-z_]\w*\.[A-Za-z_]\w*)\.[A-Za-z_]\w*\b", c["formula"] or "")
+        for r in refs:
+            t = ".".join(r.split(".")[:2]) if r.count(".") >= 2 else r
+            if t.split(".")[0].lower() != schema_name.lower() and t not in tables:
+                tables.append(t)
+    alias = {t: f"t{i + 1}" for i, t in enumerate(tables)}
+    exposed = {}  # physical schema.table.column -> view column name
+    for c in view["columns"]:
+        if c["source"]:
+            exposed.setdefault(c["source"].lower(), c["name"])
+    names = {c["name"].lower() for c in view["columns"]}
+
+    def in_view(s, t, col):  # inside CREATE VIEW: physical refs go to their table alias
+        if s.lower() == schema_name.lower():
+            if t.lower() == view["name"].lower():
+                return col
+            r.view_refs.add(t)
+            return f"{t}.{col}"
+        return f"{alias.get(f'{s}.{t}', s + '.' + t)}.{col}"
+
+    def on_view(s, t, col):  # in a query over the view: use the view's own column names
+        if s.lower() == schema_name.lower():
+            if t.lower() == view["name"].lower():
+                return col
+            q.view_refs.add(t)
+            return f"{t}.{col}"
+        name = exposed.get(f"{s}.{t}.{col}".lower())
+        if name is None:
+            q.view_refs.add(f"{s}.{t} (column {col} is not in the view)")
+            return f"{s}.{t}.{col}"
+        return name
+
+    out = []
+    for c in view["columns"]:
+        entry = dict(c)
+        if c["formula"]:
+            tree = formula_tree(formula_tokens(c["formula"]))
+            r = FormulaSQL(in_view)
+            sql_view = r.nodes(tree, 1)
+            q = FormulaSQL(on_view)
+            sql_query = q.nodes(tree, 1)
+            if q.aggregates:
+                kind = "measure"
+            elif q.variables:
+                kind = "variables"
+            elif r.view_refs:
+                kind = "other-view"
+            else:
+                kind = "row"
+            uses = sorted({m.lower() for m in re.findall(r"\b[A-Za-z_]\w*\.[A-Za-z_]\w*\.([A-Za-z_]\w*)\b", c["formula"])})
+            entry.update(kind=kind, sql_view=sql_view, sql_query=sql_query, variables=sorted(q.variables),
+                         other_views=sorted(r.view_refs | q.view_refs), uses=uses,
+                         uses_formulas=[u for u in uses if u in names and
+                                        any(x["name"].lower() == u and x["formula"] for x in view["columns"])])
+        else:
+            entry["kind"] = "source"
+        out.append(entry)
+
+    # literal values each dashboard variable is compared with
+    var_values = {}
+    for c in view["columns"]:
+        for var, val in re.findall(r"\$(\w+)\s*=\s*'([^']*)'", c["formula"] or ""):
+            var_values.setdefault(var, [])
+            if val not in var_values[var]:
+                var_values[var].append(val)
+    return {"name": view["name"], "columns": out, "tables": tables, "alias": alias, "var_values": var_values}
+
+
+def business_view_sql(schema_name: str, v: dict, target: str) -> str:
+    cols = v["columns"]
+    src = [c for c in cols if c["kind"] == "source"]
+    row = [c for c in cols if c["kind"] == "row"]
+    var = [c for c in cols if c["kind"] == "variables"]
+    meas = [c for c in cols if c["kind"] == "measure"]
+    other = [c for c in cols if c["kind"] == "other-view"]
+    head = [f"-- Incorta business view: {schema_name}.{v['name']}  (business schema)",
+            "-- Reads: " + (", ".join(v["tables"]) or "(no tables)"),
+            f"-- Columns: {len(src)} from tables, {len(row)} {'formula' if len(row) == 1 else 'formulas'} in the view"
+            + (f", {len(var)} that {'needs' if len(var) == 1 else 'need'} dashboard variables" if var else "")
+            + (f", {len(meas)} aggregate {'measure' if len(meas) == 1 else 'measures'}" if meas else "")
+            + (f", {len(other)} that {'uses' if len(other) == 1 else 'use'} another view" if other else "")
+            + (". Those are at the end of this file." if var or meas or other else ".")]
+    if len(v["tables"]) > 1:
+        head.append("-- Note: this view reads more than one table. Fill in each join condition from the "
+                    "physical schema's Joins tab (see schema-joins.md); the SQL won't run until you do.")
+    head.append("-- Generated by /incorta-schema-extract. Re-run it after a new export instead of editing by hand.")
+    sel = []
+    for c in cols:
+        if c["kind"] == "source":
+            s, t, col = c["source"].split(".", 2) if c["source"].count(".") >= 2 else ("", c["source"], "")
+            sel.append(f"  {v['alias'].get(f'{s}.{t}', s + '.' + t)}.{col} AS {c['name']}")
+        elif c["kind"] == "row":
+            sel.append(f"  -- formula: {c['label']}\n  {c['sql_view']} AS {c['name']}")
+    frm = []
+    for i, t in enumerate(v["tables"]):
+        a = v["alias"][t]
+        frm.append(f"FROM {t} AS {a}" if i == 0 else f"LEFT JOIN {t} AS {a}\n  ON <fill in the join condition from Incorta>")
+    body = f"CREATE OR REPLACE VIEW {target}.{v['name']} AS\nSELECT\n" + ",\n".join(sel) + "\n" + "\n".join(frm or ["-- no source tables"]) + ";\n"
+
+    tail = []
+    if var or meas:
+        vars_all = sorted({x for c in var + meas for x in c["variables"]})
+        dims = [c["name"] for c in cols if c["function"] in ("dimension", "key") and c["kind"] in ("source", "row")]
+        tail += ["", "-- ---------------------------------------------------------------------------",
+                 "-- Formulas a view can't hold. They depend on dashboard variables or add up rows, so use",
+                 "-- them in a query or a Databricks dashboard. :name is a query parameter for the Incorta",
+                 "-- variable $name" + (" (" + ", ".join(
+                     f":{k} = " + " / ".join(f"'{x}'" for x in v["var_values"].get(k, [])) for k in vars_all) + ")" if vars_all else "") + ".",
+                 "--"]
+        for c in var:
+            tail.append(f"-- {c['name']} ({c['label']}): needs " + ", ".join(":" + x for x in c["variables"]))
+        for c in meas:
+            dep = f"; uses {', '.join(c['uses_formulas'])}" if c["uses_formulas"] else ""
+            tail.append(f"-- {c['name']} ({c['label']}): aggregate measure{dep}")
+        tail.append("--")
+        tail.append("-- Example query: every one of them, by " + (", ".join(dims[:2]) if dims else "all rows") + ".")
+        q = []
+        if var:
+            q.append("WITH v AS (\n  SELECT\n    *,\n" + ",\n".join(
+                f"    {c['sql_query'].replace(chr(10), chr(10) + '  ')} AS {c['name']}" for c in var)
+                + f"\n  FROM {target}.{v['name']}\n)")
+        frm_q = "v" if var else f"{target}.{v['name']}"
+        group = dims[:2]
+        q.append("SELECT\n" + ",\n".join([f"  {d}" for d in group]
+                                         + ([f"  SUM({c['name']}) AS {c['name']}" for c in var] if group else [])
+                                         + [f"  {c['sql_query']} AS {c['name']}_measure" if c['name'] in [x['name'] for x in var] else f"  {c['sql_query']} AS {c['name']}" for c in meas])
+                 + f"\nFROM {frm_q}" + (f"\nGROUP BY {', '.join(group)}" if group and (meas or var) else "") + ";")
+        tail += ["-- " + line for line in "\n".join(q).split("\n")]
+    if other:
+        tail += ["", "-- Formulas that use another business view (Incorta joins them for you; here they need a join):"]
+        for c in other:
+            tail.append(f"-- {c['name']}: uses " + ", ".join(c["other_views"]))
+            tail += ["--   " + line for line in c["sql_view"].split("\n")]
+    return "\n".join(head) + "\n" + body + ("\n".join(tail) + "\n" if tail else "")
+
+
+def find_extracted(root: Path, physical_schema: str) -> str | None:
+    base = root / "Incorta" / "Schema"
+    for t in ("staging", "fact", "business"):
+        d = base / t / physical_schema
+        if d.is_dir():
+            return d.as_posix()
+    return None
+
+
+def business_joins_md(schema: dict, root: Path) -> str:
+    name, views = schema["name"], schema["views"]
+    phys = sorted({t.split(".")[0] for v in views for t in v["tables"]})
+    multi = [v for v in views if len(v["tables"]) > 1]
+    L = [f"# {name}: joins", "",
+         f"Incorta business schema `{name}` with {len(views)} views. A business schema has no tables or SQL of its "
+         "own: each view picks columns from tables in physical schemas and adds formulas. Incorta joins those "
+         "tables using the joins defined in the physical schemas, so a business view has no joins of its own.", ""]
+
+    L += ["## Tables each view reads", "", "| View | Reads | Columns from tables | Formulas |", "|---|---|---|---|"]
+    for v in views:
+        n_src = sum(1 for c in v["columns"] if c["kind"] == "source")
+        n_f = len(v["columns"]) - n_src
+        L.append(f"| `{v['name']}` | " + (", ".join(f"`{t}`" for t in v["tables"]) or "—") + f" | {n_src} | {n_f} |")
+    L += ["", "```mermaid", "flowchart LR"]
+    ids = {}
+    for v in views:
+        for t in v["tables"]:
+            ids.setdefault(t, f"t{len(ids)}")
+    for t, i in ids.items():
+        L.append(f'  {i}["{t}"]')
+    for k, v in enumerate(views):
+        L.append(f'  v{k}(["{v["name"]}"])')
+        for t in v["tables"]:
+            L.append(f"  {ids[t]} --> v{k}")
+    L += ["```", ""]
+
+    L += ["## Joins between tables", ""]
+    if not multi:
+        L += ["None needed. Every view reads a single table.", ""]
+    else:
+        L += ["These views read more than one table. Incorta joins them with the joins in the physical schemas; "
+              "the SQL files have a `<fill in the join condition>` placeholder for each one.", "",
+              "| View | Tables to join |", "|---|---|"]
+        L += [f"| `{v['name']}` | " + " + ".join(f"`{t}`" for t in v["tables"]) + " |" for v in multi]
+        L.append("")
+    other = sorted({(v["name"], o) for v in views for c in v["columns"] if c["kind"] != "source" for o in c.get("other_views", [])})
+    if other:
+        L += ["Formulas that use another business view:", ""] + [f"- `{a}` uses `{b}`" for a, b in other] + [""]
+
+    L += ["## Physical schemas behind it", ""]
+    for p in phys:
+        found = find_extracted(root, p)
+        L.append(f"- `{p}`: " + (f"extracted in this project at `{found}/` (its `schema-joins.md` has the joins)." if found
+                                  else "not extracted here yet. Run `/incorta-schema-extract` on its export to see how its tables are built and joined."))
+    L.append("")
+
+    L += ["## Formulas", "",
+          "Kinds: **in the view** (written into the view's SQL), **dashboard variables** (needs `$pv_…` values, so it's "
+          "a query parameter), **measure** (adds up rows, so it goes in a GROUP BY query), **other view** (uses another "
+          "business view). The last three are at the end of the view's SQL file with an example query.", ""]
+    kind_label = {"row": "in the view", "variables": "dashboard variables", "measure": "measure", "other-view": "other view"}
+    for v in views:
+        fs = [c for c in v["columns"] if c["kind"] != "source"]
+        if not fs:
+            continue
+        L += [f"### {v['name']}", "", "| Column | Kind | Uses |", "|---|---|---|"]
+        for c in fs:
+            uses = ", ".join(f"`{u}`" for u in c["uses"]) + (" · " + ", ".join(f"`${x}`" for x in c["variables"]) if c["variables"] else "")
+            L.append(f"| `{c['name']}` | {kind_label[c['kind']]} | {md_escape(uses)} |")
+        L.append("")
+
+    allvars = {}
+    for v in views:
+        for k, vals in v["var_values"].items():
+            allvars.setdefault(k, {"values": [], "views": []})
+            allvars[k]["values"] += [x for x in vals if x not in allvars[k]["values"]]
+            allvars[k]["views"].append(v["name"])
+    L += ["## Dashboard variables", ""]
+    if allvars:
+        L += ["Incorta fills these in from the dashboard. In Databricks they become query parameters with the same name.", "",
+              "| Variable | Values the formulas check | Used in |", "|---|---|---|"]
+        for k, d in allvars.items():
+            L.append(f"| `${k}` → `:{k}` | " + ", ".join(f"`{x}`" for x in d["values"]) + " | " + ", ".join(f"`{x}`" for x in d["views"]) + " |")
+    else:
+        L.append("None.")
+    return "\n".join(L) + "\n"
+
+
+def business_summary_md(schema: dict, plan: dict, target: str, root: Path) -> str:
+    views = schema["views"]
+    L = [f"## {schema['name']} (business)", "", f"Folder: `{plan['folder']}`", "",
+         f"- Created: {len(plan['will_create'])} file(s)" + (": " + ", ".join(plan["will_create"]) if plan["will_create"] else ""),
+         f"- Overwritten: {len(plan['will_overwrite'])} file(s)" + (": " + ", ".join(plan["will_overwrite"]) if plan["will_overwrite"] else "")]
+    if plan["left_untouched"]:
+        L.append("- Already in the folder and not from this export (left as is): " + ", ".join(plan["left_untouched"]))
+    L += ["", f"Views are created as `{target}.<view>`.", "",
+          "| View | Reads from | From tables | In the view | Dashboard variables | Measures |", "|---|---|---|---|---|---|"]
+    for v in views:
+        k = lambda kind: sum(1 for c in v["columns"] if c["kind"] == kind)
+        L.append(f"| {v['name']}.sql | " + (", ".join(short(t) for t in v["tables"]) or "—")
+                 + f" | {k('source')} | {k('row')} | {k('variables')} | {k('measure')} |")
+    notes = []
+    for v in views:
+        if len(v["tables"]) > 1:
+            notes.append(f"- {v['name']}: reads {len(v['tables'])} tables; fill in the join conditions before running it.")
+        if any(c["kind"] == "other-view" for c in v["columns"]):
+            notes.append(f"- {v['name']}: has formulas that use another business view; they're at the end of its file.")
+    phys = sorted({t.split(".")[0] for v in views for t in v["tables"]})
+    missing = [p for p in phys if not find_extracted(root, p)]
+    if missing:
+        notes.append("- Physical schemas not extracted in this project yet: " + ", ".join(missing)
+                     + ". Extract them to see how their tables are built.")
+    if notes:
+        L += ["", "Worth checking:"] + notes
+    return "\n".join(L) + "\n"
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("action", choices=["inspect", "plan", "write"])
@@ -716,12 +1136,21 @@ def main() -> None:
     schemas = load_schemas(export)
 
     if args.action == "inspect":
-        print(json.dumps([{"schema": s["name"], "schema_id": s["id"], "tenant": s["tenant"],
-                           "tables": list(s["tables"]), "joins_between_tables": len(s["joins"])}
+        print(json.dumps([{"schema": s["name"], "schema_id": s["id"], "tenant": s["tenant"], "kind": s["kind"],
+                           **({"views": [v["name"] for v in s["views"]],
+                               "physical_schemas": sorted({t.split(".")[0] for v in s["views"] for t in v["tables"]}),
+                               "formulas": sum(1 for v in s["views"] for c in v["columns"] if c["kind"] != "source")}
+                              if s["kind"] == "business" else
+                              {"tables": list(s["tables"]), "joins_between_tables": len(s["joins"])})}
                           for s in schemas], indent=2))
         return
     if not args.type:
         raise SystemExit("--type staging|fact|business is required for plan and write")
+    for sc in schemas:
+        if sc["kind"] == "business" and args.type != "business":
+            raise SystemExit(f"{sc['name']} is a business schema (business views, no tables), so use --type business.")
+        if sc["kind"] == "physical" and args.type == "business":
+            raise SystemExit(f"{sc['name']} is a physical schema (tables built by SQL), so use --type staging or --type fact.")
     plans = [plan_for(s, args.root, args.type) for s in schemas]
     if args.action == "plan":
         print(json.dumps(plans, indent=2))
@@ -731,6 +1160,12 @@ def main() -> None:
         d = Path(plan["folder"])
         d.mkdir(parents=True, exist_ok=True)
         target = args.target or s["name"]
+        if s["kind"] == "business":
+            for v in s["views"]:
+                (d / f"{v['name']}.sql").write_text(business_view_sql(s["name"], v, target), encoding="utf-8")
+            (d / "schema-joins.md").write_text(business_joins_md(s, args.root), encoding="utf-8")
+            out.append(business_summary_md(s, plan, target, args.root))
+            continue
         for tname, info in s["tables"].items():
             (d / f"{tname}.sql").write_text(table_sql(s, tname, info, target, args.type), encoding="utf-8")
         (d / "schema-joins.md").write_text(schema_joins_md(s, args.type), encoding="utf-8")

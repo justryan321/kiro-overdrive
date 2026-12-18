@@ -232,11 +232,11 @@ function renderInstall(e) {
 
   if (method === 'update') {
     box.append(el('h3', { className: 'sec-title', textContent: 'Update an existing install' }));
-    box.append(el('p', { className: 'muted', textContent: 'Adds files that are missing and never overwrites yours. Use it if you installed before a file was added.' }));
+    box.append(el('p', { className: 'muted', textContent: 'Brings an install up to date: adds missing files and replaces any that changed, keeping your old copy as .bak. Your brain files (brain-index, project-brain, decisions-log) are never replaced, and a hook you turned off stays off.' }));
     box.append(steps([
       ['Open the repo in Kiro, then open a terminal: ', ...termKeys(), '.'],
       ['Paste the command and press ', kbd('Enter'), '.'],
-      [el('code', { textContent: 'Added:' }), ' marks new files, ', el('code', { textContent: 'Kept:' }), ' files you already had, ', el('code', { textContent: 'Updated:' }), ' a file that gained one missing line. The setup check runs last.']
+      [el('code', { textContent: 'Added:' }), ' marks new files, ', el('code', { textContent: 'Updated:' }), ' files replaced with the new version (or a brain file that gained a line), ', el('code', { textContent: 'Already up to date:' }), ' files that hadn’t changed, and ', el('code', { textContent: 'Kept:' }), ' your brain files. The setup check runs last.']
     ]));
     box.append(codeBlock(shell, buildUpdateCommand(e, o, s.entries), 'Copy command', { toast: 'Command copied' }));
   } else if (method === 'terminal') {

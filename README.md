@@ -99,6 +99,7 @@ If `sync:check` fails, run `npm run sync`, then `npm run build` again.
 | Purpose names, descriptions and colours | `app/src/ui.js` | Refresh the page |
 | How a page works | `app/src/start.js`, `explore.js`, `details.js` or `about.js` (page shell in `app/public/index.html`) | Refresh the page |
 | How install commands are built | `app/src/commands.js` | Check the output for every package on Mac and Windows |
+| Which files a tool's **Update** command never replaces | `PROTECTED` in `app/src/commands.js` (the brain files people fill in). Update replaces every other changed file, keeping a `.bak`, and keeps a turned-off hook off | Keep it the same as `is_protected` in `install.sh` and `$Protected` in `install.ps1`; `npm test` checks they match |
 | What the installer copies for each package | `pack/install/install.ps1` and `install.sh` | Keep both in step with `packages.json` |
 | What the setup check verifies for a tool | `checks` on the entry in `app/public/data/entries.json` (file and hook checks are added automatically) | `npm run sync` regenerates `pack/scripts/overdrive-check.sh` and `.ps1`; `npm test` |
 | How a kind of check works | the `c_*` (bash) and `C-*` (PowerShell) functions in `app/src/checks.js` | Change both the same way, then `npm run sync` and `npm test` (the tests compare bash and PowerShell verdicts) |

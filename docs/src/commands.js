@@ -83,6 +83,45 @@ function updateBlock(content, t, o) {
     `[IO.File]::WriteAllText($f, $content); Write-Host "Added: $f" }`
   ].join('\n');
 }
+/* Files you fill in yourself. Update never replaces them (the installers keep the same list). */
+export const PROTECTED = ['brain-index.md', 'project-brain.md', 'decisions-log.md'];
+/* Update: add the file if it's missing, replace it if Overdrive's copy has changed (old copy kept as .bak),
+   leave it if it's the same. A hook you turned off stays off. */
+function refreshBlock(content, t, o) {
+  const body = osContent(content);
+  const hook = /\.json$/i.test(t.file);
+  if (o.os === 'mac') {
+    const dir = (t.global ? '"$HOME/' : '"') + t.dirParts.join('/') + '"';
+    let eof = 'KIRO_EOF'; while (body.includes(eof)) eof += '_';
+    return [
+      `dir=${dir}; f="$dir/${t.file}"`,
+      `mkdir -p "$dir"`,
+      `cat > "$f.new" <<'${eof}'`,
+      body + eof,
+      `if [ ! -e "$f" ]; then mv "$f.new" "$f"; echo "Added: $f"`,
+      'else',
+      ...(hook ? [`  if grep -Eq '"enabled"[[:space:]]*:[[:space:]]*false' "$f"; then sed 's/"enabled": true/"enabled": false/' "$f.new" > "$f.tmp" && mv "$f.tmp" "$f.new"; fi`] : []),
+      `  if cmp -s "$f" "$f.new"; then rm -f "$f.new"; echo "Already up to date: $f"`,
+      `  else cp "$f" "$f.bak" && mv "$f.new" "$f" && echo "Updated: $f (old copy kept as $f.bak)"; fi`,
+      'fi'
+    ].join('\n');
+  }
+  const dir = t.global ? `Join-Path $HOME '${t.dirParts.join('\\')}'` : `'${t.dirParts.join('\\')}'`;
+  const safe = body.replace(/^'@/gm, " '@");
+  return [
+    `$dir = ${dir}; New-Item -ItemType Directory -Force -Path $dir | Out-Null`,
+    `$f = Join-Path (Resolve-Path $dir) '${t.file}'`,
+    `$content = @'`,
+    safe + `'@`,
+    `if (-not (Test-Path $f)) { [IO.File]::WriteAllText($f, $content); Write-Host "Added: $f" }`,
+    `else {`,
+    `  $old = [IO.File]::ReadAllText($f)`,
+    ...(hook ? [`  if ($old -match '"enabled"\\s*:\\s*false') { $content = $content.Replace('"enabled": true', '"enabled": false') }`] : []),
+    `  if ($old -ceq $content) { Write-Host "Already up to date: $f" }`,
+    `  else { Copy-Item $f "$f.bak" -Force; [IO.File]::WriteAllText($f, $content); Write-Host "Updated: $f (old copy kept as $f.bak)" }`,
+    `}`
+  ].join('\n');
+}
 function patchBlock(p, t, o) {
   if (o.os === 'mac') {
     const f = (t.global ? '"$HOME/' : '"') + t.dirParts.join('/') + '/' + t.file + '"';
@@ -133,8 +172,11 @@ function retireLines(entries, o) {
   return ['', cmt('Old files that newer versions replaced: removed if you have them, each kept as a .bak copy', o), ...list.map(r => retireBlock(r, o)).filter(Boolean)];
 }
 export function buildUpdateCommand(e, o, all = [e]) {
-  const lines = [cmt(`${e.title}: update. Adds missing files only; your existing files are kept as they are.`, o)];
-  kitFiles(e).forEach(f => lines.push('', cmt(f.path, o), updateBlock(f.content, target(e, f.path, o), o)));
+  const lines = [cmt(`${e.title}: update. Adds missing files and replaces changed ones (old copy kept as .bak). Your brain files are kept as they are.`, o)];
+  kitFiles(e).forEach(f => {
+    const t = target(e, f.path, o);
+    lines.push('', cmt(f.path, o), PROTECTED.includes(t.file) ? updateBlock(f.content, t, o) : refreshBlock(f.content, t, o));
+  });
   (Array.isArray(e.updatePatches) ? e.updatePatches : []).forEach(p => { if (p && p.path && p.after && p.line) lines.push('', cmt(`add a missing line to ${p.path}`, o), patchBlock(p, target(e, p.path, o), o)); });
   lines.push(...retireLines([e], o));
   lines.push(...postInstall(e, o));

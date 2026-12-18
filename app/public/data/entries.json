@@ -574,6 +574,23 @@
       "databricks"
     ],
     "inclusion": "manual  (/incorta-schema-extract)",
+    "guides": {
+      "pdf": "incorta/schema-guide/incorta-schema-extract-guide.pdf",
+      "pages": [
+        {
+          "title": "1. Extract a schema",
+          "text": "Export the schema from Incorta, install the tool and run the command.",
+          "href": "incorta/schema-guide/#extract",
+          "image": "incorta/schema-guide/extract.png"
+        },
+        {
+          "title": "2. Use what it made",
+          "text": "Read the SQL and joins in Kiro, run it in Databricks, re-run after changes.",
+          "href": "incorta/schema-guide/#use",
+          "image": "incorta/schema-guide/use.png"
+        }
+      ]
+    },
     "summary": "Type `/incorta-schema-extract` and Kiro turns an Incorta schema export into one SQL file per table and a `schema-joins.md` that explains every join, including joins to tables in other schemas. Files go in your project under `Incorta/Schema/staging`, `fact` or `business`, and Kiro tells you before it overwrites anything.",
     "prereqs": [
       {
@@ -598,7 +615,7 @@
     "examplePrompt": "/incorta-schema-extract",
     "exampleReply": "Done. `Incorta/Schema/staging/sales_staging/` now has:\n\n| File | Columns | Reads from | Joins in query |\n|---|---|---|---|\n| stg_orders.sql | 8 | orders, customers | 1 |\n| stg_returns.sql | 5 | returns | 0 |\n| schema-joins.md | | | |\n\nNo joins are defined between the tables in Incorta, so the Joins tab is empty. Worth checking: `stg_orders` filters on a fixed date (20250101).",
     "createdAt": 1797630300000,
-    "updatedAt": 1797630300000,
+    "updatedAt": 1797630600000,
     "createdBy": null,
     "files": [
       {

@@ -68,6 +68,9 @@ export const purposeOf = e => PURPOSES.find(p => p.id === e.purpose) || OTHER_PU
 /* Purpose and package colours. Set as --h on tiles; styles.css turns them into a pastel (light) or a glow and border (dark). */
 export const TINT = { plan: '#38BDF8', quality: '#34D399', comms: '#FB923C', connect: '#FACC15', memory: '#A3E635', other: '#9AA0C3' };
 export const PKG_TINT = { starter: '#34D399', intermediate: '#38BDF8' };
+/* Hidden tools stay out of Explore and its counts; searching exactly this word (any case) shows them. */
+export const SECRET_QUERY = 'secret';
+export const isHidden = e => e.hidden === true;
 export const isHashName = t => /^#/.test((t || '').trim());
 /* The command people type for an entry, e.g. "#standup" or "/atlassian-setup". */
 export function commandOf(e) {

@@ -1,5 +1,5 @@
 /* Explore: packages row, search, purpose filters, and tool tiles grouped by purpose. */
-import { el, icon, inlineMd, PURPOSES, OTHER_PURPOSE, purposeOf, catOf, TINT, PKG_TINT, isHashName, commandOf } from './ui.js';
+import { el, icon, inlineMd, PURPOSES, OTHER_PURPOSE, purposeOf, catOf, TINT, PKG_TINT, isHashName, commandOf, isHidden, SECRET_QUERY } from './ui.js';
 import { pkgItems, kitFiles } from './commands.js';
 
 const TIER_LABEL = { starter: 'In Starter', intermediate: 'Intermediate', addon: 'Add-on' };
@@ -7,7 +7,7 @@ let ctx, parts = {}, firstPaint = true;
 
 export function mountExplore(root, c) {
   ctx = c; root.replaceChildren();
-  const n = ctx.state.entries.length;
+  const n = ctx.state.entries.filter(e => !isHidden(e)).length;
   const input = el('input', { type: 'search', id: 'search', placeholder: 'Search by name, tag or file', autocomplete: 'off', value: ctx.state.q });
   input.addEventListener('input', () => { ctx.state.q = input.value; updateExplore(); });
   parts.input = input;
@@ -47,7 +47,8 @@ function searchText(e) {
 }
 function matching() {
   const q = ctx.state.q.trim().toLowerCase();
-  return ctx.state.entries.filter(e => !q || searchText(e).includes(q));
+  if (q === SECRET_QUERY) return ctx.state.entries.filter(isHidden);
+  return ctx.state.entries.filter(e => !isHidden(e) && (!q || searchText(e).includes(q)));
 }
 
 function renderPackages() {

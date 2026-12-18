@@ -496,6 +496,7 @@
   {
     "id": "setup-incorta-app-clone",
     "title": "Incorta App Mirror",
+    "hidden": true,
     "category": "skill",
     "purpose": "connect",
     "recommended": false,

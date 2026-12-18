@@ -175,18 +175,18 @@ test('a business schema export becomes one view per business view, with formulas
     assert.match(om, /FROM sales_staging\.stg_orders AS t1;/);
     assert.match(om, /CONCAT\(t1\.region, ' region'\) AS region_label/);
     assert.match(om, /WHEN \(t1\.amount > 100 AND \(t1\.region = 'WEST' OR t1\.region = 'EAST'\)\) THEN 'Yes'/);
-    // a formula with a dashboard variable goes in a table function that takes it as a parameter
+    // a formula with a dashboard variable goes in the view, referencing the Incorta variable by name
     const view = om.slice(om.indexOf('CREATE OR REPLACE VIEW'), om.indexOf(';', om.indexOf('CREATE OR REPLACE VIEW')));
-    assert.doesNotMatch(view, /shown_amount|hit_rate|pv_view/);
-    assert.match(om, /^CREATE OR REPLACE FUNCTION sales_business\.Order_Measures_fn\(\n {2}pv_view STRING COMMENT 'Incorta \$pv_view: target'\n\)\nRETURNS TABLE/m);
-    assert.match(om, /^ +WHEN pv_view = 'target' THEN target$/m);
-    assert.match(om, /END AS shown_amount\n {2}FROM sales_business\.Order_Measures;/);
-    // an aggregate goes in _summary, totalled by the view's dimensions, reading _fn so it can use shown_amount
-    assert.match(om, /^CREATE OR REPLACE FUNCTION sales_business\.Order_Measures_summary\(\n {2}pv_view STRING\n\)/m);
+    assert.match(view, /^ +WHEN \$pv_view = 'target' THEN t1\.target$/m);
+    assert.match(view, /END AS shown_amount\nFROM sales_staging\.stg_orders AS t1$/);
+    assert.doesNotMatch(view, /hit_rate/);
+    assert.doesNotMatch(om, /CREATE OR REPLACE FUNCTION|:pv_view/);
+    assert.match(om, /Uses Incorta variables, referenced by name and defined in Incorta: \$pv_view \('target'\)/);
+    // an aggregate goes in a _summary view, totalled by the view's dimensions
+    assert.match(om, /^CREATE OR REPLACE VIEW sales_business\.Order_Measures_summary AS$/m);
     assert.match(om, /SUM\(amount\) \/ SUM\(target\) AS hit_rate/);
     assert.match(om, /SUM\(shown_amount\) AS shown_amount/);
-    assert.match(om, /FROM sales_business\.Order_Measures_fn\(pv_view\)\n {2}GROUP BY order_date, region, region_label, big_order;/);
-    assert.match(om, /Order_Measures_fn\(pv_view => 'target'\)/);
+    assert.match(om, /FROM sales_business\.Order_Measures\nGROUP BY order_date, region, region_label, big_order;/);
     // no dashboard variables: the aggregate is a plain view
     const rt = read(path.join(out, 'Region_Totals.sql'));
     assert.match(rt, /CREATE OR REPLACE VIEW sales_business\.Region_Totals_summary AS\nSELECT\n {2}region,\n {2}SUM\(orders\) AS orders,/);
@@ -200,8 +200,8 @@ test('a business schema export becomes one view per business view, with formulas
     const joins = read(path.join(out, 'schema-joins.md'));
     assert.match(joins, /`Orders_With_Managers` \| `sales_staging\.stg_orders` \+ `sales_staging\.stg_regions`/);
     assert.match(joins, /`sales_staging`: extracted in this project at `Incorta\/Schema\/staging\/sales_staging\/`/);
-    assert.match(joins, /`\$pv_view` → `pv_view` \| `target`/);
+    assert.match(joins, /`\$pv_view` \| `target`/);
     assert.match(joins, /`hit_rate` \| `_summary`/);
-    assert.match(joins, /`shown_amount` \| `_fn`/);
+    assert.match(joins, /`shown_amount` \| the view/);
   } finally { sb.cleanup(); }
 });

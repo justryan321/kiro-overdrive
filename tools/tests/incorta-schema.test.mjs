@@ -130,6 +130,11 @@ function writeBusinessExport(dir) {
 <column name="manager" label="Manager" source="sales_staging.stg_regions.manager" function="dimension" type="null"/>
 <column name="region_label" label="Region Label" formula="sales_business.Order_Measures.region_label" function="dimension" type="null"/>
 </businessView>
+<businessView name="Region_Totals" viewOrder="2">
+<column name="region" label="Region" source="sales_staging.stg_regions.region" function="dimension" type="null"/>
+<column name="orders" label="Orders" source="sales_staging.stg_regions.orders" function="measure" type="null"/>
+<column name="avg_orders" label="Average Orders" formula="avg(sales_business.Region_Totals.orders)" function="measure" type="null"/>
+</businessView>
 </businessViews></schema>`);
 }
 
@@ -146,7 +151,7 @@ test('a business schema export becomes one view per business view, with formulas
 
     const found = JSON.parse(run('inspect', exp).out)[0];
     assert.equal(found.kind, 'business');
-    assert.deepEqual(found.views, ['Order_Measures', 'Orders_With_Managers']);
+    assert.deepEqual(found.views, ['Order_Measures', 'Orders_With_Managers', 'Region_Totals']);
     assert.deepEqual(found.physical_schemas, ['sales_staging']);
 
     // the type has to match the kind of export
@@ -162,7 +167,7 @@ test('a business schema export becomes one view per business view, with formulas
     assert.equal(w.code, 0, w.out);
     assert.match(w.out, /Order_Measures\.sql/);
     const out = path.join(sb.repo, 'Incorta', 'Schema', 'business', 'sales_business');
-    assert.deepEqual(readdirSync(out).sort(), ['Order_Measures.sql', 'Orders_With_Managers.sql', 'schema-joins.md']);
+    assert.deepEqual(readdirSync(out).sort(), ['Order_Measures.sql', 'Orders_With_Managers.sql', 'Region_Totals.sql', 'schema-joins.md']);
 
     const om = read(path.join(out, 'Order_Measures.sql'));
     assert.match(om, /CREATE OR REPLACE VIEW sales_business\.Order_Measures AS/);
@@ -170,11 +175,23 @@ test('a business schema export becomes one view per business view, with formulas
     assert.match(om, /FROM sales_staging\.stg_orders AS t1;/);
     assert.match(om, /CONCAT\(t1\.region, ' region'\) AS region_label/);
     assert.match(om, /WHEN \(t1\.amount > 100 AND \(t1\.region = 'WEST' OR t1\.region = 'EAST'\)\) THEN 'Yes'/);
-    // a formula with a dashboard variable and an aggregate stay out of the view, in the example query
-    const view = om.split(';')[0];
-    assert.doesNotMatch(view, /shown_amount|hit_rate|:pv_view/);
-    assert.match(om, /^-- +WHEN :pv_view = 'target' THEN target$/m);
+    // a formula with a dashboard variable goes in a table function that takes it as a parameter
+    const view = om.slice(om.indexOf('CREATE OR REPLACE VIEW'), om.indexOf(';', om.indexOf('CREATE OR REPLACE VIEW')));
+    assert.doesNotMatch(view, /shown_amount|hit_rate|pv_view/);
+    assert.match(om, /^CREATE OR REPLACE FUNCTION sales_business\.Order_Measures_fn\(\n {2}pv_view STRING COMMENT 'Incorta \$pv_view: target'\n\)\nRETURNS TABLE/m);
+    assert.match(om, /^ +WHEN pv_view = 'target' THEN target$/m);
+    assert.match(om, /END AS shown_amount\n {2}FROM sales_business\.Order_Measures;/);
+    // an aggregate goes in _summary, totalled by the view's dimensions, reading _fn so it can use shown_amount
+    assert.match(om, /^CREATE OR REPLACE FUNCTION sales_business\.Order_Measures_summary\(\n {2}pv_view STRING\n\)/m);
     assert.match(om, /SUM\(amount\) \/ SUM\(target\) AS hit_rate/);
+    assert.match(om, /SUM\(shown_amount\) AS shown_amount/);
+    assert.match(om, /FROM sales_business\.Order_Measures_fn\(pv_view\)\n {2}GROUP BY order_date, region, region_label, big_order;/);
+    assert.match(om, /Order_Measures_fn\(pv_view => 'target'\)/);
+    // no dashboard variables: the aggregate is a plain view
+    const rt = read(path.join(out, 'Region_Totals.sql'));
+    assert.match(rt, /CREATE OR REPLACE VIEW sales_business\.Region_Totals_summary AS\nSELECT\n {2}region,\n {2}SUM\(orders\) AS orders,/);
+    assert.match(rt, /AVG\(orders\) AS avg_orders\nFROM sales_business\.Region_Totals\nGROUP BY region;/);
+    assert.doesNotMatch(rt, /CREATE OR REPLACE FUNCTION/);
 
     const two = read(path.join(out, 'Orders_With_Managers.sql'));
     assert.match(two, /LEFT JOIN sales_staging\.stg_regions AS t2\n {2}ON <fill in the join condition from Incorta>/);
@@ -183,7 +200,8 @@ test('a business schema export becomes one view per business view, with formulas
     const joins = read(path.join(out, 'schema-joins.md'));
     assert.match(joins, /`Orders_With_Managers` \| `sales_staging\.stg_orders` \+ `sales_staging\.stg_regions`/);
     assert.match(joins, /`sales_staging`: extracted in this project at `Incorta\/Schema\/staging\/sales_staging\/`/);
-    assert.match(joins, /`\$pv_view` → `:pv_view` \| `target`/);
-    assert.match(joins, /`hit_rate` \| measure/);
+    assert.match(joins, /`\$pv_view` → `pv_view` \| `target`/);
+    assert.match(joins, /`hit_rate` \| `_summary`/);
+    assert.match(joins, /`shown_amount` \| `_fn`/);
   } finally { sb.cleanup(); }
 });

@@ -1,5 +1,5 @@
 /* Get started: hero, package choice, and the three-step wizard (Install, Check setup, Try it). */
-import { el, icon, seg, inlineMd, copyText, termKeys, purposeOf, codeBlock, TINT, PKG_TINT } from './ui.js';
+import { el, icon, seg, inlineMd, copyText, termKeys, purposeOf, codeBlock, TINT, PKG_TINT, isHidden } from './ui.js';
 import { buildPackageCommand, pkgItems, requiredSteps } from './commands.js';
 import { describeChecks, rerunCommand } from './checks.js';
 
@@ -273,7 +273,7 @@ function stepTry() {
 function stepDone(p) {
   const s = ctx.state.start;
   const n = pkgItems(p, ctx.state.packages).length;
-  const more = Math.max(0, ctx.state.entries.length - n);
+  const more = Math.max(0, ctx.state.entries.filter(e => !isHidden(e)).length - n);
   const burst = ['#A78BFA', '#FDBA74', '#6EE7B7', '#7DD3FC', '#F9A8D4', '#FDE68A'].map((c, i) => {
     const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
     return el('span', { className: 'burst', style: `background:${c};--x:${Math.round(Math.cos(a) * 74)}px;--y:${Math.round(Math.sin(a) * 60)}px;animation-delay:${i * 30}ms` });

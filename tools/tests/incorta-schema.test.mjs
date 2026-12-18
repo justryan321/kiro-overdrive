@@ -106,3 +106,84 @@ test('the installed script writes one SQL file per table and schema-joins.md, an
     assert.ok(!existsSync(path.join(sb.repo, 'Incorta', 'Schema', 'fact')));
   } finally { sb.cleanup(); }
 });
+
+/* A business schema export in Incorta's layout: business views whose columns point at physical tables or are
+   formulas, with dashboard variables, an aggregate, a view over two tables and a formula on another view. */
+function writeBusinessExport(dir) {
+  write(path.join(dir, 'tenant.xml'), `<?xml version="1.0" encoding="UTF-8"?><tenant name="demo_tenant"><data-package><schemas>
+<schema-definition id="9" name="sales_business" type="1"><schema-data xmlns:xi="http://www.w3.org/2001/XInclude"><xi:include href="schemas/9_schema.xml" parse="xml"/></schema-data></schema-definition>
+</schemas></data-package></tenant>`);
+  const T = 'sales_staging.stg_orders';
+  write(path.join(dir, 'schemas', '9_schema.xml'), `<?xml version='1.0' encoding='UTF-8'?><schema name="sales_business"><tables/><businessViews>
+<businessView name="Order_Measures" viewOrder="0">
+<column name="order_date" label="Order Date" source="${T}.order_date" function="dimension" type="null"/>
+<column name="region" label="Region" source="${T}.region" function="dimension" type="null"/>
+<column name="amount" label="Amount" source="${T}.amount" function="measure" type="null"/>
+<column name="target" label="Target" source="${T}.target" function="measure" type="null"/>
+<column name="region_label" label="Region Label" formula="concat(${T}.region, &quot; region&quot;)" function="dimension" type="null"/>
+<column name="big_order" label="Big Order" formula="case(&#xa;&#x9;and(${T}.amount &gt; 100, or(${T}.region = 'WEST', ${T}.region = 'EAST')), &#xa;&#x9;'Yes', 'No')" function="dimension" type="null"/>
+<column name="shown_amount" label="Shown Amount" formula="case($pv_view = 'target', ${T}.target, ${T}.amount)" function="measure" type="null"/>
+<column name="hit_rate" label="Hit Rate" formula="sum(sales_business.Order_Measures.amount) / sum(sales_business.Order_Measures.target)" function="measure" type="null"/>
+</businessView>
+<businessView name="Orders_With_Managers" viewOrder="1">
+<column name="order_date" label="Order Date" source="${T}.order_date" function="dimension" type="null"/>
+<column name="manager" label="Manager" source="sales_staging.stg_regions.manager" function="dimension" type="null"/>
+<column name="region_label" label="Region Label" formula="sales_business.Order_Measures.region_label" function="dimension" type="null"/>
+</businessView>
+</businessViews></schema>`);
+}
+
+test('a business schema export becomes one view per business view, with formulas it can hold inside it', { skip: !has(py) && 'needs Python 3' }, () => {
+  const sb = sandbox();
+  try {
+    const e = entries.find(x => x.id === ID);
+    const r = sb.paste('bash', buildCommand(e, {}, { os: 'mac', scope: 'project' }, entries));
+    assert.equal(r.code, 0, r.out);
+    const script = path.join(sb.home, '.kiro', 'scripts', 'incorta_schema_extract.py');
+    const exp = path.join(sb.home, 'Downloads', 'business export');
+    writeBusinessExport(exp);
+    const run = (...a) => sb.run(py, [script, ...a]);
+
+    const found = JSON.parse(run('inspect', exp).out)[0];
+    assert.equal(found.kind, 'business');
+    assert.deepEqual(found.views, ['Order_Measures', 'Orders_With_Managers']);
+    assert.deepEqual(found.physical_schemas, ['sales_staging']);
+
+    // the type has to match the kind of export
+    const wrong = run('plan', exp, '--type', 'staging');
+    assert.notEqual(wrong.code, 0);
+    assert.match(wrong.out, /business schema/);
+
+    // a physical schema extracted earlier in the same project is linked from schema-joins.md
+    writeExport(path.join(sb.home, 'Downloads', 'schema export'));
+    assert.equal(run('write', path.join(sb.home, 'Downloads', 'schema export'), '--type', 'staging').code, 0);
+
+    const w = run('write', exp, '--type', 'business');
+    assert.equal(w.code, 0, w.out);
+    assert.match(w.out, /Order_Measures\.sql/);
+    const out = path.join(sb.repo, 'Incorta', 'Schema', 'business', 'sales_business');
+    assert.deepEqual(readdirSync(out).sort(), ['Order_Measures.sql', 'Orders_With_Managers.sql', 'schema-joins.md']);
+
+    const om = read(path.join(out, 'Order_Measures.sql'));
+    assert.match(om, /CREATE OR REPLACE VIEW sales_business\.Order_Measures AS/);
+    assert.match(om, /t1\.amount AS amount/);
+    assert.match(om, /FROM sales_staging\.stg_orders AS t1;/);
+    assert.match(om, /CONCAT\(t1\.region, ' region'\) AS region_label/);
+    assert.match(om, /WHEN \(t1\.amount > 100 AND \(t1\.region = 'WEST' OR t1\.region = 'EAST'\)\) THEN 'Yes'/);
+    // a formula with a dashboard variable and an aggregate stay out of the view, in the example query
+    const view = om.split(';')[0];
+    assert.doesNotMatch(view, /shown_amount|hit_rate|:pv_view/);
+    assert.match(om, /^-- +WHEN :pv_view = 'target' THEN target$/m);
+    assert.match(om, /SUM\(amount\) \/ SUM\(target\) AS hit_rate/);
+
+    const two = read(path.join(out, 'Orders_With_Managers.sql'));
+    assert.match(two, /LEFT JOIN sales_staging\.stg_regions AS t2\n {2}ON <fill in the join condition from Incorta>/);
+    assert.match(two, /region_label: uses Order_Measures/);
+
+    const joins = read(path.join(out, 'schema-joins.md'));
+    assert.match(joins, /`Orders_With_Managers` \| `sales_staging\.stg_orders` \+ `sales_staging\.stg_regions`/);
+    assert.match(joins, /`sales_staging`: extracted in this project at `Incorta\/Schema\/staging\/sales_staging\/`/);
+    assert.match(joins, /`\$pv_view` → `:pv_view` \| `target`/);
+    assert.match(joins, /`hit_rate` \| measure/);
+  } finally { sb.cleanup(); }
+});

@@ -99,7 +99,7 @@ function C-DatabricksProfile($t, $fix) {
 function C-Exists($t, $rel, $label, $fix) { if (Test-Path -LiteralPath (At $rel)) { Say PASS $t $label } else { Say PENDING $t "$rel doesn't exist yet" $fix } }
 $S.Triggers = @('PreToolUse', 'PostToolUse', 'Stop', 'PostTaskExecution', 'SessionStart', 'PostFileSave', 'PostFileCreate')
 $rerun = 'powershell -ExecutionPolicy Bypass -File .kiro\scripts\overdrive-check.ps1'
-$All = @('sql-review-kit', 'changelog-docs-kit', 'file-header-on-create', 'onboard', 'overdrive-help', 'standup', 'meeting-notes', 'second-brain-kit', 'databricks-setup', 'setup-incorta-app-clone', 'atlassian-setup')
+$All = @('sql-review-kit', 'changelog-docs-kit', 'file-header-on-create', 'onboard', 'overdrive-help', 'standup', 'meeting-notes', 'second-brain-kit', 'databricks-setup', 'setup-incorta-app-clone', 'incorta-schema-extract', 'atlassian-setup')
 $Packages = @{
   'starter' = @('overdrive-help', 'file-header-on-create', 'standup', 'changelog-docs-kit', 'meeting-notes', 'second-brain-kit', 'onboard')
   'intermediate' = @('overdrive-help', 'file-header-on-create', 'standup', 'changelog-docs-kit', 'meeting-notes', 'second-brain-kit', 'onboard', 'sql-review-kit', 'databricks-setup', 'atlassian-setup')
@@ -116,6 +116,7 @@ $Detect = @{
   'second-brain-kit' = { (Test-Path -LiteralPath (At '.kiro/steering/project-brain.md')) -or (Test-Path -LiteralPath (At '.kiro/steering/decisions-log.md')) -or (Test-Path -LiteralPath (At '.kiro/hooks/brain-capture.json')) }
   'databricks-setup' = { (Test-Path -LiteralPath (At '.kiro/steering/databricks-setup.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/databricks-setup.md')) }
   'setup-incorta-app-clone' = { (Test-Path -LiteralPath (At '.kiro/steering/setup-incorta-app-clone.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/setup-incorta-app-clone.md')) }
+  'incorta-schema-extract' = { (Test-Path -LiteralPath (At '~/.kiro/steering/incorta-schema-extract.md')) -or (Test-Path -LiteralPath (At '~/.kiro/scripts/incorta_schema_extract.py')) }
   'atlassian-setup' = { (Test-Path -LiteralPath (At '.kiro/steering/atlassian-setup.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/atlassian-setup.md')) }
 }
 $Checks = @{
@@ -186,6 +187,11 @@ $Checks = @{
   'setup-incorta-app-clone' = {
     C-File 'Incorta App Mirror' '.kiro/steering/setup-incorta-app-clone.md' '~/.kiro/steering/setup-incorta-app-clone.md'
     if (Once 'tool:git:::') { C-Tool 'Incorta App Mirror' 'git' 'required' }
+  }
+  'incorta-schema-extract' = {
+    C-File 'Incorta Schema Extract' '~/.kiro/steering/incorta-schema-extract.md' $null
+    C-File 'Incorta Schema Extract' '~/.kiro/scripts/incorta_schema_extract.py' $null
+    if (Once 'tool:python:::') { C-Tool 'Incorta Schema Extract' 'python' 'required' }
   }
   'atlassian-setup' = {
     C-File 'Atlassian Setup' '.kiro/steering/atlassian-setup.md' '~/.kiro/steering/atlassian-setup.md'

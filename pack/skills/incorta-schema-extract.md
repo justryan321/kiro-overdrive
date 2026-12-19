@@ -8,7 +8,9 @@ Turn an Incorta schema export into SQL files plus a `schema-joins.md`, saved in 
 
 There are two kinds of export, and the script tells them apart:
 - **Physical schema** (staging or fact): tables built by SQL. Each table gets a `<table>.sql` with `CREATE OR REPLACE TABLE ... AS` Incorta's query.
-- **Business schema**: business views, with no tables or SQL of their own. Each view picks columns from tables in physical schemas and adds Incorta formulas. Each view gets a `<view>.sql` with `CREATE OR REPLACE VIEW`. Formulas a view can hold are translated into it. Formulas that use dashboard variables (`$pv_...`) or add up rows (`sum(...)`) go at the end of the file as an example query with `:pv_...` parameters.
+- **Business schema**: business views, with no tables or SQL of their own. Each view picks columns from tables in physical schemas and adds Incorta formulas. Each view gets a `<view>.sql` with every Incorta formula translated to Spark SQL:
+  - `<view>`: a view with the columns from tables and every formula that works row by row. Formulas that use dashboard variables reference them by their Incorta name (`$pv_channel`); the variables are defined in Incorta, so the SQL doesn't create them.
+  - `<view>_summary`: a view, only if formulas add up rows (`sum(...)` etc.), totalled at the view's own level of detail.
 
 The work is done by `~/.kiro/scripts/incorta_schema_extract.py`, which Kiro Overdrive installs with this command and which uses only the Python standard library. Run it from the project root:
 
@@ -53,7 +55,7 @@ Run `SCRIPT write "<path>" --type <type>`. Add `--target <catalog.schema>` only 
 
 ## 6. Summarize
 
-Show the summary the write step printed: the folder, the files created and overwritten, the table or view list, the joins, and the "Worth checking" notes. For a business schema, also say which formulas were set aside at the end of a view's file (dashboard variables or measures), and whether the physical schemas it reads are extracted in this project yet. Then add one line pointing to `schema-joins.md`. Don't run any SQL in Databricks unless the user asks.
+Show the summary the write step printed: the folder, the files created and overwritten, the table or view list, the joins, and the "Worth checking" notes. For a business schema, also say which views got a `_summary`, which Incorta variables the SQL references, and whether the physical schemas it reads are extracted in this project yet. Then add one line pointing to `schema-joins.md`. Don't run any SQL in Databricks unless the user asks.
 
 ## If something is missing
 
@@ -64,5 +66,5 @@ Show the summary the write step printed: the folder, the files created and overw
   - **`<table>.sql`:** a comment header (source connection, tables read, number of joins, columns), then `CREATE OR REPLACE TABLE <schema>.<table> AS SELECT CAST(src.col AS <type>) AS col, ... FROM ( <query> ) AS src;`. Use the cast wrapper only when the query returns every Incorta column; otherwise use the query as is. A table with no query gets `CREATE TABLE IF NOT EXISTS` with its columns.
   - **Types:** string/text→STRING, date→DATE, timestamp→TIMESTAMP, double→DOUBLE, long→BIGINT, integer→INT, decimal→DECIMAL(p,s), boolean→BOOLEAN.
   - **`schema-joins.md`:** (1) joins between tables: elements in `*_schema.xml` whose tag contains "join" (not the `<joins>` wrapper), with child table, parent table, condition columns, type and filter; (2) tables from other schemas in those joins; (3) every FROM and JOIN in each table's query, grouped by CTE, with alias and ON condition; (4) Databricks tables used by more than one Incorta table.
-  - **Business schemas** (`<businessViews>` in the schema file, no loader): each `<businessView>` → `<view>.sql`: `CREATE OR REPLACE VIEW <schema>.<view> AS SELECT t1.<col> AS <name>, ... FROM <physical schema>.<table> AS t1`, from each column's `source`. Translate `formula` columns: `case(c1, v1, ..., else)` → `CASE WHEN c1 THEN v1 ... ELSE else END`, `and(...)`/`or(...)` → `AND`/`OR`, `concat` → `CONCAT`, `"text"` → `'text'`. Formulas with `$pv_...` or `sum(...)` don't go in the view: put them at the end as a commented example query with `:pv_...` parameters. `schema-joins.md` lists the tables each view reads, the joins needed when a view reads more than one table, the physical schemas behind it, each formula's kind, and the dashboard variables.
+  - **Business schemas** (`<businessViews>` in the schema file, no loader): each `<businessView>` → `<view>.sql`: `CREATE OR REPLACE VIEW <schema>.<view> AS SELECT t1.<col> AS <name>, ... FROM <physical schema>.<table> AS t1`, from each column's `source`. Translate `formula` columns: `case(c1, v1, ..., else)` → `CASE WHEN c1 THEN v1 ... ELSE else END`, `and(...)`/`or(...)` → `AND`/`OR`, `concat` → `CONCAT`, `"text"` → `'text'`. Formulas with `$pv_...` go in the view too, keeping `$pv_...` exactly as written (Incorta defines the variables). Formulas with `sum(...)` and other aggregates go in a `<view>_summary` view: `SELECT <dimensions>, SUM(<measures>), <formula> FROM <schema>.<view> GROUP BY <dimensions>`. `schema-joins.md` lists the tables each view reads, the joins needed when a view reads more than one table, the physical schemas behind it, each formula's kind, and the dashboard variables.
   - Check the target folder and warn about overwrites as in step 4 before writing.

@@ -74,9 +74,27 @@ test('the installed script writes one SQL file per table and schema-joins.md, an
     assert.deepEqual(first.will_overwrite, []);
 
     const summary = run('write', exp, '--type', 'staging');
-    assert.match(summary, /Created: 3 file/);
+    assert.match(summary, /Created: 5 file/);
     const out = path.join(sb.repo, 'Incorta', 'Schema', 'staging', 'sales_staging');
-    assert.deepEqual(readdirSync(out).sort(), ['schema-joins.md', 'stg_orders.sql', 'stg_regions.sql']);
+    assert.deepEqual(readdirSync(out).sort(), ['schema-joins.md', 'schema-map.html', 'schema-map.svg', 'stg_orders.sql', 'stg_regions.sql']);
+
+    // the schema map: a picture in schema-joins.md, and an interactive page
+    const svg = read(path.join(out, 'schema-map.svg'));
+    assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 \d+ \d+" width="\d+" height="\d+"/);
+    assert.equal((svg.match(/<path [^>]*stroke="#AD3F08" stroke-width="2"/g) || []).length, 2, 'one orange line per join between tables');
+    assert.match(svg, />Dates<\/text>[\s\S]*?>shared_dims<\/text>/, 'the table in another schema is drawn');
+    assert.match(svg, /stroke-dasharray="4 3"/, 'the table in another schema has a dashed border');
+    assert.match(svg, />raw\.sales\.customers<\/title>/);
+    const html = read(path.join(out, 'schema-map.html'));
+    assert.match(html, /<svg [^>]*class="map"/);
+    assert.match(html, /data-id="t:stg_orders" tabindex="0" role="button"/);
+    assert.match(html, /data-from="s:raw\.sales\.orders" data-to="t:stg_orders" data-kind="reads"/);
+    const data = JSON.parse(html.match(/<script type="application\/json" id="map-data">([\s\S]*?)<\/script>/)[1]);
+    const ordersNode = data.nodes.find(n => n.id === 't:stg_orders');
+    assert.deepEqual(ordersNode.details.reads, ['raw.sales.orders', 'raw.sales.customers']);
+    assert.ok(ordersNode.details.steps.some(st => st[1] === 'LEFT JOIN' && /c\.active = 1/.test(st[4])));
+    assert.ok(ordersNode.details.joins.some(j => j[1] === 'stg_regions'));
+    assert.doesNotMatch(html, /<script src=|<link [^>]*href="http/, 'the page must work offline');
 
     const orders = read(path.join(out, 'stg_orders.sql'));
     assert.match(orders, /CREATE OR REPLACE TABLE sales_staging\.stg_orders AS/);
@@ -85,6 +103,8 @@ test('the installed script writes one SQL file per table and schema-joins.md, an
     assert.match(orders, /WHERE o\.order_date >= '20250101'/, 'XML escapes were not undone');
 
     const joins = read(path.join(out, 'schema-joins.md'));
+    assert.match(joins, /!\[Schema map\]\(schema-map\.svg\)/);
+    assert.doesNotMatch(joins, /mermaid/);
     assert.match(joins, /`stg_orders\.region = stg_regions\.region`/);
     assert.match(joins, /`stg_orders\.order_date = shared_dims\.Dates\.date`/);
     assert.match(joins, /shared_dims\.Dates\.is_workday = true/);
@@ -94,7 +114,7 @@ test('the installed script writes one SQL file per table and schema-joins.md, an
     // a second run names every file it would replace and leaves other files alone
     write(path.join(out, 'notes.md'), 'mine\n');
     const again = JSON.parse(run('plan', exp, '--type', 'staging'))[0];
-    assert.deepEqual(again.will_overwrite.sort(), ['schema-joins.md', 'stg_orders.sql', 'stg_regions.sql']);
+    assert.deepEqual(again.will_overwrite.sort(), ['schema-joins.md', 'schema-map.html', 'schema-map.svg', 'stg_orders.sql', 'stg_regions.sql']);
     assert.deepEqual(again.left_untouched, ['notes.md']);
     run('write', exp, '--type', 'staging');
     assert.equal(read(path.join(out, 'notes.md')), 'mine\n');
@@ -167,7 +187,15 @@ test('a business schema export becomes one view per business view, with formulas
     assert.equal(w.code, 0, w.out);
     assert.match(w.out, /Order_Measures\.sql/);
     const out = path.join(sb.repo, 'Incorta', 'Schema', 'business', 'sales_business');
-    assert.deepEqual(readdirSync(out).sort(), ['Order_Measures.sql', 'Orders_With_Managers.sql', 'Region_Totals.sql', 'schema-joins.md']);
+    assert.deepEqual(readdirSync(out).sort(), ['Order_Measures.sql', 'Orders_With_Managers.sql', 'Region_Totals.sql', 'schema-joins.md', 'schema-map.html', 'schema-map.svg']);
+    const bsvg = read(path.join(out, 'schema-map.svg'));
+    assert.match(bsvg, />BUSINESS VIEWS<\/text>/);
+    assert.match(bsvg, /stroke-dasharray="5 4"/, 'a formula that uses another view is a dashed line');
+    const bdata = JSON.parse(read(path.join(out, 'schema-map.html')).match(/id="map-data">([\s\S]*?)<\/script>/)[1]);
+    const omv = bdata.nodes.find(n => n.id === 'v:Order_Measures');
+    assert.deepEqual(omv.details.variables, ['pv_view']);
+    assert.ok(omv.details.columns.some(c => c[0] === 'hit_rate' && c[1] === 'in _summary'));
+    assert.equal(bdata.nodes.find(n => n.id === 's:sales_staging.stg_orders').details.extracted, 'Incorta/Schema/staging/sales_staging');
 
     const om = read(path.join(out, 'Order_Measures.sql'));
     assert.match(om, /CREATE OR REPLACE VIEW sales_business\.Order_Measures AS/);

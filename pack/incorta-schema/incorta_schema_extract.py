@@ -582,7 +582,10 @@ def schema_joins_md(schema: dict, stype: str) -> str:
     L = [f"# {name}: joins", "",
          f"Incorta {stype} schema `{name}` with {len(tables)} tables. It has "
          f"{len(joins)} join(s) between tables (Incorta's Joins tab) and {n_query_joins} "
-         "join(s) inside the table queries.", ""]
+         "join(s) inside the table queries.", "",
+         "![Schema map](schema-map.svg)", "",
+         "Open `schema-map.html` in a browser for the interactive map: click or search a table to see what it reads, "
+         "its joins and its columns.", ""]
 
     # 1. Joins tab
     L += ["## Joins between tables (Incorta Joins tab)", ""]
@@ -598,19 +601,7 @@ def schema_joins_md(schema: dict, stype: str) -> str:
             cond = " AND ".join(f"{disp(c['child'])} = {disp(c['parent'])}" for c in j["conditions"]) or "(not read, see raw XML)"
             L.append(f"| {i} | `{disp(j['child_table']) or '?'}` | `{disp(j['parent_table']) or '?'}` | "
                      f"`{md_escape(cond)}` | {j['type']} | {md_escape(j['filter'] or '')} |")
-        L += ["", "```mermaid", "flowchart LR"]
-        ids = {}
-        for j in joins:
-            for t in j["tables"]:
-                ids.setdefault(t, f"t{len(ids)}")
-        for t, i in ids.items():
-            ext = t.split(".")[0].lower() != name.lower()
-            L.append(f'  {i}["{t}"]' if ext else f'  {i}(["{short(t)}"])')
-        for j in joins:
-            if j["child_table"] and j["parent_table"]:
-                cols = ", ".join(short(c["child"]) for c in j["conditions"])
-                L.append(f"  {ids[j['child_table']]} -->|{cols}| {ids[j['parent_table']]}")
-        L += ["```", "", "Rounded boxes are tables in this schema; square boxes are in other schemas.", ""]
+        L += ["", "In the schema map, joins between tables are the orange arcs and lines; tables in other schemas have dashed borders.", ""]
         if not all(j["understood"] for j in joins):
             L += ["Some joins could not be read automatically. Their raw XML is below.", ""]
         L += ["<details><summary>Raw join XML from the export</summary>", "", "```xml"]
@@ -674,7 +665,7 @@ def target_dir(root: Path, stype: str, schema_name: str) -> Path:
 def plan_for(schema: dict, root: Path, stype: str) -> dict:
     d = target_dir(root, stype, schema["name"])
     names = [v["name"] for v in schema["views"]] if schema["kind"] == "business" else list(schema["tables"])
-    files = [f"{t}.sql" for t in names] + ["schema-joins.md"]
+    files = [f"{t}.sql" for t in names] + ["schema-joins.md", "schema-map.svg", "schema-map.html"]
     existing = sorted(p.name for p in d.iterdir() if p.is_file()) if d.exists() else []
     return {"schema": schema["name"], "folder": d.as_posix(), "folder_exists": d.exists(),
             "files": files,
@@ -1022,25 +1013,17 @@ def business_joins_md(schema: dict, root: Path) -> str:
     L = [f"# {name}: joins", "",
          f"Incorta business schema `{name}` with {len(views)} views. A business schema has no tables or SQL of its "
          "own: each view picks columns from tables in physical schemas and adds formulas. Incorta joins those "
-         "tables using the joins defined in the physical schemas, so a business view has no joins of its own.", ""]
+         "tables using the joins defined in the physical schemas, so a business view has no joins of its own.", "",
+         "![Schema map](schema-map.svg)", "",
+         "Open `schema-map.html` in a browser for the interactive map: click or search a view to see what it reads "
+         "and each of its columns and formulas.", ""]
 
     L += ["## Tables each view reads", "", "| View | Reads | Columns from tables | Formulas |", "|---|---|---|---|"]
     for v in views:
         n_src = sum(1 for c in v["columns"] if c["kind"] == "source")
         n_f = len(v["columns"]) - n_src
         L.append(f"| `{v['name']}` | " + (", ".join(f"`{t}`" for t in v["tables"]) or "—") + f" | {n_src} | {n_f} |")
-    L += ["", "```mermaid", "flowchart LR"]
-    ids = {}
-    for v in views:
-        for t in v["tables"]:
-            ids.setdefault(t, f"t{len(ids)}")
-    for t, i in ids.items():
-        L.append(f'  {i}["{t}"]')
-    for k, v in enumerate(views):
-        L.append(f'  v{k}(["{v["name"]}"])')
-        for t in v["tables"]:
-            L.append(f"  {ids[t]} --> v{k}")
-    L += ["```", ""]
+    L.append("")
 
     L += ["## Joins between tables", ""]
     if not multi:
@@ -1124,6 +1107,503 @@ def business_summary_md(schema: dict, plan: dict, target: str, root: Path) -> st
     return "\n".join(L) + "\n"
 
 
+
+# --------------------------------------------------------------------------- schema map (svg + html)
+#
+# schema-map.svg: a static picture shown at the top of schema-joins.md. It needs no extension to show in
+#   Kiro's Markdown preview, on GitHub or in a browser.
+# schema-map.html: the same picture in a browser page. Click or search a table to highlight what it reads
+#   and joins, and see its columns, joins and formulas in a side panel. Self-contained: no internet needed.
+
+MAP_INK, MAP_MUTED, MAP_LINE, MAP_SOFT = "#13233A", "#46566B", "#C9D3DE", "#EEF3F7"
+MAP_BLUE, MAP_BLUE_BG, MAP_TEAL, MAP_TEAL_BG = "#1C4FC4", "#E6EDFC", "#0B6B62", "#DFF2EF"
+MAP_ORANGE, MAP_VIOLET = "#AD3F08", "#6B27D9"
+MAP_FONT = "'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+MAP_MONO = "'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+
+
+def _xml(s) -> str:
+    return (str(s if s is not None else "").replace("&", "&amp;").replace("<", "&lt;")
+            .replace(">", "&gt;").replace('"', "&quot;"))
+
+
+def physical_map(schema: dict, stype: str) -> dict:
+    name, tables, joins = schema["name"], schema["tables"], schema["joins"]
+    nodes, edges, by_id = [], [], {}
+
+    def add(node):
+        if node["id"] not in by_id:
+            by_id[node["id"]] = node
+            nodes.append(node)
+        return by_id[node["id"]]
+
+    def internal(ref):  # schema.table -> node id
+        s, t = ref.split(".", 1)
+        if s.lower() == name.lower():
+            return add({"id": "t:" + t, "col": 1, "kind": "table", "label": t, "sub": "", "title": f"{name}.{t}",
+                        "details": {"type": "table", "name": t, "columns": [], "reads": [], "steps": [], "warnings": []}})["id"]
+        return add({"id": "x:" + ref.lower(), "col": 2, "kind": "external", "label": t, "sub": s, "title": ref,
+                    "details": {"type": "external", "full": ref, "joins": []}})["id"]
+
+    for tname, info in tables.items():
+        a = info["analysis"] or {}
+        steps = []
+        for j in a.get("steps", []):
+            tbl = j["table"] if j["table"] != "(subquery)" else "subquery on " + ", ".join(j["subquery_tables"])
+            steps.append([j["scope"], j["join_type"], tbl + (" (CTE)" if j.get("is_cte") else ""), j["alias"] or "",
+                          (j["condition_type"] + " " + j["condition"]).strip()])
+        n_src, n_j = len(a.get("source_tables", [])), len(a.get("joins", []))
+        add({"id": "t:" + tname, "col": 1, "kind": "table", "label": tname,
+             "sub": f"{n_src} source{'s' if n_src != 1 else ''} · {n_j} join{'s' if n_j != 1 else ''}" if a else "no query",
+             "title": f"{name}.{tname}",
+             "details": {"type": "table", "name": tname, "file": f"{tname}.sql",
+                         "columns": [[c["name"], databricks_type(c), c["function"] or ""] for c in info["table"]["columns"] if not c["reserved"]],
+                         "reads": a.get("source_tables", []), "steps": steps, "unions": a.get("union_branches", 1),
+                         "warnings": info["warnings"]}})
+        for s in a.get("source_tables", []):
+            key = s.lower()
+            parts = s.split(".")
+            src = add({"id": "s:" + key, "col": 0, "kind": "source", "label": parts[-1], "sub": ".".join(parts[:-1]),
+                       "title": s, "details": {"type": "source", "full": s, "usedBy": []}})
+            if tname not in src["details"]["usedBy"]:
+                src["details"]["usedBy"].append(tname)
+            edges.append({"from": src["id"], "to": "t:" + tname, "kind": "reads"})
+    for j in joins:
+        if not (j["child_table"] and j["parent_table"]):
+            continue
+        a, b = internal(j["child_table"]), internal(j["parent_table"])
+        cond = " AND ".join(f"{c['child'].split('.', 1)[1] if c['child'].split('.')[0].lower() == name.lower() else c['child']} = "
+                            f"{c['parent'].split('.', 1)[1] if c['parent'].split('.')[0].lower() == name.lower() else c['parent']}"
+                            for c in j["conditions"])
+        e = {"from": a, "to": b, "kind": "join", "label": cond, "type": j["type"], "filter": j["filter"] or ""}
+        edges.append(e)
+        for nid in (a, b):
+            d = by_id[nid]["details"]
+            d.setdefault("joins", []).append([by_id[a]["label"], by_id[b]["label"], cond, j["type"], j["filter"] or ""])
+    for n in nodes:
+        if n["kind"] == "source":
+            n["shared"] = len(n["details"]["usedBy"]) > 1
+    n_q = sum(len((i["analysis"] or {}).get("joins", [])) for i in tables.values())
+    return {"schema": name, "kind": "physical", "stype": stype, "nodes": nodes, "edges": edges,
+            "middle": "Incorta tables",
+            "summary": f"{stype} schema · {len(tables)} tables · {len(joins)} join{'s' if len(joins) != 1 else ''} between tables · {n_q} inside queries"}
+
+
+def business_map(schema: dict, root: Path) -> dict:
+    name, views = schema["name"], schema["views"]
+    nodes, edges, by_id = [], [], {}
+    view_names = {v["name"].lower(): v["name"] for v in views}
+    where = {"source": "from a table", "row": "formula in the view", "variables": "formula in the view",
+             "measure": "in _summary", "other-view": "uses another view"}
+    for v in views:
+        n_src = sum(1 for c in v["columns"] if c["kind"] == "source")
+        n_f = len(v["columns"]) - n_src
+        cols = []
+        for c in v["columns"]:
+            expr = c["source"] if c["kind"] == "source" else (c.get("sql_fn") if c["kind"] == "measure" else c.get("sql_view"))
+            cols.append([c["name"], where[c["kind"]], expr or "", c["label"] or ""])
+        node = {"id": "v:" + v["name"], "col": 1, "kind": "view", "label": v["name"],
+                "sub": f"{n_src} from tables · {n_f} formula{'s' if n_f != 1 else ''}", "title": f"{name}.{v['name']}",
+                "details": {"type": "view", "name": v["name"], "file": f"{v['name']}.sql", "reads": v["tables"],
+                            "columns": cols, "variables": sorted(v["var_values"]),
+                            "summary": any(c["kind"] == "measure" for c in v["columns"])}}
+        nodes.append(node)
+        by_id[node["id"]] = node
+    for v in views:
+        for t in v["tables"]:
+            key = t.lower()
+            if "s:" + key not in by_id:
+                parts = t.split(".")
+                found = find_extracted(root, parts[0])
+                by_id["s:" + key] = {"id": "s:" + key, "col": 0, "kind": "source", "label": parts[-1], "sub": parts[0],
+                                     "title": t, "details": {"type": "source", "full": t, "usedBy": [],
+                                                             "extracted": found}}
+                nodes.append(by_id["s:" + key])
+            by_id["s:" + key]["details"]["usedBy"].append(v["name"])
+            edges.append({"from": "s:" + key, "to": "v:" + v["name"], "kind": "reads"})
+        for c in v["columns"]:
+            for o in c.get("other_views", []):
+                target = view_names.get(o.lower())
+                if target and target != v["name"]:
+                    edges.append({"from": "v:" + v["name"], "to": "v:" + target, "kind": "uses", "label": c["name"]})
+    for n in nodes:
+        if n["kind"] == "source":
+            n["shared"] = len(n["details"]["usedBy"]) > 1
+    n_f = sum(1 for v in views for c in v["columns"] if c["kind"] != "source")
+    return {"schema": name, "kind": "business", "stype": "business", "nodes": nodes, "edges": edges,
+            "middle": "Business views",
+            "summary": f"business schema · {len(views)} views · {n_f} formulas · reads {len({t for v in views for t in v['tables']})} tables"}
+
+
+def layout_map(g: dict, top: int = 136) -> dict:
+    NH, ROW, TOP, PAD = 48, 62, top, 28
+    cols = {k: [n for n in g["nodes"] if n["col"] == k] for k in (0, 1, 2)}
+
+    def neighbours(n, other):
+        pos = {m["id"]: i / max(1, len(other) - 1) for i, m in enumerate(other)}
+        ys = [pos[e["to"]] for e in g["edges"] if e["from"] == n["id"] and e["to"] in pos] + \
+             [pos[e["from"]] for e in g["edges"] if e["to"] == n["id"] and e["from"] in pos]
+        return sum(ys) / len(ys) if ys else 0.5
+
+    # barycentre sweeps: sort each side by the average position of what it connects to, so lines stay short
+    original = {n["id"]: i for i, n in enumerate(cols[1])}
+    for _ in range(6):
+        cols[0].sort(key=lambda n: (neighbours(n, cols[1]), n["label"].lower()))
+        if cols[0]:
+            cols[1].sort(key=lambda n: (neighbours(n, cols[0]), original[n["id"]]))
+    cols[0].sort(key=lambda n: (neighbours(n, cols[1]), n["label"].lower()))
+    cols[2].sort(key=lambda n: (neighbours(n, cols[1]), n["label"].lower()))
+
+    def width(ns, minimum):
+        return max([minimum] + [int(max(len(n["label"]) * 7.7, len(n["sub"]) * 6.5)) + 34 for n in ns])
+    w = {0: width(cols[0], 150), 1: width(cols[1], 190), 2: width(cols[2], 150)}
+    mid = {n["id"] for n in cols[1]}
+    has_arcs = any(e["kind"] in ("join", "uses") and e["from"] in mid and e["to"] in mid for e in g["edges"])
+    x = {}
+    cur = PAD
+    for k in (0, 1, 2):
+        if not cols[k]:
+            continue
+        x[k] = cur
+        cur += w[k] + (110 if has_arcs and k == 1 else 0) + 150
+    width_total = max(cur - 150 + PAD, 560)
+    n_max = max(len(c) for c in cols.values())
+    inner = n_max * ROW - (ROW - NH)
+    for k, ns in cols.items():
+        if not ns:
+            continue
+        step = (inner + (ROW - NH)) / len(ns)
+        for i, n in enumerate(ns):
+            n["x"], n["y"], n["w"], n["h"] = x[k], TOP + i * step + (step - NH) / 2, w[k], NH
+    return {"width": int(width_total), "height": int(TOP + inner + 40), "x": x, "w": w, "cols": cols, "top": TOP}
+
+
+def map_svg(g: dict, interactive: bool = False) -> str:
+    L = layout_map(g, top=76 if interactive else 136)
+    by_id = {n["id"]: n for n in g["nodes"]}
+    W, H = L["width"], L["height"]
+    size = (f'width="100%" style="max-width:{int(W * 1.35)}px;min-width:{int(W * 0.8)}px;height:auto"' if interactive
+            else f'width="{W}" height="{H}"')
+    ly = 31 if interactive else 91  # legend row
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" {size} '
+           f'font-family="{_xml(MAP_FONT)}" role="img" aria-labelledby="map-title map-desc"'
+           + (' class="map"' if interactive else "") + ">",
+           f'<title id="map-title">{_xml(g["schema"])}: schema map</title>',
+           f'<desc id="map-desc">{_xml(g["summary"])}. Lines run from the tables each one reads to the {_xml(g["middle"].lower())}.</desc>',
+           "<defs>"]
+    for nm, col in (("gray", "#8794A6"), ("teal", MAP_TEAL), ("orange", MAP_ORANGE), ("violet", MAP_VIOLET), ("blue", MAP_BLUE)):
+        out.append(f'<marker id="arrow-{nm}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
+                   f'orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="{col}" stroke-width="1.6" '
+                   f'stroke-linecap="round" stroke-linejoin="round"/></marker>')
+    out.append("</defs>")
+    if not interactive:
+        out.append(f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="#FFFFFF" stroke="{MAP_LINE}"/>')
+        out.append(f'<text x="28" y="40" font-size="19" font-weight="700" fill="{MAP_INK}">{_xml(g["schema"])}</text>')
+        out.append(f'<text x="28" y="62" font-size="13" fill="{MAP_MUTED}">{_xml(g["summary"])}</text>')
+    # column headings
+    heads = {0: "Reads from", 1: g["middle"], 2: "Other schemas"}
+    for k, xx in L["x"].items():
+        out.append(f'<text x="{xx}" y="{L["top"] - 14}" font-size="12" font-weight="600" letter-spacing="0.4" '
+                   f'fill="{MAP_MUTED}">{_xml(heads[k].upper())}</text>')
+    # legend, top right
+    legend = [("box", "#F6F8FA", MAP_LINE, "Databricks table"), ("box", MAP_TEAL_BG, MAP_TEAL, "Read by more than one"),
+              ("box", MAP_BLUE_BG, MAP_BLUE, "Incorta view" if g["kind"] == "business" else "Incorta table")]
+    if any(e["kind"] == "join" for e in g["edges"]):
+        legend.append(("line", MAP_ORANGE, None, "Join between tables"))
+    if any(n["kind"] == "external" for n in g["nodes"]):
+        legend.append(("dash", "#FFFFFF", "#8794A6", "Other schema"))
+    lx = 28
+    for kind, fill, stroke, label in legend:
+        if kind == "line":
+            out.append(f'<line x1="{lx}" y1="{ly}" x2="{lx + 16}" y2="{ly}" stroke="{fill}" stroke-width="2"/>')
+        else:
+            dash = ' stroke-dasharray="3 2"' if kind == "dash" else ""
+            out.append(f'<rect x="{lx}" y="{ly - 7}" width="16" height="14" rx="3" fill="{fill}" stroke="{stroke}"{dash}/>')
+        out.append(f'<text x="{lx + 22}" y="{ly}" font-size="12" fill="{MAP_MUTED}" dominant-baseline="central">{_xml(label)}</text>')
+        lx += 22 + int(len(label) * 6.6) + 22
+
+    def edge_attrs(e):
+        attrs = f'data-from="{_xml(e["from"])}" data-to="{_xml(e["to"])}" data-kind="{e["kind"]}"' if interactive else ""
+        return attrs
+
+    # where each line meets a box: spread along the edge, ordered by the box at the other end
+    ports = {}
+    for side in ("in", "out"):
+        groups = {}
+        for k, e in enumerate(g["edges"]):
+            a, b = by_id.get(e["from"]), by_id.get(e["to"])
+            if not a or not b or a["col"] == b["col"]:
+                continue
+            left, right = (a, b) if a["col"] < b["col"] else (b, a)
+            mine, other = (right, left) if side == "in" else (left, right)
+            groups.setdefault(mine["id"], []).append((other["y"], k))
+        for nid, lst in groups.items():
+            lst.sort()
+            n = by_id[nid]
+            span = n["h"] - 16
+            for idx, (_, k) in enumerate(lst):
+                ports[(k, side)] = n["y"] + 8 + (span * (idx + 0.5) / len(lst))
+
+    # lines first, so boxes sit on top of them
+    out.append('<g class="edges">')
+    for k, e in enumerate(g["edges"]):
+        a, b = by_id.get(e["from"]), by_id.get(e["to"])
+        if not a or not b:
+            continue
+        if a["col"] == b["col"]:  # an arc on the right of the column
+            xr = a["x"] + a["w"]
+            ya, yb = a["y"] + a["h"] / 2, b["y"] + b["h"] / 2
+            bulge = 34 + min(70, abs(ya - yb) * 0.22)
+            d = f"M{xr + 2:.1f} {ya:.1f} C{xr + bulge:.1f} {ya:.1f} {xr + bulge:.1f} {yb:.1f} {xr + 4:.1f} {yb:.1f}"
+        else:
+            if a["col"] > b["col"]:
+                a, b = b, a
+            x1, y1 = a["x"] + a["w"], ports.get((k, "out"), a["y"] + a["h"] / 2)
+            x2, y2 = b["x"], ports.get((k, "in"), b["y"] + b["h"] / 2)
+            mx = (x1 + x2) / 2
+            d = f"M{x1 + 2:.1f} {y1:.1f} C{mx:.1f} {y1:.1f} {mx:.1f} {y2:.1f} {x2 - 4:.1f} {y2:.1f}"
+        if e["kind"] == "join":
+            style = f'stroke="{MAP_ORANGE}" stroke-width="2" marker-end="url(#arrow-orange)"'
+        elif e["kind"] == "uses":
+            style = f'stroke="{MAP_VIOLET}" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-violet)"'
+        elif by_id[e["from"]].get("shared"):
+            style = f'stroke="{MAP_TEAL}" stroke-width="1.6" marker-end="url(#arrow-teal)"'
+        else:
+            style = 'stroke="#A9B4C2" stroke-width="1.3" marker-end="url(#arrow-gray)"'
+        tip = f'<title>{_xml(by_id[e["from"]]["label"])} → {_xml(by_id[e["to"]]["label"])}' + \
+              (f': {_xml(e.get("label"))}' if e.get("label") else "") + "</title>"
+        out.append(f'<path d="{d}" fill="none" {style} {edge_attrs(e)}>{tip}</path>')
+    out.append("</g>")
+
+    out.append('<g class="nodes">')
+    for n in g["nodes"]:
+        if n["kind"] in ("table", "view"):
+            fill, stroke, title_col, sub_col, dash = MAP_BLUE_BG, MAP_BLUE, "#0E2E7A", "#3A5BA8", ""
+        elif n["kind"] == "external":
+            fill, stroke, title_col, sub_col, dash = "#FFFFFF", "#8794A6", MAP_INK, MAP_MUTED, ' stroke-dasharray="4 3"'
+        elif n.get("shared"):
+            fill, stroke, title_col, sub_col, dash = MAP_TEAL_BG, MAP_TEAL, "#064A42", "#2F6F67", ""
+        else:
+            fill, stroke, title_col, sub_col, dash = "#F6F8FA", MAP_LINE, MAP_INK, MAP_MUTED, ""
+        attrs = (f' class="node" data-id="{_xml(n["id"])}" tabindex="0" role="button" '
+                 f'aria-label="{_xml(n["title"])}"') if interactive else ""
+        cx = n["x"] + 16
+        out.append(f'<g{attrs}><title>{_xml(n["title"])}</title>'
+                   f'<rect x="{n["x"]:.1f}" y="{n["y"]:.1f}" width="{n["w"]}" height="{n["h"]}" rx="9" fill="{fill}" stroke="{stroke}" stroke-width="1.2"{dash}/>'
+                   f'<text x="{cx:.1f}" y="{n["y"] + 20:.1f}" font-size="13.5" font-weight="600" fill="{title_col}">{_xml(n["label"])}</text>'
+                   f'<text x="{cx:.1f}" y="{n["y"] + 37:.1f}" font-size="11.5" fill="{sub_col}">{_xml(n["sub"])}</text></g>')
+    out.append("</g></svg>")
+    return "\n".join(out) + "\n"
+
+
+MAP_HTML_CSS = """
+:root{--ink:#13233A;--muted:#46566B;--line:#C9D3DE;--soft:#EEF3F7;--blue:#1C4FC4;--teal:#0B6B62;--orange:#AD3F08;--violet:#6B27D9}
+*{box-sizing:border-box}
+body{margin:0;background:#E9EEF3;color:var(--ink);font-family:FONT;font-size:15px;line-height:1.5}
+header{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:14px 24px;background:var(--ink);color:#fff}
+header h1{margin:0;font-size:18px;font-weight:600}
+header .sum{color:#C9D3DE;font-size:13px}
+header .grow{flex:1 1 auto}
+#q{width:280px;max-width:100%;padding:8px 12px;border-radius:8px;border:1px solid #5B6B80;background:#1E3150;color:#fff;font:inherit;font-size:14px}
+#q::placeholder{color:#AEBACA}
+#q:focus-visible,button:focus-visible,.node:focus-visible{outline:3px solid #8FB4FF;outline-offset:2px}
+button{font:inherit}
+#clear{padding:7px 12px;border-radius:8px;border:1px solid #5B6B80;background:transparent;color:#fff;cursor:pointer}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;padding:20px 24px;align-items:start}
+@media (max-width:1000px){main{grid-template-columns:1fr}}
+.mapwrap{overflow:auto;border-radius:14px;background:#fff;box-shadow:0 8px 24px -18px rgba(19,35,58,.6)}
+.mapwrap svg{display:block}
+.node{cursor:pointer}
+.node:hover rect{stroke-width:2.2}
+svg.focus .node{opacity:.22}
+svg.focus .node.on,svg.focus .node.sel{opacity:1}
+svg.focus .node.sel rect{stroke-width:3}
+svg.focus .edges path{opacity:.08}
+svg.focus .edges path.on{opacity:1;stroke-width:2.6}
+svg.search .node{opacity:.25}
+svg.search .node.hit{opacity:1}
+svg.search .node.hit rect{stroke:#D97706;stroke-width:3}
+svg.search .edges path{opacity:.12}
+aside{position:sticky;top:78px;max-height:calc(100vh - 98px);overflow:auto;background:#fff;border-radius:14px;padding:20px 22px;box-shadow:0 8px 24px -18px rgba(19,35,58,.6)}
+aside h2{margin:0 0 2px;font-size:19px;font-weight:600;word-break:break-word}
+aside h3{margin:20px 0 8px;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+.badge{display:inline-block;margin:4px 0 2px;padding:1px 8px;border-radius:5px;font-size:13px;font-weight:600}
+.b-table,.b-view{color:var(--blue);background:#E6EDFC}.b-source{color:#46566B;background:#E7ECF1}.b-shared{color:var(--teal);background:#DFF2EF}.b-external{color:#46566B;background:#fff;border:1px dashed #8794A6}
+.muted{color:var(--muted)}
+code,.mono{font-family:MONO;font-size:12.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#F6F8FA;border-radius:999px;padding:3px 10px;font-size:13px;cursor:pointer;color:var(--ink)}
+.chip:hover{border-color:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line);padding:4px 6px}
+td{border-bottom:1px solid #E6EBF0;padding:5px 6px;vertical-align:top;word-break:break-word}
+pre{margin:4px 0 0;padding:8px 10px;background:var(--soft);border-radius:6px;white-space:pre-wrap;word-break:break-word;font-family:MONO;font-size:12px;line-height:1.45}
+.warn{margin:0;padding-left:18px}.warn li{margin:2px 0}
+.colrow{padding:8px 0;border-bottom:1px solid #E6EBF0}
+.colrow .where{font-size:12px;color:var(--muted)}
+.hint{font-size:13px;color:var(--muted)}
+.where,.mono{word-break:break-all}
+.scope{margin:12px 0 2px;font-size:13px;font-weight:600}
+.srow{padding:6px 0;border-bottom:1px solid #E6EBF0;font-size:13px}
+.jt{font-size:11.5px;font-weight:600;letter-spacing:.3px;color:var(--blue)}
+.mapwrap{padding:12px}
+"""
+
+MAP_HTML_JS = r"""
+const DATA = JSON.parse(document.getElementById('map-data').textContent);
+const svg = document.querySelector('svg.map');
+const panel = document.getElementById('panel');
+const byId = Object.fromEntries(DATA.nodes.map(n => [n.id, n]));
+const nodeEls = Object.fromEntries([...svg.querySelectorAll('.node')].map(g => [g.dataset.id, g]));
+const edgeEls = [...svg.querySelectorAll('.edges path')];
+let selected = null;
+
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === 'class') el.className = v; else if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else el.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) el.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return el;
+}
+const chip = (id, label) => byId[id] ? h('button', { class: 'chip', type: 'button', onclick: () => select(id) }, label) : h('span', { class: 'chip' }, label);
+const sid = full => 's:' + full.toLowerCase();
+const table = (heads, rows) => h('table', {}, h('thead', {}, h('tr', {}, heads.map(x => h('th', {}, x)))),
+  h('tbody', {}, rows.map(r => h('tr', {}, r.map((c, i) => h('td', {}, i === r.length - 1 && /=|ON |USING /.test(c) ? h('code', {}, c) : c))))));
+
+function overview() {
+  const mids = DATA.nodes.filter(n => n.col === 1);
+  const shared = DATA.nodes.filter(n => n.shared);
+  return [h('h2', {}, DATA.schema), h('div', { class: 'muted' }, DATA.summary),
+    h('p', { class: 'hint' }, 'Click any box, or search above, to see what it reads, what reads it and how it joins. Press Esc to clear.'),
+    h('h3', {}, DATA.middle), h('div', { class: 'chips' }, mids.map(n => chip(n.id, n.label))),
+    shared.length ? [h('h3', {}, 'Read by more than one'), h('div', { class: 'chips' }, shared.map(n => chip(n.id, n.label)))] : null];
+}
+
+function details(n) {
+  const d = n.details, out = [h('h2', {}, n.label)];
+  const badge = { table: ['b-table', 'Incorta table'], view: ['b-view', 'Business view'], external: ['b-external', 'Table in another schema'],
+    source: n.shared ? ['b-shared', 'Databricks table, read by more than one'] : ['b-source', 'Databricks table'] }[d.type];
+  out.push(h('span', { class: 'badge ' + badge[0] }, badge[1]));
+  if (d.file) out.push(h('div', { class: 'muted' }, 'SQL file: ', h('code', {}, d.file)));
+  if (d.full) out.push(h('div', { class: 'mono muted' }, d.full));
+  if (d.type === 'table') {
+    out.push(h('h3', {}, 'Reads from'), d.reads.length ? h('div', { class: 'chips' }, d.reads.map(r => chip(sid(r), r.split('.').pop()))) : h('div', { class: 'muted' }, 'Nothing: no query in the export.'));
+    if (d.unions > 1) out.push(h('div', { class: 'hint' }, `UNION ALL of ${d.unions} queries.`));
+    if (d.joins && d.joins.length) out.push(h('h3', {}, 'Joins with other tables'), table(['Child', 'Parent', 'Type', 'Condition'], d.joins.map(j => [j[0], j[1], j[3], j[2]])));
+    out.push(h('h3', {}, 'Steps in its query'));
+    if (!d.steps.length) out.push(h('div', { class: 'muted' }, 'No joins.'));
+    const steps = {};
+    d.steps.forEach(s => (steps[s[0]] = steps[s[0]] || []).push(s));
+    const shortName = t => t.replace(/[\w$]+\.[\w$]+\.([\w$]+)/g, '$1');
+    for (const [scope, rows] of Object.entries(steps)) {
+      out.push(h('div', { class: 'scope' }, scope === 'final select' ? 'Final SELECT' : 'CTE ' + scope));
+      rows.forEach(s => out.push(h('div', { class: 'srow' }, h('span', { class: 'jt' }, s[1]), ' ',
+        h('code', { title: s[2] }, shortName(s[2])), s[3] ? h('span', { class: 'muted' }, ' AS ' + s[3]) : null,
+        s[4] ? h('pre', {}, s[4]) : null)));
+    }
+    out.push(h('h3', {}, `Columns (${d.columns.length})`), table(['Column', 'Type', 'Role'], d.columns));
+    if (d.warnings.length) out.push(h('h3', {}, 'Worth checking'), h('ul', { class: 'warn' }, d.warnings.map(w => h('li', {}, w))));
+  } else if (d.type === 'view') {
+    out.push(h('h3', {}, 'Reads from'), h('div', { class: 'chips' }, d.reads.map(r => chip(sid(r), r.split('.').pop()))));
+    if (d.variables.length) out.push(h('h3', {}, 'Incorta variables used'), h('div', { class: 'chips' }, d.variables.map(v => h('span', { class: 'chip mono' }, '$' + v))));
+    const groups = {};
+    d.columns.forEach(c => (groups[c[1]] = groups[c[1]] || []).push(c));
+    for (const [where, cols] of Object.entries(groups)) {
+      out.push(h('h3', {}, `${where[0].toUpperCase() + where.slice(1)} (${cols.length})`));
+      cols.forEach(c => out.push(h('div', { class: 'colrow' }, h('code', {}, c[0]), c[3] ? h('span', { class: 'muted' }, '  ' + c[3]) : null,
+        c[1] === 'from a table' ? h('div', { class: 'where mono' }, c[2]) : h('pre', {}, c[2]))));
+    }
+  } else if (d.type === 'source') {
+    out.push(h('h3', {}, DATA.kind === 'business' ? 'Read by these views' : 'Read by these Incorta tables'),
+      h('div', { class: 'chips' }, d.usedBy.map(t => chip((DATA.kind === 'business' ? 'v:' : 't:') + t, t))));
+    if (DATA.kind === 'business') out.push(h('h3', {}, 'In this project'), h('div', { class: d.extracted ? '' : 'muted' },
+      d.extracted ? ['Extracted at ', h('code', {}, d.extracted + '/')] : 'Its schema is not extracted here yet. Run /incorta-schema-extract on its export.'));
+  } else if (d.type === 'external') {
+    out.push(h('h3', {}, 'Joins'), table(['Child', 'Parent', 'Type', 'Condition'], (d.joins || []).map(j => [j[0], j[1], j[3], j[2]])),
+      h('p', { class: 'hint' }, 'This table is in another schema, so none of these SQL files create it.'));
+  }
+  return out;
+}
+
+function show(kids) { panel.replaceChildren(...kids.flat().filter(Boolean)); panel.scrollTop = 0; }
+
+function select(id) {
+  selected = id;
+  svg.classList.remove('search'); document.getElementById('q').value = '';
+  Object.values(nodeEls).forEach(g => g.classList.remove('on', 'sel', 'hit'));
+  edgeEls.forEach(p => p.classList.remove('on'));
+  if (!id) { svg.classList.remove('focus'); show(overview()); return; }
+  svg.classList.add('focus');
+  nodeEls[id]?.classList.add('sel');
+  edgeEls.forEach(p => {
+    if (p.dataset.from === id || p.dataset.to === id) {
+      p.classList.add('on');
+      nodeEls[p.dataset.from]?.classList.add('on'); nodeEls[p.dataset.to]?.classList.add('on');
+    }
+  });
+  show(details(byId[id]));
+  nodeEls[id]?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+}
+
+function search(q) {
+  q = q.trim().toLowerCase();
+  svg.classList.remove('focus'); Object.values(nodeEls).forEach(g => g.classList.remove('on', 'sel', 'hit')); edgeEls.forEach(p => p.classList.remove('on'));
+  if (!q) { svg.classList.remove('search'); show(overview()); return []; }
+  const hits = DATA.nodes.filter(n => [n.label, n.title, ...((n.details.columns || []).map(c => c[0]))].some(s => String(s).toLowerCase().includes(q)));
+  svg.classList.add('search');
+  hits.forEach(n => nodeEls[n.id]?.classList.add('hit'));
+  show([h('h2', {}, `${hits.length} match${hits.length === 1 ? '' : 'es'}`), h('p', { class: 'hint' }, 'Matches table names and column names. Press Enter to open the first one.'),
+    h('div', { class: 'chips' }, hits.map(n => chip(n.id, n.label)))]);
+  return hits;
+}
+
+Object.entries(nodeEls).forEach(([id, g]) => {
+  g.addEventListener('click', ev => { ev.stopPropagation(); select(selected === id ? null : id); });
+  g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select(id); } });
+});
+svg.addEventListener('click', () => select(null));
+const q = document.getElementById('q');
+q.addEventListener('input', () => search(q.value));
+q.addEventListener('keydown', ev => { if (ev.key === 'Enter') { const hits = search(q.value); if (hits[0]) select(hits[0].id); } });
+document.getElementById('clear').addEventListener('click', () => select(null));
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') select(null); });
+select(null);
+"""
+
+
+def map_html(g: dict) -> str:
+    svg = map_svg(g, interactive=True)
+    payload = {k: g[k] for k in ("schema", "kind", "stype", "summary", "middle")}
+    payload["nodes"] = [{k: n.get(k) for k in ("id", "col", "kind", "label", "sub", "title", "shared", "details")} for n in g["nodes"]]
+    data = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+    css = MAP_HTML_CSS.replace("FONT", MAP_FONT).replace("MONO", MAP_MONO)
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{_xml(g["schema"])}: schema map</title>
+<style>{css}</style>
+</head>
+<body>
+<header>
+<h1>{_xml(g["schema"])}</h1><span class="sum">{_xml(g["summary"])}</span><span class="grow"></span>
+<label for="q" class="sum">Search</label><input id="q" type="search" placeholder="Table or column name" autocomplete="off">
+<button id="clear" type="button">Show all</button>
+</header>
+<main>
+<div class="mapwrap">
+{svg}</div>
+<aside id="panel" aria-live="polite"></aside>
+</main>
+<script type="application/json" id="map-data">{data}</script>
+<script>{MAP_HTML_JS}</script>
+</body>
+</html>
+"""
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("action", choices=["inspect", "plan", "write"])
@@ -1167,11 +1647,17 @@ def main() -> None:
             for v in s["views"]:
                 (d / f"{v['name']}.sql").write_text(business_view_sql(s["name"], v, target), encoding="utf-8")
             (d / "schema-joins.md").write_text(business_joins_md(s, args.root), encoding="utf-8")
+            g = business_map(s, args.root)
+            (d / "schema-map.svg").write_text(map_svg(g), encoding="utf-8")
+            (d / "schema-map.html").write_text(map_html(g), encoding="utf-8")
             out.append(business_summary_md(s, plan, target, args.root))
             continue
         for tname, info in s["tables"].items():
             (d / f"{tname}.sql").write_text(table_sql(s, tname, info, target, args.type), encoding="utf-8")
         (d / "schema-joins.md").write_text(schema_joins_md(s, args.type), encoding="utf-8")
+        g = physical_map(s, args.type)
+        (d / "schema-map.svg").write_text(map_svg(g), encoding="utf-8")
+        (d / "schema-map.html").write_text(map_html(g), encoding="utf-8")
         out.append(summary_md(s, plan, args.type, target))
     print("\n".join(out))
 

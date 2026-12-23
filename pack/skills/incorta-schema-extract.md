@@ -10,9 +10,13 @@ Every run also writes `schema-map.svg`, a picture of what each table or view rea
 
 There are two kinds of export, and the script tells them apart:
 - **Physical schema** (staging or fact): tables built by SQL. Each table gets a `<table>.sql` with `CREATE OR REPLACE TABLE ... AS` Incorta's query.
-- **Business schema**: business views, with no tables or SQL of their own. Each view picks columns from tables in physical schemas and adds Incorta formulas. Each view gets a `<view>.sql` with every Incorta formula translated to Spark SQL:
-  - `<view>`: a view with the columns from tables and every formula that works row by row. Formulas that use dashboard variables reference them by their Incorta name (`$pv_channel`); the variables are defined in Incorta, so the SQL doesn't create them.
-  - `<view>_summary`: a view, only if formulas add up rows (`sum(...)` etc.), totalled at the view's own level of detail.
+- **Business schema**: business views, with no tables or SQL of their own. Each view picks columns from tables in physical schemas and adds Incorta formulas. The folder gets:
+  - `package/`: the Incorta package (`tenant.xml` + `schemas/<id>_schema.xml`), laid out one XML element per line so it can be edited. `/incorta-schema-package` zips it back into a package Incorta can import.
+  - `original/`: the files exactly as exported. Never edit these. They're the "before" for listing changes, and what a rollback zip is made from.
+  - `<view>.sql` for each view, rebuilt from `package/`, with every Incorta formula translated to Spark SQL:
+    - `<view>`: a view with the columns from tables and every formula that works row by row. Formulas that use dashboard variables reference them by their Incorta name (`$pv_channel`); the variables are defined in Incorta, so the SQL doesn't create them.
+    - `<view>_summary`: a view, only if formulas add up rows (`sum(...)` etc.), totalled at the view's own level of detail.
+  - a `.gitignore` that keeps zips in `dist/` out of the repo.
 
 The work is done by `~/.kiro/scripts/incorta_schema_extract.py`, which Kiro Overdrive installs with this command and which uses only the Python standard library. Run it from the project root:
 
@@ -50,6 +54,7 @@ Run `SCRIPT plan "<path>" --type <type>`. The result lists `folder`, `will_creat
 - `will_overwrite` is empty: go straight to step 5, and say the folder is new (or that only new files are added).
 - `will_overwrite` has files: list them, say they will be replaced, and ask the user to confirm. Stop if they say no.
 - `left_untouched` has files: mention them. They stay as they are.
+- Business schemas also have `unimported_edits`. If it's empty, carry on. If it lists changes, `package/` has edits that were never imported into Incorta, and this export would replace them. List the changes and give the choice: **package them first** (stop here and suggest `/incorta-schema-package`), or **discard them** (only then add `--replace-edits` in step 5). Never pick for the user.
 
 ## 5. Write the files
 
@@ -57,7 +62,7 @@ Run `SCRIPT write "<path>" --type <type>`. Add `--target <catalog.schema>` only 
 
 ## 6. Summarize
 
-Show the summary the write step printed: the folder, the files created and overwritten, the table or view list, the joins, and the "Worth checking" notes. For a business schema, also say which views got a `_summary`, which Incorta variables the SQL references, and whether the physical schemas it reads are extracted in this project yet. Then add one line pointing to `schema-joins.md`, and one saying `schema-map.html` opens in a browser for the interactive map. Don't run any SQL in Databricks unless the user asks.
+Show the summary the write step printed: the folder, the files created and overwritten, the table or view list, the joins, and the "Worth checking" notes. For a business schema, also say which views got a `_summary`, which Incorta variables the SQL references, and whether the physical schemas it reads are extracted in this project yet, and that edits go in `package/schemas/<id>_schema.xml` and `/incorta-schema-package` zips them for import. Then add one line pointing to `schema-joins.md`, and one saying `schema-map.html` opens in a browser for the interactive map. Don't run any SQL in Databricks unless the user asks.
 
 ## If something is missing
 
@@ -68,6 +73,6 @@ Show the summary the write step printed: the folder, the files created and overw
   - **`<table>.sql`:** a comment header (source connection, tables read, number of joins, columns), then `CREATE OR REPLACE TABLE <schema>.<table> AS SELECT CAST(src.col AS <type>) AS col, ... FROM ( <query> ) AS src;`. Use the cast wrapper only when the query returns every Incorta column; otherwise use the query as is. A table with no query gets `CREATE TABLE IF NOT EXISTS` with its columns.
   - **Types:** string/text→STRING, date→DATE, timestamp→TIMESTAMP, double→DOUBLE, long→BIGINT, integer→INT, decimal→DECIMAL(p,s), boolean→BOOLEAN.
   - **`schema-joins.md`:** (1) joins between tables: elements in `*_schema.xml` whose tag contains "join" (not the `<joins>` wrapper), with child table, parent table, condition columns, type and filter; (2) tables from other schemas in those joins; (3) every FROM and JOIN in each table's query, grouped by CTE, with alias and ON condition; (4) Databricks tables used by more than one Incorta table.
-  - **Business schemas** (`<businessViews>` in the schema file, no loader): each `<businessView>` → `<view>.sql`: `CREATE OR REPLACE VIEW <schema>.<view> AS SELECT t1.<col> AS <name>, ... FROM <physical schema>.<table> AS t1`, from each column's `source`. Translate `formula` columns: `case(c1, v1, ..., else)` → `CASE WHEN c1 THEN v1 ... ELSE else END`, `and(...)`/`or(...)` → `AND`/`OR`, `concat` → `CONCAT`, `"text"` → `'text'`. Formulas with `$pv_...` go in the view too, keeping `$pv_...` exactly as written (Incorta defines the variables). Formulas with `sum(...)` and other aggregates go in a `<view>_summary` view: `SELECT <dimensions>, SUM(<measures>), <formula> FROM <schema>.<view> GROUP BY <dimensions>`. `schema-joins.md` lists the tables each view reads, the joins needed when a view reads more than one table, the physical schemas behind it, each formula's kind, and the dashboard variables.
+  - **Business schemas** (`<businessViews>` in the schema file, no loader): copy `tenant.xml` and the schema file into `original/` exactly as they are, and into `package/` with a line break and indent between XML elements (never inside attribute values). Then each `<businessView>` → `<view>.sql`: `CREATE OR REPLACE VIEW <schema>.<view> AS SELECT t1.<col> AS <name>, ... FROM <physical schema>.<table> AS t1`, from each column's `source`. Translate `formula` columns: `case(c1, v1, ..., else)` → `CASE WHEN c1 THEN v1 ... ELSE else END`, `and(...)`/`or(...)` → `AND`/`OR`, `concat` → `CONCAT`, `"text"` → `'text'`. Formulas with `$pv_...` go in the view too, keeping `$pv_...` exactly as written (Incorta defines the variables). Formulas with `sum(...)` and other aggregates go in a `<view>_summary` view: `SELECT <dimensions>, SUM(<measures>), <formula> FROM <schema>.<view> GROUP BY <dimensions>`. `schema-joins.md` lists the tables each view reads, the joins needed when a view reads more than one table, the physical schemas behind it, each formula's kind, and the dashboard variables.
   - Skip `schema-map.svg` and `schema-map.html` when doing it by hand; say the script draws them.
   - Check the target folder and warn about overwrites as in step 4 before writing.

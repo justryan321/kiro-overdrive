@@ -43,11 +43,16 @@ test('Incorta Schema Extract is hidden, in no package, and needs Python', () => 
   assert.ok(e, 'no entry');
   assert.equal(e.hidden, true);
   for (const p of packages) assert.ok(!pkgEntries(p).some(x => x.id === ID), p.id);
-  assert.deepEqual(e.files.map(f => f.path), ['~/.kiro/steering/incorta-schema-extract.md', '~/.kiro/scripts/incorta_schema_extract.py']);
+  assert.deepEqual(e.files.map(f => f.path), ['~/.kiro/steering/incorta-schema-extract.md', '~/.kiro/steering/incorta-schema-package.md', '~/.kiro/scripts/incorta_schema_extract.py']);
   assert.ok(e.checks.some(c => c.type === 'tool' && c.name === 'python'));
   // the command calls the script where the kit installs it
   assert.match(e.files[0].content, /~\/\.kiro\/scripts\/incorta_schema_extract\.py/);
   assert.match(e.files[0].content, /\$HOME\\\.kiro\\scripts\\incorta_schema_extract\.py/);
+  // the packager uses the same script, and leaves importing to the user
+  assert.match(e.files[1].content, /^# \/incorta-schema-package$/m);
+  assert.match(e.files[1].content, /~\/\.kiro\/scripts\/incorta_schema_extract\.py/);
+  assert.match(e.files[1].content, /Never import it into Incorta/);
+  assert.match(e.inclusion, /\/incorta-schema-package/);
 });
 
 test('the installed script writes one SQL file per table and schema-joins.md, and reports overwrites', { skip: !has(py) && 'needs Python 3' }, () => {
@@ -187,7 +192,7 @@ test('a business schema export becomes one view per business view, with formulas
     assert.equal(w.code, 0, w.out);
     assert.match(w.out, /Order_Measures\.sql/);
     const out = path.join(sb.repo, 'Incorta', 'Schema', 'business', 'sales_business');
-    assert.deepEqual(readdirSync(out).sort(), ['Order_Measures.sql', 'Orders_With_Managers.sql', 'Region_Totals.sql', 'schema-joins.md', 'schema-map.html', 'schema-map.svg']);
+    assert.deepEqual(readdirSync(out).sort(), ['.gitignore', 'Order_Measures.sql', 'Orders_With_Managers.sql', 'Region_Totals.sql', 'original', 'package', 'schema-joins.md', 'schema-map.html', 'schema-map.svg']);
     const bsvg = read(path.join(out, 'schema-map.svg'));
     assert.match(bsvg, />BUSINESS VIEWS<\/text>/);
     assert.match(bsvg, /stroke-dasharray="5 4"/, 'a formula that uses another view is a dashed line');
@@ -231,5 +236,123 @@ test('a business schema export becomes one view per business view, with formulas
     assert.match(joins, /`\$pv_view` \| `target`/);
     assert.match(joins, /`hit_rate` \| `_summary`/);
     assert.match(joins, /`shown_amount` \| the view/);
+  } finally { sb.cleanup(); }
+});
+
+/* Zip a business export the way Incorta does: one line per file, schemas/... before tenant.xml, no folder. */
+function zipLikeIncorta(sb, from, zipPath) {
+  const r = sb.run(py, ['-c', `
+import sys, zipfile, re, pathlib
+src, out = pathlib.Path(sys.argv[1]), sys.argv[2]
+with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+    for rel in ['schemas/9_schema.xml', 'tenant.xml']:
+        z.writestr(rel, re.sub(r'>\\s*\\n\\s*<', '><', (src / rel).read_text()))
+`, from, zipPath]);
+  assert.equal(r.code, 0, r.out);
+}
+const unzip = (sb, zipPath) => JSON.parse(sb.run(py, ['-c', `
+import sys, zipfile, json
+z = zipfile.ZipFile(sys.argv[1]); print(json.dumps({n: z.read(n).decode() for n in z.namelist()}))`, zipPath]).out);
+
+test('a business schema round trips: extract to package/, edit, check, and zip for import', { skip: !has(py) && 'needs Python 3' }, () => {
+  const sb = sandbox();
+  try {
+    const e = entries.find(x => x.id === ID);
+    const r = sb.paste('bash', buildCommand(e, {}, { os: 'mac', scope: 'project' }, entries));
+    assert.equal(r.code, 0, r.out);
+    assert.ok(existsSync(path.join(sb.home, '.kiro', 'steering', 'incorta-schema-package.md')));
+    const script = path.join(sb.home, '.kiro', 'scripts', 'incorta_schema_extract.py');
+    const run = (...a) => sb.run(py, [script, ...a]);
+    const ok = (...a) => { const x = run(...a); assert.equal(x.code, 0, x.out); return x.out; };
+
+    writeExport(path.join(sb.home, 'Downloads', 'schema export'));  // the physical schema, for column checks
+    ok('write', path.join(sb.home, 'Downloads', 'schema export'), '--type', 'staging');
+    writeBusinessExport(path.join(sb.home, 'Downloads', 'business export'));
+    const exportZip = path.join(sb.home, 'Downloads', 'business_schema_demo_tenant_sales_business.zip');
+    zipLikeIncorta(sb, path.join(sb.home, 'Downloads', 'business export'), exportZip);
+    const exported = unzip(sb, exportZip);
+
+    ok('write', exportZip, '--type', 'business');
+    const out = path.join(sb.repo, 'Incorta', 'Schema', 'business', 'sales_business');
+    // original/ is the export byte for byte; package/ is the same XML one element per line
+    assert.equal(read(path.join(out, 'original', 'schemas', '9_schema.xml')), exported['schemas/9_schema.xml']);
+    const pkgFile = path.join(out, 'package', 'schemas', '9_schema.xml');
+    assert.match(read(pkgFile), /^ {4}<businessView name="Order_Measures" viewOrder="0">$/m);
+    assert.match(read(pkgFile), /formula="case\(&#xa;&#x9;and\(/, 'line-break codes in formulas are kept');
+    assert.match(read(path.join(out, '.gitignore')), /^dist\/$/m);
+
+    // unedited: no errors, no changes, and the zip holds exactly the exported files in the same order
+    const clean = JSON.parse(ok('check', 'sales_business'));
+    assert.deepEqual(clean.errors, []);
+    assert.deepEqual(clean.changes, []);
+    assert.deepEqual(clean.variables, ['pv_view']);
+    assert.match(clean.warnings.join('\n'), /Order_Measures\.target: `sales_staging\.stg_orders` has no column `target`/);
+    assert.deepEqual(JSON.parse(ok('packages')).map(p => [p.schema, p.changes.length]), [['sales_business', 0]]);
+    ok('package', 'sales_business', '--dest', 'downloads');
+    const today = new Date();
+    const stamp = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    const first = path.join(sb.home, 'Downloads', `sales_business_${stamp}.zip`);
+    assert.deepEqual(unzip(sb, first), exported);
+    assert.deepEqual(Object.keys(unzip(sb, first)), ['schemas/9_schema.xml', 'tenant.xml']);
+
+    // a zip with that name is already there: ask, then replace or number
+    const taken = run('package', 'sales_business', '--dest', 'downloads');
+    assert.equal(taken.code, 3);
+    assert.equal(JSON.parse(taken.out).exists, first);
+    ok('package', 'sales_business', '--dest', 'downloads', '--if-exists', 'number');
+    assert.ok(existsSync(path.join(sb.home, 'Downloads', `sales_business_${stamp} (2).zip`)));
+    assert.equal(JSON.parse(ok('places', 'sales_business')).last, 'downloads');
+
+    // edit: a new label, and a formula typed with real line breaks
+    let xml = read(pkgFile).replace('label="Region" source', 'label="Sales Region" source')
+      .replace('<businessView name="Region_Totals" viewOrder="2">', `<businessView name="Region_Totals" viewOrder="2">
+      <column name="orders_x2" label="Orders x2" formula="sum(
+	sales_business.Region_Totals.orders
+) * 2" function="measure" type="null"/>`);
+    write(pkgFile, xml);
+    const edited = JSON.parse(ok('check', 'sales_business'));
+    assert.deepEqual(edited.errors, []);
+    assert.deepEqual(edited.changes, ['Order_Measures: `region` label `Region` → `Sales Region`',
+      'Region_Totals: new column `orders_x2`, formula `sum( sales_business.Region_Totals.orders ) * 2`']);
+    assert.match(edited.notes.join('\n'), /3 line break\(s\) or tab\(s\) typed inside formulas/);
+    const summary = ok('package', 'sales_business', '--dest', 'project');
+    assert.match(summary, /Import Business Schema/);
+    assert.match(summary, /Sales Region/);
+    const inProject = unzip(sb, path.join(out, 'dist', `sales_business_${stamp}.zip`))['schemas/9_schema.xml'];
+    assert.match(inProject, /formula="sum\(&#xa;&#x9;sales_business\.Region_Totals\.orders&#xa;\) \* 2"/);
+    assert.doesNotMatch(inProject, /\n/);
+    assert.match(read(path.join(out, 'Region_Totals.sql')), /orders_x2/, 'the SQL is rebuilt from package/');
+
+    // mistakes are caught and nothing is zipped
+    write(pkgFile, xml.replace('label="Orders x2" formula="sum(', 'label="Orders x2" formula="sum((')
+      .replace('<column name="manager"', '<column name="order_date" label="Again" source="sales_staging.stg_orders.order_date" function="dimension" type="null"/>\n<column name="manager"'));
+    const broken = run('package', 'sales_business', '--dest', 'desktop');
+    assert.equal(broken.code, 2);
+    const errs = JSON.parse(broken.out).errors.join('\n');
+    assert.match(errs, /Region_Totals\.orders_x2: formula has 1 `\(` never closed/);
+    assert.match(errs, /Orders_With_Managers: two columns are named `order_date`/);
+    assert.ok(!existsSync(path.join(sb.home, 'Desktop')) || readdirSync(path.join(sb.home, 'Desktop')).length === 0);
+    write(pkgFile, '<schema><broken></schema>');
+    assert.match(JSON.parse(run('check', 'sales_business').out).errors[0], /schemas\/9_schema\.xml line 1, column \d+: not valid XML/);
+    write(pkgFile, xml);
+
+    // a new export would wipe edits that were never imported, so it asks first
+    const plan = JSON.parse(ok('plan', exportZip, '--type', 'business'))[0];
+    assert.equal(plan.unimported_edits.length, 2);
+    const blocked = run('write', exportZip, '--type', 'business');
+    assert.notEqual(blocked.code, 0);
+    assert.match(blocked.out, /edits that aren't in this export, so nothing was written/);
+    assert.match(read(pkgFile), /Sales Region/);
+    // ...but not once Incorta has them: a re-export of the imported zip (new exportTime) is fine
+    const reexport = path.join(sb.home, 'Downloads', 'reexport');
+    const files = unzip(sb, path.join(out, 'dist', `sales_business_${stamp}.zip`));
+    for (const [rel, text] of Object.entries(files)) write(path.join(reexport, rel), rel === 'tenant.xml' ? text.replace('<tenant ', '<tenant exportTime="later" ') : text);
+    assert.deepEqual(JSON.parse(ok('plan', reexport, '--type', 'business'))[0].unimported_edits, []);
+    ok('write', exportZip, '--type', 'business', '--replace-edits');
+    assert.doesNotMatch(read(pkgFile), /Sales Region/);
+
+    // rolling back: the files exactly as exported
+    ok('package', 'sales_business', '--dest', 'project', '--from', 'original');
+    assert.deepEqual(unzip(sb, path.join(out, 'dist', 'sales_business_original.zip')), exported);
   } finally { sb.cleanup(); }
 });

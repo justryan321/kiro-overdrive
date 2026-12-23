@@ -42,7 +42,7 @@ ENTRY_DATE = re.compile(r'^\s*[-*]\s+(\d{4}-\d{2}-\d{2})\b')
 OVERDRIVE_FILES = {
     'project-brain.md', 'decisions-log.md', 'README.md', 'no-surprises.md',
     'atlassian-setup.md', 'changelog.md', 'databricks-setup.md', 'meeting-knowledge.md', 'meeting-notes.md',
-    'onboard.md', 'overdrive-help.md', 'setup-incorta-app-clone.md', 'incorta-schema-extract.md', 'sql-review.md', 'standup.md',
+    'onboard.md', 'overdrive-help.md', 'setup-incorta-app-clone.md', 'incorta-schema-extract.md', 'incorta-schema-package.md', 'sql-review.md', 'standup.md',
     # Tools that earlier versions shipped. Repos and global folders that installed them may still have the files.
     'explain-mode.md', 'brief-mode.md', 'explain-this.md', 'future-purge.md', 'handoff.md', 'metric-align.md',
     'steering-doctor.md', 'ticket-to-spec.md',

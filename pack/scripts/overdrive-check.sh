@@ -157,7 +157,7 @@ installed_meeting_notes() { [ -e "$(at '.kiro/steering/meeting-notes.md')" ] || 
 installed_second_brain_kit() { [ -e "$(at '.kiro/steering/project-brain.md')" ] || [ -e "$(at '.kiro/steering/decisions-log.md')" ] || [ -e "$(at '.kiro/hooks/brain-capture.json')" ]; }
 installed_databricks_setup() { [ -e "$(at '.kiro/steering/databricks-setup.md')" ] || [ -e "$(at '~/.kiro/steering/databricks-setup.md')" ]; }
 installed_setup_incorta_app_clone() { [ -e "$(at '.kiro/steering/setup-incorta-app-clone.md')" ] || [ -e "$(at '~/.kiro/steering/setup-incorta-app-clone.md')" ]; }
-installed_incorta_schema_extract() { [ -e "$(at '~/.kiro/steering/incorta-schema-extract.md')" ] || [ -e "$(at '~/.kiro/scripts/incorta_schema_extract.py')" ]; }
+installed_incorta_schema_extract() { [ -e "$(at '~/.kiro/steering/incorta-schema-extract.md')" ] || [ -e "$(at '~/.kiro/steering/incorta-schema-package.md')" ] || [ -e "$(at '~/.kiro/scripts/incorta_schema_extract.py')" ]; }
 installed_atlassian_setup() { [ -e "$(at '.kiro/steering/atlassian-setup.md')" ] || [ -e "$(at '~/.kiro/steering/atlassian-setup.md')" ]; }
 check_sql_review_kit() {
   c_file 'SQL Review' '.kiro/steering/sql-review.md'
@@ -229,6 +229,7 @@ check_setup_incorta_app_clone() {
 }
 check_incorta_schema_extract() {
   c_file 'Incorta Schema Extract' '~/.kiro/steering/incorta-schema-extract.md'
+  c_file 'Incorta Schema Extract' '~/.kiro/steering/incorta-schema-package.md'
   c_file 'Incorta Schema Extract' '~/.kiro/scripts/incorta_schema_extract.py'
   once 'tool:python:::' && c_tool 'Incorta Schema Extract' python required
 }

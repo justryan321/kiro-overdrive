@@ -116,7 +116,7 @@ $Detect = @{
   'second-brain-kit' = { (Test-Path -LiteralPath (At '.kiro/steering/project-brain.md')) -or (Test-Path -LiteralPath (At '.kiro/steering/decisions-log.md')) -or (Test-Path -LiteralPath (At '.kiro/hooks/brain-capture.json')) }
   'databricks-setup' = { (Test-Path -LiteralPath (At '.kiro/steering/databricks-setup.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/databricks-setup.md')) }
   'setup-incorta-app-clone' = { (Test-Path -LiteralPath (At '.kiro/steering/setup-incorta-app-clone.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/setup-incorta-app-clone.md')) }
-  'incorta-schema-extract' = { (Test-Path -LiteralPath (At '~/.kiro/steering/incorta-schema-extract.md')) -or (Test-Path -LiteralPath (At '~/.kiro/scripts/incorta_schema_extract.py')) }
+  'incorta-schema-extract' = { (Test-Path -LiteralPath (At '~/.kiro/steering/incorta-schema-extract.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/incorta-schema-package.md')) -or (Test-Path -LiteralPath (At '~/.kiro/scripts/incorta_schema_extract.py')) }
   'atlassian-setup' = { (Test-Path -LiteralPath (At '.kiro/steering/atlassian-setup.md')) -or (Test-Path -LiteralPath (At '~/.kiro/steering/atlassian-setup.md')) }
 }
 $Checks = @{
@@ -190,6 +190,7 @@ $Checks = @{
   }
   'incorta-schema-extract' = {
     C-File 'Incorta Schema Extract' '~/.kiro/steering/incorta-schema-extract.md' $null
+    C-File 'Incorta Schema Extract' '~/.kiro/steering/incorta-schema-package.md' $null
     C-File 'Incorta Schema Extract' '~/.kiro/scripts/incorta_schema_extract.py' $null
     if (Once 'tool:python:::') { C-Tool 'Incorta Schema Extract' 'python' 'required' }
   }
